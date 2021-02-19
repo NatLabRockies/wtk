@@ -1,0 +1,257 @@
+"""
+WTK and H5 default Variables and Attributes
+"""
+from copy import deepcopy
+import numpy as np
+import pandas as pd
+
+
+WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
+                     'dimensions': ['time', 'south_north', 'west_east'],
+                     'dtype': 'int16',
+                     'long_name': 'inverse monin obukhov length',
+                     'units': 'm-1',
+                     'range_after_scale_and_offset': [-10.0, 10.0]},
+            'pressure': {'names': 'pressure_',
+                         'dimensions': ['time', 'south_north', 'west_east'],
+                         'dtype': 'int16',
+                         'long_name': 'pressure at',
+                         'units': 'Pa',
+                         'range_after_scale_and_offset': [50000.0, 110000.0],
+                         'heights': [0, 100, 200]},
+            'temperature': {'names': 'temperature_',
+                            'dimensions': ['time', 'south_north', 'west_east'],
+                            'dtype': 'int16',
+                            'long_name': 'temperature at',
+                            'units': 'K',
+                            'range_after_scale_and_offset': [150.0, 350.0],
+                            'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
+                                        160, 180, 200]},
+            'times': {'names': 'times',
+                      'dimensions': ['time', 'datelength'],
+                      'dtype': 'S1',
+                      'long_name': 'Date-Time stamp',
+                      'units': 'none',
+                      'range_after_scale_and_offset': None},
+            'wind_dir': {'names': 'winddirection_',
+                         'dimensions': ['time', 'south_north', 'west_east'],
+                         'dtype': 'int16',
+                         'long_name': 'wind direction at',
+                         'units': 'degree',
+                         'range_after_scale_and_offset': [0, 360.0],
+                         'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                                     180, 200]},
+            'wind_speed': {'names': 'windspeed_',
+                           'dimensions': ['time', 'south_north', 'west_east'],
+                           'dtype': 'int16',
+                           'long_name': 'wind speed at',
+                           'units': 'm s-1',
+                           'range_after_scale_and_offset': [0, 200.0],
+                           'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                                       180, 200]},
+            'precip': {'names': 'precipitation_0m',
+                       'dimensions': ['time', 'south_north', 'west_east'],
+                       'dtype': 'int16',
+                       'long_name': 'cumulative surface precipitation',
+                       'units': 'mm',
+                       'range_after_scale_and_offset': [0.0, 1.0]},
+            'precip_rate': {'names': 'precipitationrate_0m',
+                            'dimensions': ['time', 'south_north', 'west_east'],
+                            'dtype': 'int16',
+                            'long_name': 'precipitation rate at the surface',
+                            'units': 'mm hr-1',
+                            'range_after_scale_and_offset': [0.0, 2000.0]},
+            'rh': {'names': 'relativehumidity_2m',
+                   'dimensions': ['time', 'south_north', 'west_east'],
+                   'dtype': 'int16',
+                   'long_name': 'relative humidity',
+                   'units': 'percent',
+                   'range_after_scale_and_offset': [0.0, 100.0]}}
+
+LEGACY_WTK_VARS = WTK_VARS.copy().update(
+    {'DIF': {'names': 'DIF',
+             'dimensions': ['time', 'south_north', 'west_east'],
+             'dtype': 'int16',
+             'long_name': 'diffuse irradiance',
+             'units': 'W m-2',
+             'range_after_scale_and_offset': [0.0, 1500.0]},
+     'DNI': {'names': 'DNI',
+             'dimensions': ['time', 'south_north', 'west_east'],
+             'dtype': 'int16',
+             'long_name': 'direct normal irradiance',
+             'units': 'W m-2',
+             'range_after_scale_and_offset': [0.0, 1500.0]},
+     'GHI': {'names': 'GHI',
+             'dimensions': ['time', 'south_north', 'west_east'],
+             'dtype': 'int16',
+             'long_name': 'global horizonal irradiance',
+             'units': 'W m-2',
+             'range_after_scale_and_offset': [0.0, 1500.0]}})
+
+H5_VARS = {'precipitationrate': {'heights': [0],
+                                 'dtype': 'uint16',
+                                 'scale': 10.0,
+                                 'units': 'mm hr-1'},
+           'inversemoninobukhovlength': {'heights': [2],
+                                         'dtype': 'float32',
+                                         'scale': 1,
+                                         'units': 'm-1'},
+           'relativehumidity': {'heights': [2],
+                                'dtype': 'uint16',
+                                'scale': 100.0,
+                                'units': 'percent'},
+           'pressure': {'heights': [0, 100, 200],
+                        'dtype': 'uint16',
+                        'scale': 0.1,
+                        'units': 'Pa'},
+           'temperature': {'heights': [2, 10, 20, 40, 60, 80, 100, 120,
+                                       140, 160, 180, 200],
+                           'dtype': 'int16',
+                           'scale': 100.0,
+                           'units': 'C'},
+           'winddirection': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                                         140, 160, 180, 200],
+                             'dtype': 'uint16',
+                             'scale': 100.0,
+                             'units': 'degree from N'},
+           'windspeed': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                                     140, 160, 180, 200],
+                         'dtype': 'uint16',
+                         'scale': 100.0,
+                         'units': 'm s-1'}}
+
+
+def compute_scale_offset(var_range, n=16):
+    """
+    compute scale and offset needed to compress to n-bit signed int
+
+    Parameters
+    ----------
+    var_range: 'ndarray'
+        [min, max] values after rescale and offset
+    n: 'int'
+        number of bits for final compression
+
+    Returns
+    -------
+    scale_factor: 'float'
+        scale factor for compression
+    add_offset: 'float'
+        Add offset for compression
+    """
+    # Extract min and max values from range
+    var_min = var_range[0]
+    var_max = var_range[1]
+
+    # stretch/compress data to the available packed range
+    # 2**n - 2 is used to ensure missing values don't occur
+    scale_factor = (var_max - var_min) / (2 ** n - 2)
+    # translate the range to be symmetric about zero
+    add_offset = (var_max + var_min) / 2
+
+    return (np.float32(scale_factor), np.float32(add_offset))
+
+
+def generate_wtk_attrs(var_attrs):
+    """
+    Generate h5 variable attribues table
+
+    Parameters
+    ----------
+    var_attrs : dict
+        Variable attribute dictionary with:
+        heights, dtype, scale, units
+
+    Returns
+    -------
+    h5_var_attrs : pandas.DataFrame
+        DataFrame of h5 variable attributes
+    """
+    def scale_offset(var_range):
+        if var_range is not None:
+            out = compute_scale_offset(var_range)
+        else:
+            out = (None, None)
+
+        return pd.Series(out, index=['scale_factor', 'add_offset'])
+
+    def fill_value(dtype):
+        try:
+            val = np.iinfo(dtype).min
+        except ValueError:
+            val = None
+
+        return pd.Series(val, index=['missing_value', '_FillValue'])
+
+    wtk_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
+    col = 'range_after_scale_and_offset'
+    scale_offset = wtk_var_attrs[col].apply(scale_offset)
+    wtk_var_attrs[['scale_factor', 'add_offset']] = scale_offset
+
+    fill_value = wtk_var_attrs['dtype'].apply(fill_value)
+    wtk_var_attrs[['missing_value', '_FillValue']] = fill_value
+
+    return wtk_var_attrs
+
+
+def generate_h5_attrs(var_attrs):
+    """
+    Generate h5 variable attribues table
+
+    Parameters
+    ----------
+    var_attrs : dict
+        Variable attribute dictionary with:
+        heights, dtype, scale, units
+
+    Returns
+    -------
+    h5_var_attrs : pandas.DataFrame
+        DataFrame of h5 variable attributes
+    """
+    h5_var_attrs = pd.DataFrame(columns=['dtype', 'scale', 'units'])
+    for v, attrs in deepcopy(var_attrs).items():
+        if 'heights' in attrs:
+            for h in attrs.pop('heights'):
+                v_name = '{}_{}m'.format(v, h)
+                h5_var_attrs.loc[v_name] = attrs
+        else:
+            h5_var_attrs.loc[v] = attrs
+
+    return h5_var_attrs
+
+
+def default_wtk_attrs(legacy=False):
+    """
+    Loads default variable attributes from .json files in
+    Default_Variable_Attributes
+
+    Returns
+    -------
+    'Pandas.DataFrame'
+        variable attributes for wrf to wtk conversion
+        - [variable_names, wtk_names, dimensions, dtype, long_name, units,
+            range_after_scale_and_offset, scale_factor, add_offset,
+            missing_value, _FillValue, heights]
+    """
+    if legacy:
+        wtk_vars = LEGACY_WTK_VARS
+    else:
+        wtk_vars = WTK_VARS
+
+    return generate_wtk_attrs(wtk_vars)
+
+
+def default_h5_attrs():
+    """
+    Loads default variable attributes from .json files in
+    Default_Variable_Attributes
+
+    Returns
+    -------
+    'Pandas.DataFrame'
+        Timeseries .h5 variable attributes
+        - [variable_names, dtype, scale, units]
+    """
+
+    return generate_h5_attrs(H5_VARS)
