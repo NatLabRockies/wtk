@@ -27,7 +27,7 @@ def forward_average(array_in):
 
     Returns
     -------
-    'ndarray'
+    ndarray
         Array of average values, length will be 1 less than array_in
     """
     return (array_in[:-1] + array_in[1:]) * 0.5
@@ -330,7 +330,7 @@ class WRF:
 
         Returns
         -------
-        'ndarray'
+        ndarray
             Array of unstaggered values. Length along axis will be 1 less than
             array_in.
         """
@@ -913,7 +913,7 @@ class WRFHeights(WRF):
 
         Returns
         -------
-        'ndarray'
+        ndarray
             Unstaggered array of variable values.
         """
 
@@ -1446,7 +1446,7 @@ class WindSpeedDir(WRFHeights):
         ----------
         ten_meter : bool
             Extract and rotate U10 and V10
-        lat_lon : str | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
 
