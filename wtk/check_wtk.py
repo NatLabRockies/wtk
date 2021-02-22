@@ -1,7 +1,7 @@
+# -*- coding: utf-8 -*-
 """
 Module to check WTK files
 """
-from collections import OrderedDict
 import filelock
 import json
 import logging
@@ -21,8 +21,6 @@ from wtk.utilities import get_dir_name, get_wtk_files
 
 c_logger = logging.getLogger(__name__ + '.checked')
 f_logger = logging.getLogger(__name__ + '.failed')
-
-__all__ = ['CheckWTK']
 
 
 class CheckWTK:
@@ -95,7 +93,7 @@ class CheckWTK:
         failed_path = self._check_path + '_failed_check.json'
         passed_path = self._check_path + '_passed_check.json'
         if nc_files:
-            skip_files = CheckWTK._get_skip_files(passed_path, failed_path)
+            skip_files = self._get_skip_files(passed_path, failed_path)
             if skip_files is not None:
                 nc_files = [file for file in nc_files
                             if file not in skip_files]
@@ -159,8 +157,45 @@ class CheckWTK:
 
         return error
 
-    @staticmethod
-    def _check_file(nc_file, var_attrs, error_only):
+    @classmethod
+    def _check_variable(cls, dataset, var, var_attrs, error_only=False):
+        try:
+            var_warnings = None
+            # Extract wtk variable
+            ds = dataset.variables[var]
+            data = ds[...]
+            if not error_only:
+                var_warnings = {}
+                # Extract default attributes for variable
+                attrs = var_attrs.loc[var.split('_')[0]]
+
+                # For all variables except times/precipitation
+                if var not in ['precipitation_0m', 'times']:
+                    # Check variable range
+                    check = cls._check_var_range(ds, attrs)
+                else:
+                    check = None
+
+                # Note any bad ranges
+                if check is not None:
+                    var_warnings['Range'] = check
+
+                # Note if data array is masked
+                if isinstance(data, np.ma.MaskedArray):
+                    if data.mask.any():
+                        var_warnings['Masked'] = True
+
+                if not any(var_warnings.values()):
+                    # Return None if no warnings were found
+                    var_warnings = None
+        except Exception:
+            # Return exception traceback
+            var_warnings = traceback.format_exc()
+
+        return var_warnings
+
+    @classmethod
+    def _check_file(cls, nc_file, var_attrs, error_only=False):
         """
         Check the attributes, range, and for masked data array of WTK file
 
@@ -170,8 +205,8 @@ class CheckWTK:
             file path for WTK .nc file to be checked
         var_attrs : pandas.Series
             Default variable attributes
-        error_only : bool
-            Only check for errors openning file
+        error_only : bool, optional
+            Only check for errors openning file, by default True
 
         Returns
         -------
@@ -179,10 +214,12 @@ class CheckWTK:
             Dictionary containing any warnings from check, or str
             containing check error
         """
+        # pylint: disable=lost-exception
         try:
-            warnings = CheckWTK._test_file(nc_file)
+            warnings = cls._test_file(nc_file)
             if warnings is None:
                 # Extract NetCDF Dataset
+                # pylint: disable=no-member
                 with nc.Dataset(nc_file, mode='r') as dataset:
                     # Extract variables from Dataset
                     variables = dataset.variables.keys()
@@ -191,43 +228,11 @@ class CheckWTK:
                     var_attrs['variables'] = var_names
                     var_attrs = var_attrs.set_index('variables')
 
-                    warnings = OrderedDict()
+                    warnings = {}
                     for var in variables:
-                        try:
-                            var_warnings = None
-                            # Extract wtk variable
-                            ds = dataset.variables[var]
-                            data = ds[...]
-                            if not error_only:
-                                var_warnings = OrderedDict()
-                                # Extract default attributes for variable
-                                attrs = var_attrs.loc[var.split('_')[0]]
-
-                                # For all variables except times/precipitation
-                                if var not in ['precipitation_0m', 'times']:
-                                    # Check variable range
-                                    check = CheckWTK._check_var_range(ds,
-                                                                      attrs)
-                                else:
-                                    check = None
-
-                                # Note any bad ranges
-                                if check is not None:
-                                    var_warnings['Range'] = check
-
-                                # Note if data array is masked
-                                if isinstance(data, np.ma.MaskedArray):
-                                    if data.mask.any():
-                                        var_warnings['Masked'] = True
-
-                                if not any(var_warnings.values()):
-                                    # Return None if no warnings were found
-                                    var_warnings = None
-                        except Exception:
-                            # Return exception traceback
-                            var_warnings = traceback.format_exc()
-
-                        warnings[var] = var_warnings
+                        warnings[var] = cls._check_vars(dataset, var,
+                                                        var_attrs,
+                                                        error_only=error_only)
 
                 if not any(warnings.values()):
                     # Return None if no warnings were found
@@ -322,8 +327,9 @@ class CheckWTK:
 
                 c_logger.warning('{:} failed check'.format(file_name))
 
-    @staticmethod
-    def _run_check(nc_file, check_path, var_attr_path=None, error_only=False):
+    @classmethod
+    def _run_check(cls, nc_file, check_path, var_attr_path=None,
+                   error_only=False):
         """
         Check the attributes, range, and for masked data array of WTK file
 
@@ -335,8 +341,8 @@ class CheckWTK:
             Root path for check files
         var_attr_path : str
             Path to .json containing default WTK variable attributes
-        error_only : bool
-            Only check for errors openning file
+        error_only : bool, optional
+            Only check for errors openning file, by default False
         """
         try:
             if var_attr_path is None:
@@ -344,11 +350,11 @@ class CheckWTK:
             else:
                 var_attrs = pd.read_json(var_attr_path)
 
-            errors = CheckWTK._check_file(nc_file, var_attrs,
-                                          error_only=error_only)
+            errors = cls._check_file(nc_file, var_attrs,
+                                     error_only=error_only)
 
-            CheckWTK._document_check_results(nc_file, check_path, errors,
-                                             CheckWTK._log_file_warnings)
+            cls._document_check_results(nc_file, check_path, errors,
+                                        cls._log_file_warnings)
         except Exception:
             file_name = os.path.basename(nc_file)
             c_logger.exception('Error checking {}!'.format(file_name))
@@ -383,13 +389,12 @@ class CheckWTK:
                                       loggers=loggers) as ex:
                     # Check all files for warnings in parallel
                     for nc_file in self._nc_files:
-                        ex.submit(CheckWTK._run_check, nc_file,
+                        ex.submit(self._run_check, nc_file,
                                   self._check_path, **kwargs)
             else:
                 # Check all files for warnings
                 for nc_file in self._nc_files:
-                    CheckWTK._run_check(nc_file, self._check_path,
-                                        **kwargs)
+                    self._run_check(nc_file, self._check_path, **kwargs)
         else:
             c_logger.info('No files to check')
 

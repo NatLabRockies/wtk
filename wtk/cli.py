@@ -1,21 +1,21 @@
+# -*- coding: utf-8 -*-
 """
-Command Line Interface for WRF package
+Command Line Interface to post process WRF files
 """
 import click
-from datetime import datetime
 import json
 import os
 
 from rex.utilities.loggers import init_logger
 
-from WTK.check_WRF import CheckWRF
-from WTK.check_WTK import CheckWTK
-from WTK.fill_WTK import FillWTK
-from WTK.HDF5_tools import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
-from WTK.WRF_to_WTK import (ProcessWRFtoWTK, calc_precip_rate,
+from wtk.check_WRF import CheckWRF
+from wtk.check_WTK import CheckWTK
+from wtk.fill_WTK import FillWTK
+from wtk.h5_tools import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
+from wtk.WRF_to_WTK import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
-from WTK.utilities import (get_dir_name, summarize_WRF_dirs,
-                           summarize_WTK_dirs, rsync_WTK, to_wtk_dir_format)
+from wtk.utilities import (get_dir_name, summarize_wrf_dirs,
+                           summarize_wtk_dirs, to_wtk_dir_format)
 
 
 def sanitize_str(value, subs=('slice', '=', '(', ')', ' ')):
@@ -118,19 +118,19 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
     \b
     Parameters
     ---------
-    wrf_root : 'str'
+    wrf_root : str
         Path to WRF root directory'
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory'
-    wrf_file_size : 'float'
+    wrf_file_size : float
         Minimum WRF file size in GB
-    log_file : 'str'
+    log_file : str
         Path to .log file
     """
     logger = init_logger('WTK', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
-        summarize_WRF_dirs(wrf_root, wtk_root, ctx.obj['FILE_PREFIX'],
+        summarize_wrf_dirs(wrf_root, wtk_root, ctx.obj['FILE_PREFIX'],
                            wrf_file_size, months=months, append_wrf=append_wrf)
     except Exception:
         logger.exception('Summary of WRF files in {} failed!'
@@ -167,17 +167,14 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, var_attr_path,
     \b
     Parameters
     ---------
-    wrf_dir : 'str'
+    wrf_dir : str
         Path to WTK directory
-    wtk_dir : 'str'
+    wtk_dir : str
         Path to WTK directory
-    wrf_file_size : 'float'
+    wrf_file_size : float
         Minimum WRF file size in GB
     """
-    if ctx.obj['LOG_LEVEL'] == 'DEBUG':
-        log_nc = True
-    else:
-        log_nc = False
+    log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
 
     if not os.path.exists(wtk_dir):
         os.makedirs(wtk_dir)
@@ -216,64 +213,19 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
     \b
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory
-    log_file : 'str'
+    log_file : str
         Path to .log file
     """
     logger = init_logger('WTK', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
-        summarize_WTK_dirs(wtk_root, ctx.obj['FILE_PREFIX'],
+        summarize_wtk_dirs(wtk_root, ctx.obj['FILE_PREFIX'],
                            check_dir=check_dir)
     except Exception:
         logger.exception('Summary of WTK files in {} failed!'
                          .format(wtk_root))
-        raise
-
-
-@main.command()
-@click.argument('wtk_root', type=click.Path(exists=True))
-@click.argument('dst_root', type=click.Path())
-@click.option('--log_dir', '-ld', default=None, type=click.Path(exists=True),
-              help='Directory in which to save log file')
-@click.option('--max_workers', '-w', default=1, type=int,
-              help='Number of workers to kick off using msrsync')
-@click.pass_context
-def rsync_wtk(ctx, wtk_root, dst_root, log_dir, max_workers):
-    """
-    Command line interface to compress and archive WTK .nc files by month
-
-    \b
-    Parameters
-    ----------
-    wtk_root : 'str'
-        Path to WTK root directory to be backed up
-    dst_dir : 'str'
-        Path to rsync WTK directory with
-    """
-    # Set up logger
-    log_file = os.path.basename(wtk_root) + '_backup.log'
-    if log_dir is None:
-        log_file = os.path.join(wtk_root, log_file)
-    else:
-        log_file = os.path.join(log_dir, log_file)
-
-    log_exists = os.path.isfile(log_file)
-    logger = init_logger('WTK', log_file=log_file,
-                         log_level=ctx.obj['LOG_LEVEL'], log_format=None)
-    if not log_exists:
-        logger.info('Backing up {:} to {:}'.format(wtk_root, dst_root))
-    else:
-        today = datetime.now()
-        logger.info('At {:}:'.format(today))
-
-    try:
-        rsync_WTK(wtk_root, dst_root, ctx.obj['FILE_PREFIX'],
-                  max_workers=max_workers)
-    except Exception:
-        logger.exception('Rsync of {} to {} failed!'
-                         .format(wtk_root, dst_root))
         raise
 
 
@@ -432,9 +384,9 @@ def check(ctx, nc_dir, check_dir, max_workers):
     \b
     Parameters
     ----------
-    nc_dir : 'str'
+    nc_dir : str
         Path to directory containing .nc files
-    check_dir : 'str'
+    check_dir : str
         Directory in which to save check files
     """
     ctx.obj['NC_DIR'] = nc_dir
@@ -455,7 +407,7 @@ def wrf_nc(ctx, wrf_file_size):
     \b
     Parameters
     ----------
-    wrf_file_size : 'float'
+    wrf_file_size : float
         Minimum WRF file size in GB
     """
     wrf_dir = ctx.obj['NC_DIR']
@@ -543,10 +495,7 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
     if not os.path.exists(out_root):
         os.makedirs(out_root)
 
-    if ctx.obj['LOG_LEVEL'] == 'DEBUG':
-        log_nc = True
-    else:
-        log_nc = False
+    log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
 
     if ctx.invoked_subcommand is None:
         dir_name = get_dir_name(wtk_dir)
@@ -577,10 +526,8 @@ def run_batch_precip_rate(ctx, models, max_workers):
     """
     Batch compute precipitation rate for all sub directories in wtk_dir
     """
-    if ctx.obj['LOG_LEVEL'] == 'DEBUG':
-        log_nc = True
-    else:
-        log_nc = False
+    log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
+
     try:
         batch_precip_rate(ctx.obj['WTK_ROOT'], ctx.obj['OUT_ROOT'],
                           ctx.obj['FILE_PREFIX'], models=models,
@@ -624,11 +571,11 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
     \b
     Parameters
     ----------
-    h5_path : 'str'
+    h5_path : str
         Path for .h5 file
-    meta_path : 'str'
+    meta_path : str
         Path to .csv meta data file
-    lat_lon_path : 'str'
+    lat_lon_path : str
         Path to .nc file containing lat_lon arrays
     """
     ctx.obj['H5_PATH'] = h5_path
@@ -676,7 +623,7 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
     \b
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory'
     """
     chunks = tuple([c if c > 0 else None for c in chunks])
@@ -737,7 +684,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
     \b
     Parameters
     ----------
-    nc_dir : 'str'
+    nc_dir : str
         Path to directory containing WTK .nc files
     """
     chunks = tuple([c if c > 0 else None for c in chunks])

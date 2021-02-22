@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 WRF and WTK utility functions
 """
@@ -57,12 +58,12 @@ def get_dir_name(path, combine=True):
 
     Parameters
     ----------
-    path : 'str'
+    path : str
         Directory path
 
     Returns
     -------
-    dir_name : 'str'
+    dir_name : str
         directory name
     """
     # Extract Directory Name
@@ -84,14 +85,14 @@ def get_wtk_files(wtk_root, file_prefix):
 
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Root directory storing WTK files
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
 
     Returns
     -------
-    wtk_files : 'list'
+    wtk_files : list
         List of paths for complete wtk files
     """
     # Extact files form wtk_dir
@@ -120,13 +121,13 @@ def get_new_files(wrf_files, wtk_files):
     Check for new files to post-process
     Parameters
     ----------
-    wrf_files : 'list'
+    wrf_files : list
         List of paths of WRF files
-    wtk_files : 'list'
+    wtk_files : list
         List of path of WTK files
     Returns
     -------
-    new_files : 'list'
+    new_files : list
         List of paths for new WRF files to be post-processed
     """
     # Extract file names from wtk_files
@@ -201,13 +202,13 @@ def summarize_wrf_dir(wrf_dir, wtk_dir, file_prefix, wrf_file_size):
 
     Parameters
     ----------
-    wrf_root : 'str'
+    wrf_root : str
         Path to WRF root directory
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    wrf_file_size : 'float'
+    wrf_file_size : str
         Minimum WRF file size in GB
     """
     try:
@@ -257,15 +258,15 @@ def summarize_wrf_dirs(wrf_root, wtk_root, file_prefix, wrf_file_size,
 
     Parameters
     ----------
-    wrf_root : 'str'
+    wrf_root : str
         Path to WRF root directory
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    wrf_file_size : 'float'
+    wrf_file_size : str
         Minimum WRF file size in GB
-    months : 'list'
+    months : list
         Specific months to check
     append_wrf : bool
         Append wrf to month dirs
@@ -308,14 +309,14 @@ def get_check_files(check_root):
 
     Parameters
     ----------
-    check_root : 'str'
+    check_root : str
         Path to root WTK check directory
 
     Results
     -------
-    json_files : 'list'
+    json_files : list
         List of .json files created during WTK checking
-    json_names : 'list'
+    json_names : list
         List of file basenames in json_files
     """
     json_files = []
@@ -337,11 +338,11 @@ def summarize_wtk_dir(wtk_dir, file_prefix, check_dir=None):
 
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    check_dir : 'str'
+    check_dir : str
         Path to directory with check files
     """
     today = datetime.now()
@@ -392,11 +393,11 @@ def summarize_wtk_dirs(wtk_root, file_prefix, check_dir=None):
 
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Path to WTK root directory
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    check_dir : 'str'
+    check_dir : str
         Path to directory with check files
     """
     today = datetime.now()
@@ -421,11 +422,11 @@ def to_wtk_dir_format(wtk_model_dir, year_month_dir, file_prefix,
 
     Parameters
     ----------
-    wtk_model_dir : 'str'
+    wtk_model_dir : str
         WTK model directorycontaining WTK .nc files
-    year_month_dir : 'str'
+    year_month_dir : str
         Destination year-month directory to format y-m-d directories
-    file_prefix : 'str'
+    file_prefix : str
         WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     time_format : str
         Format of datetime stamp to use in filename
@@ -457,12 +458,12 @@ def get_file_dirs(root):
 
     Parameters
     ----------
-    root : 'str'
+    root : str
         Root directory
 
     Returns
     -------
-    file_dirs : 'list'
+    file_dirs : list
         list of sub_dir paths that contain files
     """
     file_dirs = []
@@ -481,7 +482,7 @@ def create_month_dirs(root_path):
 
     Parameters
     ----------
-    root_path : 'str'
+    root_path : str
         Root path to directory with year-month-day directories
     """
     day_dirs = get_file_dirs(root_path)
@@ -499,11 +500,11 @@ def compress_wtk_dir(tar_file, wtk_dir, file_prefix):
 
     Parameters
     ----------
-    tar_file : 'str'
+    tar_file : str
         File path for tar file
-    wtk_dir : 'str'
+    wtk_dir : str
         WTK directory to be compressed
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     """
     files = get_wtk_files(wtk_dir, file_prefix)
@@ -526,12 +527,12 @@ def get_sub_dirs(root):
 
     Parameters
     ----------
-    root : 'str'
+    root : str
         Root directory
 
     Returns
     -------
-    sub_dirs : 'list'
+    sub_dirs : list
         list of sub diretory paths
     """
     sub_dirs = []
@@ -550,15 +551,15 @@ def archive_day(day_dir, tar_dir, archive_dir, file_prefix,
 
     Parameters
     ----------
-    day_dir : 'str'
+    day_dir : str
         Path of directory to be compressed and archived
-    tar_dir : 'str'
+    tar_dir : str
         Directory in which to create .tar.gz file
-    archive_dir : 'str'
+    archive_dir : str
         Directory in which to save .tar.gz file
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    group : 'str'
+    group : str
         Group name to assign .tar.gz file before copying
     """
     dir_name = os.path.basename(day_dir)

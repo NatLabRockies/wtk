@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 WTK and H5 default Variables and Attributes
 """
@@ -127,16 +128,16 @@ def compute_scale_offset(var_range, n=16):
 
     Parameters
     ----------
-    var_range: 'ndarray'
+    var_range: ndarray
         [min, max] values after rescale and offset
-    n: 'int'
+    n: int
         number of bits for final compression
 
     Returns
     -------
-    scale_factor: 'float'
+    scale_factor:float
         scale factor for compression
-    add_offset: 'float'
+    add_offset:float
         Add offset for compression
     """
     # Extract min and max values from range

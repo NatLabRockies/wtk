@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 Module to convert WRF to WTK like NetCDF files
 """
@@ -17,7 +18,9 @@ from rex.utilities.loggers import get_handler
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import filename_timestamp
 
-from wtk.wrf import WRF
+from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
+                     VirticalWindSpeed, PotentialTemperature,
+                     VirtualPotentialTemperature, TKE)
 from wtk.variable_attributes import compute_scale_offset, default_wtk_attrs
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
                            get_new_files, get_file_dirs)
@@ -38,21 +41,21 @@ class WRFtoWTK:
         """
         Parameters
         ----------
-        wrf_file : 'str'
+        wrf_file : str
             WRF .nc file to process
-        out_dir : 'str'
+        out_dir : str
             Path to output directory to save WTK .nc file
-        timestep : 'str'
+        timestep : str
             Specific timestep to process if WRF file contains more than one
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
         process_dir : str
             Path to directory to temporarily process file into
-        lat_lon : 'str' | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
@@ -125,7 +128,7 @@ class WRFtoWTK:
 
         Returns
         -------
-        _h : 'ndarray'
+        _h : ndarray
             3D array mapping pressure levels to height above ground level
         """
         if self._h is None:
@@ -164,7 +167,54 @@ class WRFtoWTK:
         return self._var_attrs
 
     @staticmethod
-    def wrf_variables(wtk_var_attrs):
+    def _wrf_heights(var, var_attrs):
+        """
+        Add WRF variables needed to compute given WTK variable at given heights
+
+        Parameters
+        ----------
+        var : str
+            WTK variable name
+        var_attrs : pandas.Series
+            WTK variable attributes
+
+        Returns
+        -------
+        wrf_vars : list
+            List of WRF variables needed to compute desired WTK variables
+        """
+        wrf_vars = []
+        if var in ['wind_speed', 'wind_dir']:
+            wrf_vars.extend(['U', 'V', 'PHB', 'PH', 'HGT'])
+            if 10 in var_attrs['heights']:
+                wrf_vars.extend(['U10', 'V10'])
+        elif var == 'pressure':
+            wrf_vars.extend(['P', 'PB', 'PHB', 'PH', 'HGT'])
+            if 0 in var_attrs['heights']:
+                wrf_vars.append('PSFC')
+        elif 'temperature' in var:
+            wrf_vars.extend(['T', 'PHB', 'PH', 'HGT'])
+            h2 = ['T2']
+            if var == 'virtual_potential_temperature':
+                wrf_vars.append('QVAPOR')
+                h2.append('Q2')
+            elif var == 'temperature':
+                wrf_vars.extend(['P', 'PB'])
+
+            if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
+                wrf_vars.extend(h2)
+        else:
+            msg = ("Variable {} is invalid, expecting: 'wind_speed', "
+                   "'wind_dir', 'pressure', 'temperature', "
+                   "'potential_temperature', 'virtual_potential_temperature'"
+                   .format(var))
+            logger.error(msg)
+            raise ValueError(msg)
+
+        return wrf_vars
+
+    @classmethod
+    def wrf_variables(cls, wtk_var_attrs):
         """
         Post-process WRF data and save as WTK like NetCDF files
 
@@ -175,7 +225,7 @@ class WRFtoWTK:
 
         Returns
         -------
-        wrf_vars: 'list'
+        wrf_vars: list
             list of required WRF variables to process wrf_to_wtk
         """
         variable_map = {'precip': ['RAINNC'],
@@ -191,26 +241,8 @@ class WRFtoWTK:
             if var != 'times':
                 if var in variable_map:
                     wrf_vars.extend(variable_map[var])
-                elif var in ['wind_speed', 'wind_dir']:
-                    wrf_vars.extend(['U', 'V', 'PHB', 'PH', 'HGT'])
-                    if 10 in var_attrs['heights']:
-                        wrf_vars.extend(['U10', 'V10'])
-                elif var == 'pressure':
-                    wrf_vars.extend(['P', 'PB', 'PHB', 'PH', 'HGT'])
-                    if 0 in var_attrs['heights']:
-                        wrf_vars.append('PSFC')
-                elif var == 'temperature':
-                    wrf_vars.extend(['T', 'P', 'PB', 'PHB', 'PH', 'HGT'])
-                    if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
-                        wrf_vars.append('T2')
-                elif var == 'potential_temperature':
-                    wrf_vars.extend(['T', 'PHB', 'PH', 'HGT'])
-                    if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
-                        wrf_vars.append('T2')
-                elif var == 'virtual_potential_temperature':
-                    wrf_vars.extend(['T', 'QVAPOR', 'PHB', 'PH', 'HGT'])
-                    if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
-                        wrf_vars.extend(['T2', 'Q2'])
+                elif 'heights' in var_attrs:
+                    wrf_vars.extend(cls._wrf_heights(var, var_attrs))
                 else:
                     wrf_vars.append(var)
 
@@ -223,11 +255,11 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        wtk_out : 'netCDF4.Dataset'
+        wtk_out : netCDF4.Dataset
             Output nc file instance to copy variable to
-        var_name : 'str'
+        var_name : str
             Output variable name
-        var_in : 'netCDF4.Dataset.variables'
+        var_in : netCDF4.Dataset.variables
             nc variable to be copied
         """
         outVar = wtk_out.createVariable(var_name,
@@ -246,12 +278,12 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        attrs_path : 'str'
+        attrs_path : str
             Path to variable attribute .json
 
         Returns
         -------
-        wtk_var_attrs : 'pandas.DataFrame'
+        wtk_var_attrs : pandas.DataFrame
             DataFrame of variables to process and their attributes
         """
         try:
@@ -262,26 +294,26 @@ class WRFtoWTK:
 
             return wtk_var_attrs
         except Exception as ex:
-            msg = ('Error loading default',
-                   'WTK variable attributes from {:}'.format(attr_path))
+            msg = ('Error loading default WTK variable attributes from {:}'
+                   .format(attr_path))
             logger.error(msg)
-            raise IOError(' '.join(msg)) from ex
+            raise IOError(msg) from ex
 
     @staticmethod
-    def nc_attrs(attrs, level=None):
+    def nc_attrs(attrs, height=None):
         """
         Process dictionary of netcdf variable attributes
 
         Parameters
         ----------
-        attrs: 'Pandas.Series'
+        attrs : pandas.Series
             Series of WTK variable attributes for a given variable
-        level: 'int'
-            Height level, default is None
+        height : int
+            Hub-height, default is None
 
         Returns
         -------
-        attr_out: 'dict'
+        attr_out: dict
             Dictionary of ncatts for netCDF4 for variable being processed
         """
         # Extract the variable attributes from attrs DataFrame
@@ -291,12 +323,12 @@ class WRFtoWTK:
         attr_out = OrderedDict((k, attrs.loc[k]) for k in attr_list
                                if not np.all(pd.isnull(attrs.loc[k])))
 
-        if level is not None:
-            # Append long_name based on height level
-            if level == 0:
+        if height is not None:
+            # Append long_name based on hub-height
+            if height == 0:
                 attr_out['long_name'] = 'surface ' + attr_out['long_name'][:-4]
             else:
-                attr_out['long_name'] += '{:d}m AGL'.format(level)
+                attr_out['long_name'] += '{:d}m AGL'.format(height)
 
         if 'range_after_scale_and_offset' in attr_out.keys():
             # Ensure range_after_scale_and_offset is a 32-bit float
@@ -356,10 +388,11 @@ class WRFtoWTK:
                                                  hgt_in=self._lat_lon)
 
         if isinstance(var_check, list):
-            self.logger.error('Variables: {:} are missing'.format(var_check))
-            msg = ("Cannot process {},".format(self._file_name),
-                   "variables {} are missing!".format(var_check))
-            raise RuntimeError(' '.join(msg))
+            msg = ("Cannot process {}, {} variables are missing!"
+                   .format(self._file_name, var_check))
+            self.logger.error(msg)
+
+            raise RuntimeError(msg)
 
     def _process_dimensions(self, dims=None):
         """
@@ -367,9 +400,9 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        wtk_out : 'str'
+        wtk_out : str
             Path to WTK .nc file
-        dims : 'list'
+        dims : list
             List of dimensions, if None infer from WRF output
         """
         try:
@@ -392,16 +425,16 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        var: 'str'
+        var: str
             variable name
-        array: 'ndarray'
+        array: ndarray
             array of variable values from WRF
-        attrs: 'Pandas.Series'
+        attrs: pandas.Series
             Series of default WTK attributes for var
 
         Returns
         -------
-        attrs: 'Pandas.DataFrame'
+        attrs: pandas.DataFrame
             Updated DataFrame of WTK variable attributes
         """
         # Extract range_after_scale_and_offset
@@ -417,31 +450,31 @@ class WRFtoWTK:
             scale, offset = compute_scale_offset(new_range)
             attrs.at['scale_factor'] = scale
             attrs.at['add_offset'] = offset
-            msg = ('{v} offset and scale set to:'.format(v=var),
-                   '\n\toffset = {o}'.format(o=offset),
-                   '\n\tscale = {s}'.format(s=scale))
-            self.logger.info(' '.join(msg))
+            msg = ('{} offset and scale set to:'
+                   '\n\toffset = {}'
+                   '\n\tscale = {}'.format(var, offset, scale))
+            self.logger.info(msg)
         else:
             # Process copy for possible updating
             new_range = copy.copy(var_range)
 
             if array.min() < var_range[0]:
                 # If values exceed default minimum update range min
-                msg = ('{} minimum is less than'.format(var),
-                       'default value of {}'.format(var_range[0]))
-                self.logger.warning(' '.join(msg))
+                msg = ('{} minimum is less than default value of {}'
+                       .format(var, var_range[0]))
+                self.logger.warning(msg)
                 new_range[0] = np.floor(array.min())
-                self.logger.info('{v} minimum changed to {m}'
-                                 .format(v=var, m=new_range[0]))
+                self.logger.info('{} minimum changed to {}'
+                                 .format(var, new_range[0]))
 
             if array.max() > var_range[1]:
                 # If values exceed default maximum update range max
-                msg = ('{} maximum is greater than'.format(var),
-                       'default value of {}'.format(var_range[1]))
-                self.logger.warning(' '.join(msg))
+                msg = ('{} maximum is greater than default value of {}'
+                       .format(var, var_range[1]))
+                self.logger.warning(msg)
                 new_range[1] = np.ceil(array.max())
-                self.logger.info('{v} maximum changed to {m}'
-                                 .format(v=var, m=new_range[1]))
+                self.logger.info('{} maximum changed to {}'
+                                 .format(var, new_range[1]))
 
             if not np.array_equal(new_range, var_range):
                 # Calculate new scale_factor and add_offset
@@ -451,27 +484,27 @@ class WRFtoWTK:
                 attrs.at['scale_factor'] = scale
                 attrs.at['add_offset'] = offset
 
-                msg = ('{v} offset and scale updated to:'.format(v=var),
-                       '\n\toffset = {o}'.format(o=offset),
-                       '\n\tscale = {s}'.format(s=scale))
-                self.logger.info(' '.join(msg))
+                msg = ('{} offset and scale updated to:'
+                       '\n\toffset = {}'
+                       '\n\tscale = {}'.format(var, offset, scale))
+                self.logger.info(msg)
 
         return attrs
 
-    def create_variable(self, var, data, levels=None):
+    def create_variable(self, var, data, heights=None):
         """
         Process netCDF4 variable, add attributes, and save data
 
         Parameters
         ----------
-        dataset: 'netCDF4.Dataset'
+        dataset: netCDF4.Dataset
             WTK netCDF4 dataset
-        var: 'str'
+        var: str
             Variable name
-        data: 'ndarray'
+        data: ndarray
             Variable data array
-        levels: 'int'
-            Height levels, default is None
+        heights: int
+            Hub-heights, default is None
         """
         attrs = self.wtk_var_attrs.loc[var].copy()
         var_range = attrs.loc['range_after_scale_and_offset']
@@ -482,15 +515,15 @@ class WRFtoWTK:
         dtype = attrs.loc['dtype']
         dims = attrs.loc['dimensions']
 
-        if levels is not None:
+        if heights is not None:
             # Process variables for all heights
-            v_name = [attrs.loc['names'] + '{:d}m'.format(level)
-                      for level in levels]
+            v_name = [attrs.loc['names'] + '{:d}m'.format(h)
+                      for h in heights]
             for i, name in enumerate(v_name):
                 outVar = self._out_nc.createVariable(name, dtype, dims,
                                                      zlib=True)
                 # Add attributes
-                outVar.setncatts(self.nc_attrs(attrs, level=levels[i]))
+                outVar.setncatts(self.nc_attrs(attrs, height=heights[i]))
                 # Add data
                 outVar[:] = np.expand_dims(data[i], axis=0)
         else:
@@ -530,14 +563,15 @@ class WRFtoWTK:
         """
         try:
             logger.debug('')
-            P_heights = self.wtk_var_attrs.loc['pressure', 'heights']
-            P_heights = sorted([int(h) for h in P_heights])
+            heights = self.wtk_var_attrs.loc['pressure', 'heights']
+            heights = sorted([int(h) for h in heights])
             # Process Pressure variables
-            P = np.float32(self._wrf_nc.calc_P(P_heights,
-                                               h_array=self.wrf_heights,
-                                               hgt_in=self._lat_lon))
+            P = Pressure.calculate(self._wrf_nc, heights,
+                                   timestep=self._timestep,
+                                   height_arr=self.wrf_heights,
+                                   hgt_in=self._lat_lon)
 
-            self.create_variable('pressure', P, levels=P_heights)
+            self.create_variable('pressure', P, levels=heights)
             self.logger.info('Pressure variables processed')
             del P
             gc.collect()
@@ -550,14 +584,15 @@ class WRFtoWTK:
         Compute and write temperature variables to WTK .nc
         """
         try:
-            T_heights = self.wtk_var_attrs.loc['temperature', 'heights']
-            T_heights = sorted([int(h) for h in T_heights])
+            heights = self.wtk_var_attrs.loc['temperature', 'heights']
+            heights = sorted([int(h) for h in heights])
             # Process Temperature variables
-            T = np.float32(self._wrf_nc.calc_T(T_heights,
-                                               h_array=self.wrf_heights,
-                                               hgt_in=self._lat_lon))
+            T = Temperature.calculate(self._wrf_nc, heights,
+                                      timestep=self._timestep,
+                                      height_arr=self.wrf_heights,
+                                      hgt_in=self._lat_lon)
 
-            self.create_variable('temperature', T, levels=T_heights)
+            self.create_variable('temperature', T, heights=heights)
             self.logger.info('Temperature variables processed')
             del T
             gc.collect()
@@ -575,12 +610,12 @@ class WRFtoWTK:
                 self.wtk_var_attrs.loc['potential_temperature', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process Temperature variables
-            T = np.float32(self._wrf_nc.calc_potential_temperature(
-                heights,
-                h_array=self.wrf_heights,
-                hgt_in=self._lat_lon))
+            T = PotentialTemperature.calculate(self._wrf_nc, heights,
+                                               timestep=self._timestep,
+                                               height_arr=self.wrf_heights,
+                                               hgt_in=self._lat_lon)
 
-            self.create_variable('potential_temperature', T, levels=heights)
+            self.create_variable('potential_temperature', T, heights=heights)
             self.logger.info('Potential temperature variables processed')
             del T
             gc.collect()
@@ -599,13 +634,14 @@ class WRFtoWTK:
                                        'heights']
             heights = sorted([int(h) for h in heights])
             # Process Temperature variables
-            T = np.float32(self._wrf_nc.calc_virtual_potential_temperature(
-                heights,
-                h_array=self.wrf_heights,
-                hgt_in=self._lat_lon))
+            T = VirtualPotentialTemperature.calculate(
+                self._wrf_nc, heights,
+                timestep=self._timestep,
+                height_arr=self.wrf_heights,
+                hgt_in=self._lat_lon)
 
             self.create_variable('virtual_potential_temperature', T,
-                                 levels=heights)
+                                 heights=heights)
             self.logger.info('Virtual potential temperature variables '
                              'processed')
             del T
@@ -634,35 +670,29 @@ class WRFtoWTK:
         Compute and write wind speed and direction variables to WTK .nc
         """
         try:
-            wind_heights = self.wtk_var_attrs.loc['wind_speed', 'heights']
-            wind_heights = sorted([int(h) for h in wind_heights])
+            heights = self.wtk_var_attrs.loc['wind_speed', 'heights']
+            heights = sorted([int(h) for h in heights])
             # Process wind speed and direction variables
-            wind_vars = self._wrf_nc.calc_wind_spd_dir(
-                wind_heights,
-                h_array=self.wrf_heights,
-                rotate=True,
-                lat_lon=self._lat_lon)
-
-            wind_speed, wind_dir = map(np.float32, wind_vars)
-            del wind_vars
+            wspd, wdir = WindSpeedDir.calculate(self._wrf_nc, heights,
+                                                timestep=self._timestep,
+                                                height_arr=self.wrf_heights,
+                                                hgt_in=self._lat_lon)
             if 'wind_dir' in self.wtk_vars:
-                self.create_variable('wind_dir', wind_dir,
-                                     levels=wind_heights)
+                self.create_variable('wind_dir', wdir, heights=heights)
                 self.logger.info('Wind direction variables processed')
 
-            del wind_dir
+            del wdir
 
             if 'wind_speed' in self.wtk_vars:
-                self.create_variable('wind_speed', wind_speed,
-                                     levels=wind_heights)
+                self.create_variable('wind_speed', wspd, heights=heights)
                 self.logger.info('Wind speed variables processed')
 
-            del wind_speed
+            del wspd
             gc.collect()
         except Exception:
-            msg = ('Error processing wind speed and direction',
+            msg = ('Error processing wind speed and direction'
                    'variables')
-            self.logger.exception(' '.join(msg))
+            self.logger.exception(msg)
             raise
 
     def _process_W(self,):
@@ -670,20 +700,21 @@ class WRFtoWTK:
         Compute and write W (vertical wind vectorl) to WTK .nc
         """
         try:
-            W_heights = self.wtk_var_attrs.loc['W', 'heights']
-            W_heights = sorted([int(h) for h in W_heights])
+            heights = self.wtk_var_attrs.loc['W', 'heights']
+            heights = sorted([int(h) for h in heights])
             # Process wind speed and direction variables
-            W = np.float32(self._wrf_nc.extract_W(W_heights,
-                                                  h_array=self.wrf_heights,
-                                                  hgt_in=self._lat_lon))
+            W = VirticalWindSpeed.calculate(self._wrf_nc, heights,
+                                            timestep=self._timestep,
+                                            height_arr=self.wrf_heights,
+                                            hgt_in=self._lat_lon)
 
-            self.create_variable('W', W, levels=W_heights)
+            self.create_variable('W', W, heights=heights)
             self.logger.info('W variables processed')
             del W
             gc.collect()
         except Exception:
             msg = ('Error processing W variables')
-            self.logger.exception(' '.join(msg))
+            self.logger.exception(msg)
             raise
 
     def _process_precipitation(self):
@@ -749,14 +780,15 @@ class WRFtoWTK:
         Compute and write turbulent kinetic energy to WTK .nc
         """
         try:
-            tke_heights = self.wtk_var_attrs.loc['TKE', 'heights']
-            tke_heights = sorted([int(h) for h in tke_heights])
+            heights = self.wtk_var_attrs.loc['TKE', 'heights']
+            heights = sorted([int(h) for h in heights])
             # Process TKE variables
-            tke = np.float32(self._wrf_nc.calc_TKE(tke_heights,
-                                                   h_array=self.wrf_heights,
-                                                   hgt_in=self._lat_lon))
+            tke = TKE.calculate(self._wrf_nc, heights,
+                                timestep=self._timestep,
+                                height_arr=self.wrf_heights,
+                                hgt_in=self._lat_lon)
 
-            self.create_variable('TKE', tke, levels=tke_heights)
+            self.create_variable('TKE', tke, heights=heights)
             self.logger.info('TKE variables processed')
             del tke
             gc.collect()
@@ -765,14 +797,21 @@ class WRFtoWTK:
             self.logger.exception(msg)
             raise
 
-    def wrf_to_wtk(self, dims=None):
+    def _process_height_vars(self):
         """
-        Process WRF output into WTK .nc variables
+        Process WTK variables with heights:
+        - pressure
+        - temperature
+        - potential_temperature
+        - virtual_potential_temperature
+        - wind_speed / wind_dir
+        - turbulant_kinetic_energy (TKE)
+        - vertical_wind_speed (W)
 
-        Parameters
-        ----------
-        dims : 'list'
-            List of variable dimensions
+        Returns
+        -------
+        vars_to_process : list
+            Variables that are left to be processed
         """
         height_funcs = {
             'pressure': self._process_pressure,
@@ -783,6 +822,32 @@ class WRFtoWTK:
             'TKE': self._process_TKE,
             'W': self._process_W
         }
+        vars_to_process = list(self.wtk_vars)
+        if np.any(np.in1d(['wind_dir', 'wind_speed'], self.wtk_vars)):
+            self._process_wind()
+            for v in ['wind_dir', 'wind_speed']:
+                if v in vars_to_process:
+                    vars_to_process.remove(v)
+
+        for var, func in height_funcs.items():
+            if var in self.wtk_vars:
+                func()
+                vars_to_process.remove(var)
+
+        self._h = None
+        gc.collect()
+
+        return vars_to_process
+
+    def wrf_to_wtk(self, dims=None):
+        """
+        Process WRF output into WTK .nc variables
+
+        Parameters
+        ----------
+        dims : list
+            List of variable dimensions
+        """
         process_funcs = {
             'times': self._process_time,
             'precip': self._process_precipitation,
@@ -795,21 +860,8 @@ class WRFtoWTK:
                              .format(self._file_name))
 
             self._process_dimensions(dims=dims)
-            vars_to_process = list(self.wtk_vars)
 
-            if np.any(np.in1d(['wind_dir', 'wind_speed'], self.wtk_vars)):
-                self._process_wind()
-                for v in ['wind_dir', 'wind_speed']:
-                    if v in vars_to_process:
-                        vars_to_process.remove(v)
-
-            for var, func in height_funcs.items():
-                if var in self.wtk_vars:
-                    func()
-                    vars_to_process.remove(var)
-
-            self._h = None
-            gc.collect()
+            vars_to_process = self._process_height_vars()
 
             for var, func in process_funcs.items():
                 if var in self.wtk_vars:
@@ -839,13 +891,13 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        precip_rate : 'ndarray'
+        precip_rate : ndarray
             Array of precipitation rate values
         """
         try:
-            msg = ('Converting precipitation to',
+            msg = ('Converting precipitation to'
                    'precipitation rate for {}'.format(self._file_name))
-            self.logger.info(' '.join(msg))
+            self.logger.info(msg)
             # Copy dimensions
             for dim_name, dim in self._wrf_nc._dataset.dimensions.items():
                 self._out_nc.createDimension(dim_name,
@@ -866,9 +918,8 @@ class WRFtoWTK:
                         self.logger.info('-{} transfered'
                                          .format(var_name))
                 except Exception:
-                    msg = ('Error processing variable:',
-                           '{}'.format(var_name))
-                    self.logger.exception(' '.join(msg))
+                    msg = ('Error processing variable: {}'.format(var_name))
+                    self.logger.exception(msg)
                     raise
         except Exception:
             self.logger.exception('- Error processing file!')
@@ -883,23 +934,23 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        wrf_file : 'str'
+        wrf_file : str
             WRF .nc file to process
-        out_dir : 'str'
+        out_dir : str
             Path to output directory to save WTK .nc file
-        timestep : 'str'
+        timestep : str
             Specific timestep to process if WRF file contains more than one
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
         process_dir : str
             Path to directory to temporarily process file into
-        dims : 'list'
+        dims : list
             List of variable dimensions
-        lat_lon : 'str' | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
@@ -919,15 +970,15 @@ class WRFtoWTK:
 
         Parameters
         ----------
-        wtk_file : 'str'
+        wtk_file : str
             WTK .nc file to process
-        out_dir : 'str'
+        out_dir : str
             Path to output directory to save WTK .nc file w/ precip-rate
-        precip_rate : 'ndarray'
+        precip_rate : ndarray
             Precipiation rate to add to WTK .nc file
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
@@ -950,13 +1001,13 @@ class ProcessWRFtoWTK:
         """
         Parameters
         ----------
-        wrf_dir : 'str'
+        wrf_dir : str
             Root directory containing WRF .nc files to process
-        wtk_dir : 'str'
+        wtk_dir : str
             Root directory into which WTK .nc files should be saved
-        file_prefix : 'str'
+        file_prefix : str
             WRF .nc file name prefix
-        wrf_file_size : 'float'
+        wrf_file_size : float
             Size of complete WRF .nc files in GB
         """
         # Create WTK directory if it does not exist
@@ -976,18 +1027,18 @@ class ProcessWRFtoWTK:
 
         Parameters
         ----------
-        wrf_dir : 'str'
+        wrf_dir : str
             Root directory containing WRF .nc files to process
-        wtk_dir : 'str'
+        wtk_dir : str
             Root directory into which WTK .nc files should be saved
-        file_prefix : 'str'
+        file_prefix : str
             WRF .nc file name prefix
-        wrf_file_size : 'float'
+        wrf_file_size : float
             Size of complete WRF .nc files in GB
 
         Returns
         -------
-        new_files : 'list'
+        new_files : list
             List of files to process
         """
         # Check for new WRF files in WRF_dir
@@ -1006,23 +1057,23 @@ class ProcessWRFtoWTK:
 
         Parameters
         ----------
-        file : 'str'
+        file : str
             WRF file path
-        wtk_dir : 'str'
+        wtk_dir : str
             Directory into which WTK file will be saved
-        timesteps : 'list'
+        timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
         process_dir : str
             Path to directory to temporarily process file into
-        dims : 'list'
+        dims : list
             List of variable dimensions
-        lat_lon : 'str' | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
@@ -1087,19 +1138,19 @@ class ProcessWRFtoWTK:
         max_workers : int | NoneType
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial
-        timesteps : 'list'
+        timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
         process_dir : str
             Path to directory to temporarily process file into
-        dims : 'list'
+        dims : list
             List of variable dimensions
-        lat_lon : 'str' | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
@@ -1152,30 +1203,30 @@ class ProcessWRFtoWTK:
 
         Parameters
         ----------
-        wrf_dir : 'str'
+        wrf_dir : str
             Root directory containing WRF .nc files to process
-        wtk_dir : 'str'
+        wtk_dir : str
             Root directory into which WTK .nc files should be saved
-        file_prefix : 'str'
+        file_prefix : str
             WRF .nc file name prefix
-        wrf_file_size : 'float'
+        wrf_file_size : float
             Size of complete WRF .nc files in GB
         max_workers : int | NoneType
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial
-        timesteps : 'list'
+        timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : 'str'
+        attr_path : str
             Path to WTK variable attribute path, if None use defaults
-        log : 'bool'
+        log : bool
             Flag as to whether a log file should be saved during processing
         time_format : str
             Format of datetime stamp to use in filename
         process_dir : str
             Path to directory to temporarily process file into
-        dims : 'list'
+        dims : list
             List of variable dimensions
-        lat_lon : 'str' | 'ndarray'
+        lat_lon : str | ndarray
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
@@ -1192,14 +1243,14 @@ def get_precip_info(wtk_file):
 
     Parameters
     ----------
-    wtk_file : 'str'
+    wtk_file : str
         WTK like .nc file
 
     Returns
     -------
-    precip : 'ndarray'
+    precip : ndarray
         lat x lon array of cumulative precipitation for given timestamp
-    timestamp : 'datetime.datetime'
+    timestamp : datetime.datetime
         datetime timestamp for file of interest in UTC
     """
     # pylint: disable=no-member
@@ -1226,15 +1277,15 @@ def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
 
     Parameters
     ----------
-    wtk_dir : 'str'
+    wtk_dir : str
         Path to directory of WTK files with precipitation
-    out_root : 'str'
+    out_root : str
         Output path to directory for WTK files with precipitation rate
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    attr_path : 'str'
+    attr_path : str
         Path to WTK variable attribute path, if None use defaults
-    log : 'bool'
+    log : bool
         Flag as to whether a log file should be saved during processing
     time_format : str
         Format of datetime stamp to use in filename
@@ -1271,39 +1322,31 @@ def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
                 file_name = os.path.basename(file)
                 logger.info('Processing file: {:}'.format(file_name))
 
-                try:
-                    total_precip, timestamp = get_precip_info(file)
-                    if i < 0:
-                        precip_rate = np.zeros(total_precip.shape)
-                    else:
-                        if s_time is None:
-                            # Extract starting precipitation and timestamp
-                            s_file = precip_files[i]
-                            s_precip, s_time = get_precip_info(s_file)
+                total_precip, timestamp = get_precip_info(file)
+                if i < 0:
+                    precip_rate = np.zeros(total_precip.shape)
+                else:
+                    if s_time is None:
+                        # Extract starting precipitation and timestamp
+                        s_file = precip_files[i]
+                        s_precip, s_time = get_precip_info(s_file)
 
-                        # Calculate precipiration rate during timestep
-                        dt = (timestamp - s_time).total_seconds() / 3600
-                        precip_rate = (total_precip - s_precip) / dt
-                        precip_rate[precip_rate < 0] = 0
-                except Exception:
-                    msg = 'Error calculating precipitation rate!'
-                    logger.exception(msg)
-                    raise
+                    # Calculate precipiration rate during timestep
+                    dt = (timestamp - s_time).total_seconds() / 3600
+                    precip_rate = (total_precip - s_precip) / dt
+                    precip_rate[precip_rate < 0] = 0
 
                 # Create new file with precip_rate instead of precip
-                try:
-                    out_dir = timestamp.strftime('%Y-%m-%d')
-                    out_dir = os.path.join(out_root, out_dir)
-                    if not os.path.exists(out_dir):
-                        os.makedirs(out_dir)
+                out_dir = timestamp.strftime('%Y-%m-%d')
+                out_dir = os.path.join(out_root, out_dir)
+                if not os.path.exists(out_dir):
+                    os.makedirs(out_dir)
 
-                    WRFtoWTK.run_precip_rate(file, out_dir, precip_rate,
-                                             attr_path=attr_path, log=log,
-                                             time_format=time_format,
-                                             process_dir=process_dir)
-                except Exception:
-                    logger.exception('Error writing precipitation rate!')
-                    raise
+                WRFtoWTK.run_precip_rate(file, out_dir, precip_rate,
+                                         attr_path=attr_path, log=log,
+                                         time_format=time_format,
+                                         process_dir=process_dir)
+
                 if precip_rate_fnames:
                     s_time = None
                 else:
@@ -1329,20 +1372,20 @@ def batch_precip_rate(wtk_root, out_root, file_prefix, models=None,
 
     Parameters
     ----------
-    wtk_root : 'str'
+    wtk_root : str
         Root directory for WTK files
-    out_root : 'str'
+    out_root : str
         Root output directory
-    file_prefix : 'str'
+    file_prefix : str
         WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
-    models : 'list'
+    models : list
         List of models to process
     max_workers : int | NoneType
         Number of workers to run in parallel, if None use number of
         available cores, if one run in serial
-    attr_path : 'str'
+    attr_path : str
         Path to WTK variable attribute path, if None use defaults
-    log : 'bool'
+    log : bool
         Flag as to whether a log file should be saved during processing
     time_format : str
         Format of datetime stamp to use in filename

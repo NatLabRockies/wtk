@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 Module to convert .nc WTK files to timeseries .h5 files
 """
@@ -22,8 +23,6 @@ from wtk.utilities import get_file_times
 
 logger = logging.getLogger(__name__)
 
-__all__ = ['WTKtoH5', 'NCtoH5', 'DirToH5', 'CombineDomains']
-
 
 class WTKtoH5:
     """
@@ -44,7 +43,7 @@ class WTKtoH5:
             Path to .nc file containing WTK lat and lon arrays
         year : int
             Year to process
-        var_attr_path : 'str'
+        var_attr_path : str
             Path to pickle file with variable attribute data:
             (name, dtype, scale_factor, units)
             This file defines which variables to transfer to .h5 file
@@ -220,10 +219,10 @@ class WTKtoH5:
 
         if not np.all(diff < threshold):
             ave_diff = np.mean(diff)
-            msg = ('WTK (lat, lon) and meta (lat, lon) differ on average',
+            msg = ('WTK (lat, lon) and meta (lat, lon) differ on average'
                    'by {:.6f}!'.format(ave_diff))
             logger.error(msg)
-            raise ValueError(' '.join(msg))
+            raise ValueError(msg)
 
         meta_out = meta[mask].drop(['gid', 'mask'], axis=1)
 
@@ -249,11 +248,11 @@ class WTKtoH5:
             # char trailing year can be end of str or not 0-9
             try:
                 year = parse_year(fname)
-            except RuntimeError:
+            except RuntimeError as ex:
                 msg = ('Cannot parse a year from {}, please supply one'
                        .format(fname))
                 logger.error(msg)
-                raise RuntimeError(msg)
+                raise RuntimeError(msg) from ex
         else:
             year = int(year)
 
@@ -663,7 +662,7 @@ class NCtoH5(WTKtoH5):
             hours of spin up time
         time_format : str
             Time format in .nc filenames to parse out
-        var_attr_path : 'str'
+        var_attr_path : str
             Path to pickle file with variable attribute data:
             (name, dtype, scale_factor, units)
             This file defines which variables to transfer to .h5 file
@@ -1231,7 +1230,7 @@ class DirToH5:
 
         Parameters
         ----------
-        merge_months : 'bool'
+        merge_months : bool
             If True, merge duplicate files using a weighted average across seam
             If Flase, retain files at the end of each run
         flatten_order : str
@@ -1572,6 +1571,7 @@ class CombineDomains:
         chunks_l : OrderedDict
             Ordered Dictionary with {chunk_numb: (chunk_slice, domain_slice)}
         """
+        # pylint: disable=unbalanced-tuple-unpacking
         meta_u, meta_l = self._metas
 
         u_sites = len(meta_u)

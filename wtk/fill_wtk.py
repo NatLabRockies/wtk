@@ -1,5 +1,6 @@
+# -*- coding: utf-8 -*-
 """
-Module to Fill in missing WTK .nc files
+Module to fill in missing WTK .nc files
 """
 import logging
 import netCDF4 as nc
@@ -12,6 +13,195 @@ from WTK.utilities import get_file_times
 from rex.utilities.utilities import filename_timestamp
 
 logger = logging.getLogger(__name__)
+
+
+class BlendNC:
+    """
+    Created a blended .nc file
+    """
+
+    def __init__(self, blend_nc, src_nc, steps):
+        """
+        Parameters
+        ----------
+        blenc_nc : str
+            Path for blended .nc file
+        src_nc : list
+            list of source .nc file paths
+        steps : list
+            List of number of timesteps between src files and blend file
+        """
+        if os.path.exists(blend_nc):
+            msg = '{} already exists, cannot create!'
+            logger.error(msg)
+            raise FileExistsError(msg)
+
+        logger.info('Blending {} from {} and {}'
+                    .format(blend_nc, *src_nc))
+        self._blend_nc = blend_nc
+        self._srcs = src_nc
+        self._steps = steps
+        self._divisor = np.sum(self._steps)
+        self._variables = self._init_nc(src_nc[0], blend_nc)
+
+    @staticmethod
+    def _init_nc(nc_src, nc_out):
+        """
+        Initialize outpur .nc files from source .nc file
+
+        Parameters
+        ----------
+        nc_src : str
+            Path to source .nc file
+        nc_out : str
+            Path to output .nc file
+
+        Returns
+        -------
+        variables : list
+            List of variables to blend
+        """
+        # pylint: disable=no-member
+        with nc.Dataset(nc_src, 'r') as src:
+            with nc.Dataset(nc_out, 'w', format='NETCDF4') as out:
+                out.setncatts({k: src.getncattr(k) for k in src.ncattrs()})
+                logger.info('Global Attributes transfered')
+
+                logger.info('Transferring dimensions')
+                for dname, the_dim in src.dimensions.items():
+                    if not the_dim.isunlimited():
+                        dim_size = len(the_dim)
+                    else:
+                        dim_size = None
+
+                    out.createDimension(dname, dim_size)
+                    logger.debug('\t- {:} transfered'.format(dname))
+
+            variables = list(src.variables.keys())
+
+        return variables
+
+    @staticmethod
+    def _create_times(nc_file, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Create times variable array from .nc file name
+
+        Parameters
+        ----------
+        nc_file : str
+            WTK .nc file path
+        time_format : str
+            Timeformat to search for in file name
+
+        Returns
+        -------
+        times : ndarray
+            Timestamp variable array
+        """
+        times = filename_timestamp(nc_file, time_format=time_format)
+        times = list(times.strftime('%Y-%m-%d_%H:%M:%S'))
+        times = np.array([times], dtype='S1')
+        return times
+
+    @staticmethod
+    def _extract_var_data(src_nc, variable, frac=0.5):
+        """
+        Extract and scale variable data from src .nc file
+
+        Parameters
+        ----------
+        src_nc : str
+            Path to source WTK .nc file
+        variable : str
+            variable to extract
+        frac : float
+            Fraction to apply to source data
+        """
+        # pylint: disable=no-member
+        with nc.Dataset(src_nc, 'r') as src:
+            var_data = src.variables[variable][...] * frac
+
+        return var_data
+
+    def _blend_variable(self, variable, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Blend variable together from source files using step length
+
+        Parameters
+        ----------
+        variable : str
+            Variable to blend
+        time_format : str
+            Timeformat to search for in file name
+        """
+        # pylint: disable=no-member
+        logger.info('Creating {}'.format(variable))
+        with nc.Dataset(self._blend_nc, 'a') as out:
+            with nc.Dataset(self._srcs[0], 'r') as src:
+                v_in = src.variables[variable]
+                v_out = out.createVariable(variable, v_in.datatype,
+                                           v_in.dimensions)
+                logger.debug('\t- {} initialized'.format(variable))
+                # Copy variable attributes
+                v_out.setncatts({k: v_in.getncattr(k)
+                                 for k in v_in.ncattrs()})
+                logger.debug('\t- attrs transfered')
+
+            if variable == 'times':
+                v_data = self._create_times(self._blend_nc,
+                                            time_format=time_format)
+            else:
+                v_data = np.zeros(v_out.shape, dtype='float32')
+                for src, step in zip(self._srcs, self._steps):
+                    frac = step / self._divisor
+                    v_data += self._extract_var_data(src, variable, frac=frac)
+
+            v_out[...] = v_data
+            logger.debug('\t- data transfered')
+
+    def blend_all(self, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Blend all variables
+
+        Parameters
+        ----------
+        time_format : str
+            Timeformat to search for in file name
+        """
+        for var in self._variables:
+            try:
+                self._blend_variable(var, time_format=time_format)
+            except Exception:
+                logger.exception('Error blending {}'.format(var))
+                raise
+
+    @classmethod
+    def run(cls, blend_nc, src_nc, steps, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Create blended .nc file
+
+        Parameters
+        ----------
+        blenc_nc : str
+            Path for blended .nc file
+        src_nc : list
+            list of source .nc file paths
+        steps : list
+            List of number of timesteps between src files and blend file
+        time_format : str
+            Timeformat to search for in file name
+        """
+        try:
+            blend = cls(blend_nc, src_nc, steps)
+            blend.blend_all(time_format=time_format)
+        except FileExistsError:
+            raise
+        except Exception:
+            logger.exception('Error creating blended {}'.format(blend_nc))
+            if os.path.exists(blend_nc):
+                os.remove(blend_nc)
+
+            raise
 
 
 class FillWTK:
@@ -129,8 +319,8 @@ class FillWTK:
         shift = np.abs(fill_idx - missing_idx)
         return fill_idx, shift
 
-    @staticmethod
-    def _find_missing(file_times):
+    @classmethod
+    def _find_missing(cls, file_times):
         """
         Find any missing timesteps in file_times
 
@@ -139,18 +329,18 @@ class FillWTK:
         file_times : pd.DatetimeIndex
             List of file date-timestamps
         """
-        freq = FillWTK._infer_timestep(file_times)
+        freq = cls._infer_timestep(file_times)
         time_index = pd.date_range(file_times[0], file_times[-1], freq=freq)
 
         missing_pos = np.where(~time_index.isin(file_times))[0]
         missing_map = {}
         for pos in missing_pos:
-            fill_s, s_shift = FillWTK._get_fill(missing_pos, pos,
-                                                len(time_index),
-                                                forward=False)
-            fill_e, e_shift = FillWTK._get_fill(missing_pos, pos,
-                                                len(time_index),
-                                                forward=True)
+            fill_s, s_shift = cls._get_fill(missing_pos, pos,
+                                            len(time_index),
+                                            forward=False)
+            fill_e, e_shift = cls._get_fill(missing_pos, pos,
+                                            len(time_index),
+                                            forward=True)
 
             fill_map = {time_index[fill_s]: s_shift,
                         time_index[fill_e]: e_shift}
@@ -189,8 +379,8 @@ class FillWTK:
 
         return file_path
 
-    @staticmethod
-    def _check_dir(wtk_dir, file_prefix='auxhist2_d04',
+    @classmethod
+    def _check_dir(cls, wtk_dir, file_prefix='auxhist2_d04',
                    time_format='%Y-%m-%d_%H_%M_%S', year_month_day=True):
         """
         Check wtk_dir for missing files
@@ -208,21 +398,21 @@ class FillWTK:
         """
         nc_files, file_times = get_file_times(wtk_dir, file_prefix,
                                               time_format=time_format)
-        missing_map = FillWTK._find_missing(file_times)
+        missing_map = cls._find_missing(file_times)
         ymd = year_month_day
 
         filling_map = {}
         for missing, fill in missing_map.items():
-            missing_file = FillWTK._create_filepaths(wtk_dir, missing,
-                                                     file_prefix=file_prefix,
-                                                     time_format=time_format,
-                                                     year_month_day=ymd)
-            fill_files = {}
-            for f, shift in fill.items():
-                file = FillWTK._create_filepaths(wtk_dir, f,
+            missing_file = cls._create_filepaths(wtk_dir, missing,
                                                  file_prefix=file_prefix,
                                                  time_format=time_format,
                                                  year_month_day=ymd)
+            fill_files = {}
+            for f, shift in fill.items():
+                file = cls._create_filepaths(wtk_dir, f,
+                                             file_prefix=file_prefix,
+                                             time_format=time_format,
+                                             year_month_day=ymd)
                 if file not in nc_files:
                     msg = ('Fill file {} does not exist!'.format(file))
                     logger.error(msg)
@@ -308,188 +498,3 @@ class FileExistsError(Exception):
     """
     Error when file to be blended already exists
     """
-
-
-class BlendNC:
-    """
-    Created a blended .nc file
-    """
-    def __init__(self, blend_nc, src_nc, steps):
-        """
-        Parameters
-        ----------
-        blenc_nc : str
-            Path for blended .nc file
-        src_nc : list
-            list of source .nc file paths
-        steps : list
-            List of number of timesteps between src files and blend file
-        """
-        if os.path.exists(blend_nc):
-            msg = '{} already exists, cannot create!'
-            logger.error(msg)
-            raise FileExistsError(msg)
-
-        logger.info('Blending {} from {} and {}'
-                    .format(blend_nc, *src_nc))
-        self._blend_nc = blend_nc
-        self._srcs = src_nc
-        self._steps = steps
-        self._divisor = np.sum(self._steps)
-        self._variables = self._init_nc(src_nc[0], blend_nc)
-
-    @staticmethod
-    def _init_nc(nc_src, nc_out):
-        """
-        Initialize outpur .nc files from source .nc file
-
-        Parameters
-        ----------
-        nc_src : str
-            Path to source .nc file
-        nc_out : str
-            Path to output .nc file
-
-        Returns
-        -------
-        variables : list
-            List of variables to blend
-        """
-        with nc.Dataset(nc_src, 'r') as src:
-            with nc.Dataset(nc_out, 'w', format='NETCDF4') as out:
-                out.setncatts({k: src.getncattr(k) for k in src.ncattrs()})
-                logger.info('Global Attributes transfered')
-
-                logger.info('Transferring dimensions')
-                for dname, the_dim in src.dimensions.items():
-                    if not the_dim.isunlimited():
-                        dim_size = len(the_dim)
-                    else:
-                        dim_size = None
-
-                    out.createDimension(dname, dim_size)
-                    logger.debug('\t- {:} transfered'.format(dname))
-
-            variables = list(src.variables.keys())
-
-        return variables
-
-    @staticmethod
-    def _create_times(nc_file, time_format='%Y-%m-%d_%H_%M_%S'):
-        """
-        Create times variable array from .nc file name
-
-        Parameters
-        ----------
-        nc_file : str
-            WTK .nc file path
-        time_format : str
-            Timeformat to search for in file name
-
-        Returns
-        -------
-        times : ndarray
-            Timestamp variable array
-        """
-        times = filename_timestamp(nc_file, time_format=time_format)
-        times = list(times.strftime('%Y-%m-%d_%H:%M:%S'))
-        times = np.array([times], dtype='S1')
-        return times
-
-    @staticmethod
-    def _extract_var_data(src_nc, variable, frac=0.5):
-        """
-        Extract and scale variable data from src .nc file
-
-        Parameters
-        ----------
-        src_nc : str
-            Path to source WTK .nc file
-        variable : str
-            variable to extract
-        frac : float
-            Fraction to apply to source data
-        """
-        with nc.Dataset(src_nc, 'r') as src:
-            var_data = src.variables[variable][...] * frac
-
-        return var_data
-
-    def _blend_variable(self, variable, time_format='%Y-%m-%d_%H_%M_%S'):
-        """
-        Blend variable together from source files using step length
-
-        Parameters
-        ----------
-        variable : str
-            Variable to blend
-        time_format : str
-            Timeformat to search for in file name
-        """
-        logger.info('Creating {}'.format(variable))
-        with nc.Dataset(self._blend_nc, 'a') as out:
-            with nc.Dataset(self._srcs[0], 'r') as src:
-                v_in = src.variables[variable]
-                v_out = out.createVariable(variable, v_in.datatype,
-                                           v_in.dimensions)
-                logger.debug('\t- {} initialized'.format(variable))
-                # Copy variable attributes
-                v_out.setncatts({k: v_in.getncattr(k)
-                                 for k in v_in.ncattrs()})
-                logger.debug('\t- attrs transfered')
-
-            if variable == 'times':
-                v_data = self._create_times(self._blend_nc,
-                                            time_format=time_format)
-            else:
-                v_data = np.zeros(v_out.shape, dtype='float32')
-                for src, step in zip(self._srcs, self._steps):
-                    frac = step / self._divisor
-                    v_data += self._extract_var_data(src, variable, frac=frac)
-
-            v_out[...] = v_data
-            logger.debug('\t- data transfered')
-
-    def blend_all(self, time_format='%Y-%m-%d_%H_%M_%S'):
-        """
-        Blend all variables
-
-        Parameters
-        ----------
-        time_format : str
-            Timeformat to search for in file name
-        """
-        for var in self._variables:
-            try:
-                self._blend_variable(var, time_format=time_format)
-            except Exception:
-                logger.exception('Error blending {}'.format(var))
-                raise
-
-    @classmethod
-    def run(cls, blend_nc, src_nc, steps, time_format='%Y-%m-%d_%H_%M_%S'):
-        """
-        Create blended .nc file
-
-        Parameters
-        ----------
-        blenc_nc : str
-            Path for blended .nc file
-        src_nc : list
-            list of source .nc file paths
-        steps : list
-            List of number of timesteps between src files and blend file
-        time_format : str
-            Timeformat to search for in file name
-        """
-        try:
-            blend = cls(blend_nc, src_nc, steps)
-            blend.blend_all(time_format=time_format)
-        except FileExistsError:
-            raise
-        except Exception:
-            logger.exception('Error creating blended {}'.format(blend_nc))
-            if os.path.exists(blend_nc):
-                os.remove(blend_nc)
-
-            raise

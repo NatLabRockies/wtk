@@ -1,5 +1,7 @@
+# -*- coding: utf-8 -*-
 """
-Python Tools to post_process WRF files and convert them to WTK like NetCDFs.
+Python tools to post process WRF files and convert them to WTK like NetCDFs
+and reV compliant .h5 files
 """
 from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK

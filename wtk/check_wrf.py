@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 Module to check WRF files
 """
@@ -92,8 +93,8 @@ class CheckWRF(CheckWTK):
             f_logger.error('{f} {e}'
                            .format(f=file_name, e=error))
 
-    @staticmethod
-    def _run_check(nc_file, check_path, wrf_file_size=None):
+    @classmethod
+    def _run_check(cls, nc_file, check_path, wrf_file_size=None):
         """
         Check the attributes, range, and for masked data array of WTK file
 
@@ -110,9 +111,9 @@ class CheckWRF(CheckWTK):
             if wrf_file_size is None:
                 wrf_file_size = os.stat(nc_file).st_size * 10**-9
 
-            error = CheckWRF._check_file(nc_file, wrf_file_size)
-            CheckWTK._document_check_results(nc_file, check_path, error,
-                                             CheckWRF._log_file_error)
+            error = cls._check_file(nc_file, wrf_file_size)
+            cls._document_check_results(nc_file, check_path, error,
+                                        cls._log_file_error)
         except Exception:
             file_name = os.path.basename(nc_file)
             c_logger.exception('Error checking {}!'.format(file_name))
