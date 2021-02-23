@@ -6,79 +6,25 @@ import click
 import json
 import os
 
+from rex.utilities.cli_dtypes import INT, INTLIST, STRLIST, STR
 from rex.utilities.loggers import init_logger
 
 from wtk.check_WRF import CheckWRF
 from wtk.check_WTK import CheckWTK
 from wtk.fill_WTK import FillWTK
 from wtk.h5_tools import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
-from wtk.WRF_to_WTK import (ProcessWRFtoWTK, calc_precip_rate,
+from wtk.wrf import WRFLatLons
+from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
 from wtk.utilities import (get_dir_name, summarize_wrf_dirs,
                            summarize_wtk_dirs, to_wtk_dir_format)
 
 
-def sanitize_str(value, subs=('slice', '=', '(', ')', ' ')):
-    """Sanitize characters from string."""
-    for s in subs:
-        value = value.replace(s, '')
-    return value
-
-
-class IntType(click.ParamType):
-    """Integer click input argument type with option for None."""
-    name = 'int'
-
-    def convert(self, value, param, ctx):
-        """Convert to int or return as None."""
-        if isinstance(value, str):
-            if 'None' in value:
-                return None
-            else:
-                return int(value)
-        elif isinstance(value, int):
-            return value
-        else:
-            self.fail('Cannot recognize int type: {} {}'
-                      .format(value, type(value)), param, ctx)
-
-
-class ListType(click.ParamType):
-    """Base list click input argument type with option for None."""
-    name = 'list'
-
-    @staticmethod
-    def dtype(x):
-        """Option to enforce a Homogeneous datatype."""
-        return x
-
-    def convert(self, value, param, ctx):
-        """Convert string to list."""
-        if isinstance(value, str):
-            value = sanitize_str(value, subs=['=', '(', ')', ' ', '[', ']',
-                                              '"', "'"])
-            if value == 'None':
-                return None
-            list0 = value.split(',')
-            return [self.dtype(x) for x in list0]
-        elif isinstance(value, list):
-            return value
-        elif isinstance(value, type(None)):
-            return value
-        else:
-            self.fail('Cannot recognize list type: {} {}'
-                      .format(value, type(value)), param, ctx)
-
-
-INT = IntType()
-LIST = ListType()
-
-
 @click.group()
-@click.option('--file_prefix', '-f', default='auxhist2_d04',
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
               help='WRF output file prefix')
 @click.option('--process_dir', '-pd', default=None,
-              type=click.Path(exists=True),
+              type=click.Path(exists=True), show_default=True,
               help=('Temporary directory into which WTK NetCDF files will '
                     'be processed'))
 @click.option('--verbose', '-v', is_flag=True,
@@ -100,13 +46,39 @@ def main(ctx, file_prefix, process_dir, verbose):
 
 
 @main.command()
-@click.argument('wrf_root', type=click.Path(exists=True))
-@click.argument('wtk_root', type=click.Path())
-@click.argument('wrf_file_size', type=float)
-@click.argument('log_file', type=click.Path())
-@click.option('--months', '-m', type=LIST,
+@click.option('--wrf_path', '-wrf', type=click.Path(exists=True),
+              required=True,
+              help="path to WRF .nc file to extract lat, lons from")
+@click.option('--out_path', '-out', type=click.Path(), required=True,
+              help="Path to .nc file to dump lat lon variables to")
+@click.option('--timestep', '-ts', type=INT, default=None, show_default=True,
+              help=("Timestep to extract, if None assumes a single timestep "
+                    "exists in the .nc file"))
+@click.pass_context
+def extact_lat_lons(ctx, wrf_path, out_path, timestep):
+    """
+    Extract Lat Lons from wrf .nc file
+    """
+    logger = init_logger('WTK', log_level=ctx.obj['LOG_LEVEL'])
+    try:
+        WRFLatLons.extract(wrf_path, out_path, timestep=timestep)
+    except Exception:
+        logger.exception('Extracting lat, lons from {} failed!'
+                         .format(wrf_path))
+        raise
+
+
+@main.command()
+@click.option('--wrf_root', '-wrf', type=click.Path(exists=True),
+              required=True, help="Path to WRF root directory")
+@click.option('--wtk_root', '-wtk', type=click.Path(), required=True,
+              help="Path to WTK root directory")
+@click.option('--wrf_file_size', '-size', type=float, required=True,
+              help="Minimum WRF file size in GB")
+@click.option('log_file', type=click.Path())
+@click.option('--months', '-m', type=INTLIST, default=None, show_default=True,
               help='Check specified months instead of all sub-directories')
-@click.option('--append_wrf', '-wrf', is_flag=True,
+@click.option('--append_wrf', '-append', is_flag=True,
               help='Append wrf to month dirs')
 @click.pass_context
 def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
@@ -114,18 +86,6 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
     """
     Scan WRF and WTK directories to determine how many files need to be
     processed
-
-    \b
-    Parameters
-    ---------
-    wrf_root : str
-        Path to WRF root directory'
-    wtk_root : str
-        Path to WTK root directory'
-    wrf_file_size : float
-        Minimum WRF file size in GB
-    log_file : str
-        Path to .log file
     """
     logger = init_logger('WTK', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
@@ -139,23 +99,28 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
 
 
 @main.command()
-@click.argument('wrf_dir', type=click.Path(exists=True))
-@click.argument('wtk_dir', type=click.Path())
-@click.argument('wrf_file_size', type=float)
+@click.option('--wrf_dir', '-wrf', type=click.Path(exists=True),
+              required=True, help="Path to directory with WRF .nc files")
+@click.option('--wtk_dir', '-wtk', type=click.Path(), required=True,
+              help="Path to directory with WTK .nc files")
+@click.option('--wrf_file_size', '-size', type=float, required=True,
+              help="Minimum WRF file size in GB")
 @click.option('--var_attr_path', '-vap', default=None,
-              type=click.Path(exists=True),
+              type=click.Path(exists=True), show_default=True,
               help='Path for WTK variable attributes')
-@click.option('--max_workers', '-w', default=1, type=int,
+@click.option('--max_workers', '-w', default=1, type=int, show_default=True,
               help='Number of workers use')
-@click.option('--timesteps', '-ts', default=None, type=LIST,
+@click.option('--timesteps', '-ts', default=None, type=INTLIST,
+              show_default=True,
               help=('List of timesteps to extract from WRF .nc, '
                     'None if all in file'))
-@click.option('--dims', '-d', default=None, type=LIST,
+@click.option('--dims', '-d', default=None, type=STRLIST, show_default=True,
               help=('List of WRF dimensions that correspond to: '
                     '["time", "south_north", "west_east", "datelength"]'))
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
               help='Format of timestamp in file name')
 @click.option('--lat_lon', '-ll', default=None, type=click.Path(exists=True),
+              show_default=True,
               help=('If lat_lon not in wrf files, '
                     'path to .nc file with lat and lon arrays'))
 @click.pass_context
@@ -163,16 +128,6 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, var_attr_path,
                    max_workers, timesteps, dims, time_format, lat_lon):
     """
     Process WRF .nc files into WTK .nc files
-
-    \b
-    Parameters
-    ---------
-    wrf_dir : str
-        Path to WTK directory
-    wtk_dir : str
-        Path to WTK directory
-    wrf_file_size : float
-        Minimum WRF file size in GB
     """
     log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
 
@@ -197,9 +152,12 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, var_attr_path,
 
 
 @main.command()
-@click.argument('wtk_root', type=click.Path(exists=True))
-@click.argument('log_file', type=click.Path())
+@click.option('--wtk_root', '--wtk', type=click.Path(exists=True),
+              required=True, help="Path to WTK root directory")
+@click.option('--log_file', '-log', type=click.Path(), required=True,
+              help="path to .log file")
 @click.option('--check_dir', '-c', default=None, type=click.Path(),
+              show_default=True,
               help='Path to directory for check files')
 @click.pass_context
 def summarize_wtk(ctx, wtk_root, log_file, check_dir):
@@ -209,14 +167,6 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
     - Number of files to reprocess if applicable
     - Number of files that failed check if applicable
     - Number of incomplete files
-
-    \b
-    Parameters
-    ----------
-    wtk_root : str
-        Path to WTK root directory
-    log_file : str
-        Path to .log file
     """
     logger = init_logger('WTK', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
@@ -230,23 +180,20 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
 
 
 @main.command()
-@click.argument('wtk_model_dir', type=click.Path(exists=True))
-@click.argument('year_month_dir', type=click.Path())
+@click.option('--wtk_model_dir', '-wtk', type=click.Path(exists=True),
+              required=True,
+              help="WTK model directorycontaining WTK .nc files")
+@click.option('--year_month_dir', '--year', type=click.Path(), required=True,
+              help=("Destination year-month directory to format y-m-d "
+                    "directories"))
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
+              show_default=True,
               help='Format of timestamp in file name')
 @click.pass_context
 def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, time_format):
     """
     Command line interface to copy WTK .nc files into year-month-day directory
     format
-
-    \b
-    Parameters
-    ----------
-    wtk_model_dir : str
-        WTK model directorycontaining WTK .nc files
-    year_month_dir : str
-        Destination year-month directory to format y-m-d directories
     """
     logger = init_logger('WTK', log_level=ctx.obj['LOG_LEVEL'],
                          log_format=None)
@@ -263,7 +210,9 @@ def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, time_format):
 
 
 @main.command()
-@click.argument('failed_check_json', type=click.Path(exists=True))
+@click.option('--failed_check_json', '-failed', type=click.Path(exists=True),
+              required=True,
+              help=".json containing files that failed wtk-check")
 @click.option('--day', '-d', is_flag=True,
               help='Remove day file (*_00_00_00.nc) as well')
 @click.option('--purge', '-p', is_flag=True,
@@ -272,12 +221,6 @@ def remove_failed_files(failed_check_json, day, purge):
     """
     Delete all failed check files in provided .json
     Delete json to enable re-run and re-check of WRF->WTK pipeline
-
-    \b
-    Parameters
-    ----------
-    failed_check_json : str
-        .json containing files that failed wtk-check
     """
     failed_files = json.load(open(failed_check_json, "r"))
     for file in failed_files:
@@ -297,10 +240,13 @@ def remove_failed_files(failed_check_json, day, purge):
 
 
 @main.group(invoke_without_command=True)
-@click.argument('wtk_dir', type=click.Path(exists=True))
+@click.option('--wtk_dir', '-wtk', type=click.Path(exists=True),
+              required=True, help="Path to WTK model directory")
 @click.option('--log_dir', '-ld', default=None, type=click.Path(),
+              show_default=True,
               help='Directory in which to save log file')
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
+              show_default=True,
               help='Format of timestamp in file name')
 @click.option('--wrf_format', '-wf', is_flag=True,
               help='Assume WRF ouput format -> set year_month_day=False')
@@ -308,12 +254,6 @@ def remove_failed_files(failed_check_json, day, purge):
 def missing(ctx, wtk_dir, log_dir, time_format, wrf_format):
     """
     Check for missing .nc files
-
-    \b
-    Parameters
-    ----------
-    wtk_dir : str
-        Path to WTK model directory
     """
     if log_dir is None:
         log_file = None
@@ -372,22 +312,16 @@ def fill(ctx):
 
 
 @main.group()
-@click.argument('nc_dir', type=click.Path(exists=True))
-@click.argument('check_dir', type=click.Path())
-@click.option('--max_workers', '-w', default=None, type=int,
+@click.option('--nc_dir', '-nc', type=click.Path(exists=True),
+              required=True, help="Path to directory containing .nc files")
+@click.option('--check_dir', '-check', type=click.Path(), required=True,
+              help="Directory in which to save check files")
+@click.option('--max_workers', '-w', default=None, type=INT, show_default=True,
               help='Number of workers use')
 @click.pass_context
 def check(ctx, nc_dir, check_dir, max_workers):
     """
     Check WRF and WTK .nc files.
-
-    \b
-    Parameters
-    ----------
-    nc_dir : str
-        Path to directory containing .nc files
-    check_dir : str
-        Directory in which to save check files
     """
     ctx.obj['NC_DIR'] = nc_dir
     ctx.obj['CHECK_DIR'] = check_dir
@@ -398,17 +332,12 @@ def check(ctx, nc_dir, check_dir, max_workers):
 
 
 @check.command()
-@click.argument('wrf_file_size', type=float)
+@click.option('--wrf_file_size', '-size', type=float, required=True,
+              help="Minimum WRF file size in GB")
 @click.pass_context
 def wrf_nc(ctx, wrf_file_size):
     """
     Check WRF .nc files.
-
-    \b
-    Parameters
-    ----------
-    wrf_file_size : float
-        Minimum WRF file size in GB
     """
     wrf_dir = ctx.obj['NC_DIR']
     check_dir = ctx.obj['CHECK_DIR']
@@ -432,7 +361,7 @@ def wrf_nc(ctx, wrf_file_size):
 
 
 @check.command()
-@click.option('--var_attr_path', '-vap', default=None,
+@click.option('--var_attr_path', '-vap', default=None, show_default=True,
               type=click.Path(exists=True),
               help='Path for WTK variable attributes')
 @click.option('--error_only', '-e', is_flag=True,
@@ -474,23 +403,18 @@ def wtk_nc(ctx, var_attr_path, error_only):
 
 
 @main.group(invoke_without_command=True)
-@click.argument('wtk_dir', type=click.Path(exists=True))
-@click.argument('out_root', type=click.Path())
+@click.option('--wtk_dir', '-wtk', type=click.Path(exists=True),
+              required=True,
+              help="Path to WTK file directory or root if running batch")
+@click.option('--out_root', '-out', type=click.Path(), required=True,
+              help="Path to directory to save WTK files w/ precipitation rate")
 @click.option('--var_attr_path', '-vap', default=None,
-              type=click.Path(exists=True),
+              type=click.Path(exists=True), show_default=True,
               help='Path for WTK variable attributes')
 @click.pass_context
 def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
     """
     Command line interface to calculate precipitation rate
-
-    \b
-    Parameters
-    ----------
-    wtk_dir : str
-        Path to WTK file directory or root if running batch
-    out_root : str
-        Path to directory to save WTK files w/ precipitation rate
     """
     if not os.path.exists(out_root):
         os.makedirs(out_root)
@@ -517,9 +441,9 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
 
 
 @precip_rate.command()
-@click.option('--models', '-m', default=None, type=LIST,
+@click.option('--models', '-m', default=None, type=STRLIST, show_default=True,
               help='List of models to process')
-@click.option('--max_workers', '-w', default=None, type=int,
+@click.option('--max_workers', '-w', default=None, type=INT, show_default=True,
               help='Number of workers to use')
 @click.pass_context
 def run_batch_precip_rate(ctx, models, max_workers):
@@ -539,24 +463,34 @@ def run_batch_precip_rate(ctx, models, max_workers):
 
 
 @main.group()
-@click.argument('h5_path', type=click.Path())
-@click.argument('meta_path', type=click.Path(exists=True))
-@click.argument('lat_lon_path', type=click.Path(exists=True))
+@click.option('--h5_path', '-h5', type=click.Path(), required=True,
+              help="Path at which to create .h5 file")
+@click.option('--meta_path', '-meta', type=click.Path(exists=True),
+              required=True,
+              help="Path to .csv meta data file")
+@click.option('--lat_lon_path', '-ll', type=click.Path(exists=True),
+              required=True,
+              help="Path to .nc file containing lat_lon arrays")
 @click.option('--var_attr_path', '-vap', type=click.Path(exists=True),
+              default=None, show_default=True,
               help=('Path to pickle file with variable meta data:'
                     '(name, dtype, scale_factor, units)'
                     'This file defines which variables to transfer '
                     'to .h5 file'))
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
+              show_default=True,
               help='datetime timestamp format')
 @click.option('--flatten_order', '-fo', default='F',
+              show_default=True,
               help=("flatten order kwarg, default = 'F' (column major), "
                     "'C' is row major"))
-@click.option('--spinup_time', '-spt', default=None, type=int,
+@click.option('--spinup_time', '-spt', default=None, type=INT,
+              show_default=True,
               help='hours of spin up time')
-@click.option('--version', default='v1.0.0',
+@click.option('--version', default='v1.0.0', show_default=True,
               help="Version number, added as file attribute")
-@click.option('--max_workers', '-w', default=None, type=int,
+@click.option('--max_workers', '-w', default=None, type=INT,
+              show_default=True,
               help=('Number of workers to use in parallel, '
                     'default is all available'))
 @click.option('--clobber', '-rm', is_flag=True,
@@ -567,16 +501,6 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
                   max_workers, clobber):
     """
     Create .h5 timeseries file from WTK .nc files
-
-    \b
-    Parameters
-    ----------
-    h5_path : str
-        Path for .h5 file
-    meta_path : str
-        Path to .csv meta data file
-    lat_lon_path : str
-        Path to .nc file containing lat_lon arrays
     """
     ctx.obj['H5_PATH'] = h5_path
     dir_path = os.path.dirname(h5_path)
@@ -604,27 +528,23 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
 
 
 @convert_to_h5.command()
-@click.argument('wtk_root', type=click.Path(exists=True))
-@click.option('--year', '-y', default=None, type=int,
+@click.option('--wtk_root', '-wtk', type=click.Path(exists=True),
+              required=True, help="Path to WTK root directory")
+@click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
 @click.option('--dt', '-dt', default='h', help='time step for time_index')
 @click.option('--merge', '-m', is_flag=True,
               help='Merge duplicate files at seam')
 @click.option('--chunks', '-vc', default=(1344, 744), nargs=2, type=INT,
+              show_default=True,
               help=('chunks kwarg for .h5 variable datasets '
                     '(time chunks, lat-lon chunks)'))
-@click.option('--hub_height', '-h', type=int, default=None,
+@click.option('--hub_height', '-h', type=INT, default=None, show_default=True,
               help="Hub height to process into a single file")
 @click.pass_context
 def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
     """
     Create annual WTK .h5 timeseries file from WTK .nc files
-
-    \b
-    Parameters
-    ----------
-    wtk_root : str
-        Path to WTK root directory'
     """
     chunks = tuple([c if c > 0 else None for c in chunks])
     try:
@@ -668,24 +588,21 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
 
 
 @convert_to_h5.command()
-@click.argument('nc_dir', type=click.Path(exists=True))
-@click.option('--t_extent', '-te', default=None, nargs=2, type=str,
+@click.option('--nc_dir', '-nc', type=click.Path(exists=True), required=True,
+              help="Path to directory containing WTK .nc files")
+@click.option('--t_extent', '-te', default=None, nargs=2, type=STR,
+              show_default=True,
               help=('time extent (s, e) to process into .h5 file'))
-@click.option('--month', '-m', default=None, type=int,
+@click.option('--month', '-m', default=None, type=INT, show_default=True,
               help='Month to process in .h5 file')
 @click.option('--chunks', '-vc', default=(168, 5952), nargs=2, type=INT,
+              show_default=True,
               help=('chunks kwarg for .h5 variable datasets '
                     '(time chunks, lat-lon chunks)'))
 @click.pass_context
 def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
     """
     Create .h5 timeseries file from WTK .nc files
-
-    \b
-    Parameters
-    ----------
-    nc_dir : str
-        Path to directory containing WTK .nc files
     """
     chunks = tuple([c if c > 0 else None for c in chunks])
     try:
@@ -711,19 +628,14 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
 
 
 @main.group()
-@click.argument('combined_h5', type=click.Path())
+@click.option('--combined_h5', '-h5', type=click.Path(), required=True,
+              help="Path to file for combined .h5")
 @click.option('--chunks_to_process', '-cp', default=None, type=int,
               help='Number of chunks to process at a time')
 @click.pass_context
 def combine(ctx, combined_h5, chunks_to_process):
     """
     Combine two WTK domain .h5 files into a new .h5 file
-
-    \b
-    Parameters
-    ----------
-    combined_file : str
-        Path to file for combined .h5
     """
     ctx.obj['COMBINED_H5'] = combined_h5
 
@@ -736,25 +648,22 @@ def combine(ctx, combined_h5, chunks_to_process):
 
 
 @combine.command()
-@click.argument('upper_h5', type=click.Path(exists=True))
-@click.argument('lower_h5', type=click.Path(exists=True))
+@click.option('--upper_h5', '-upper', type=click.Path(exists=True),
+              required=True,
+              help="Path to .h5 file for upper part of domain")
+@click.option('--lower_h5', '-lower', type=click.Path(exists=True),
+              required=True,
+              help="Path to .h5 file for lower part of domain")
 @click.option('--meta_paths', '-mp', default=None, nargs=2,
-              type=click.Path(exists=True),
+              type=click.Path(exists=True), show_default=True,
               help=('Paths to .csv meta files for domains to be combined'))
-@click.option('--sources', '-s', default=None, nargs=2, type=str,
+@click.option('--sources', '-s', default=None, nargs=2, type=STR,
+              show_default=True,
               help='Sources of the upper and lower .h5 data')
 @click.pass_context
 def country(ctx, upper_h5, lower_h5, meta_paths, sources):
     """
     Combine upper and lower .h5 files into combine output .h5 file
-
-    \b
-    Parameters
-    ----------
-    upper_h5 : str
-        Path to .h5 file for upper part of domain
-    lower_h5 : str
-        Path to .h5 file for lower part of domain
     """
     try:
         CombineDomains.combine(upper_h5, lower_h5, ctx.obj['COMBINED_H5'],
@@ -765,80 +674,6 @@ def country(ctx, upper_h5, lower_h5, meta_paths, sources):
     except Exception:
         ctx.obj['LOGGER'].exception('Combining {} and {} into {} failed!'
                                     .format(upper_h5, lower_h5,
-                                            ctx.obj['COMBINED_H5']))
-        raise
-
-
-@combine.command()
-@click.argument('canada_h5', type=click.Path(exists=True))
-@click.argument('conus_h5', type=click.Path(exists=True))
-@click.option('--canada_meta', '-canm', default=None,
-              type=click.Path(exists=True),
-              help=('Paths to .csv meta files Canada .h5'))
-@click.option('--conus_meta', '-conm', default=None,
-              type=click.Path(exists=True),
-              help=('Paths to .csv meta files CONUS .h5'))
-@click.pass_context
-def canada(ctx, canada_h5, conus_h5, canada_meta, conus_meta):
-    """
-    Combine Canada and 3Tier WTK data
-
-    \b
-    Parameters
-    ----------
-    canada_h5 : str
-        Path to .h5 file for canada domain (upper)
-    conus_h5 : str
-        Path to .h5 file for 3Teir domain (lower)
-    """
-    try:
-        c_to_p = ctx.obj['CHUNKS_TO_PROCESS']
-        CombineDomains.combine_canada(canada_h5, conus_h5,
-                                      ctx.obj['COMBINED_H5'],
-                                      canada_meta=canada_meta,
-                                      conus_meta=conus_meta,
-                                      process_dir=ctx.obj['PROCESS_DIR'],
-                                      chunks_to_process=c_to_p)
-    except Exception:
-        ctx.obj['LOGGER'].exception('Combining {} and {} into {} failed!'
-                                    .format(canada_h5, conus_h5,
-                                            ctx.obj['COMBINED_H5']))
-        raise
-
-
-@combine.command()
-@click.argument('mexico_h5', type=click.Path(exists=True))
-@click.argument('conus_h5', type=click.Path(exists=True))
-@click.option('--mexico_meta', '-mexm', default=None,
-              type=click.Path(exists=True),
-              help=('Paths to .csv meta files Mexico .h5'))
-@click.option('--conus_meta', '-conm', default=None,
-              type=click.Path(exists=True),
-              help=('Paths to .csv meta files CONUS .h5'))
-@click.pass_context
-def mexico(ctx, mexico_h5, conus_h5, mexico_meta, conus_meta):
-    """
-    Combine Mexico and 3Teir WTK data
-
-    \b
-    Parameters
-    ----------
-    mexico_h5 : str
-        Path to .h5 file for mexico domain (lower)
-    conus_h5 : str
-        Path to .h5 file for 3Teir domain (upper)
-    """
-    try:
-        c_to_p = ctx.obj['CHUNKS_TO_PROCESS']
-        CombineDomains.combine_mexico(mexico_h5, conus_h5,
-                                      ctx.obj['COMBINED_H5'],
-                                      mexico_meta=mexico_meta,
-                                      conus_meta=conus_meta,
-                                      process_dir=ctx.obj['PROCESS_DIR'],
-                                      chunks_to_process=c_to_p)
-    except Exception:
-        ctx.obj['LOGGER'].exception('Combining {} and {} into {} failed!'
-                                    .format(mexico_h5, conus_h5,
                                             ctx.obj['COMBINED_H5']))
         raise
 

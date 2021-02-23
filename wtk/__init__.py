@@ -6,7 +6,7 @@ and reV compliant .h5 files
 from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK
 from wtk.h5_tools import WTKtoH5, NCtoH5, CombineDomains
-from wtk.wrf import WRF
+from wtk.wrf import WRF, WRFLatLons
 from wtk.wrf_to_wtk import (WRFtoWTK, ProcessWRFtoWTK, compute_scale_offset,
                             calc_precip_rate, batch_precip_rate)
 from wtk.variable_attributes import (WTK_VARS, H5_VARS, generate_h5_attrs,

@@ -521,7 +521,7 @@ class WRF:
             self._dataset.close()
 
 
-class WRFLatLon(WRF):
+class WRFLatLons(WRF):
     """
     Extract WRF Lat Lons and other static variables
     """
