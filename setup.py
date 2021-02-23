@@ -57,7 +57,7 @@ setup(
     packages=find_packages(),
     package_dir={"wtk": "wtk"},
     entry_points={
-        "console_scripts": ["WTK=wtk.cli:main",
+        "console_scripts": ["wtk=wtk.cli:main",
                             ],
     },
     include_package_data=True,
