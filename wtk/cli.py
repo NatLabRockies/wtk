@@ -12,7 +12,7 @@ from rex.utilities.loggers import init_logger
 from wtk.check_WRF import CheckWRF
 from wtk.check_WTK import CheckWTK
 from wtk.fill_WTK import FillWTK
-from wtk.h5_tools import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
+from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
 from wtk.wrf import WRFLatLons
 from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
