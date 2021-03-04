@@ -2,7 +2,6 @@
 """
 Module to convert WTK .nc files to timeseries .h5 files
 """
-from collections import OrderedDict
 import h5py
 import logging
 import numpy as np
@@ -244,10 +243,10 @@ class CombineDomains:
 
         Returns
         -------
-        chunks_map : OrderedDict
+        chunks_map : dict
             Ordered Dictionary with {chunk_numb: (chunk_slice, domain_slice)}
         """
-        chunks_map = OrderedDict()
+        chunks_map = dict()
         for chunk, chunk_df in chunk_groups:
             chunk_slice = slice(chunk_df['chunk_id'].min(),
                                 chunk_df['chunk_id'].max() + 1, None)
@@ -274,9 +273,9 @@ class CombineDomains:
 
         Returns
         -------
-        chunks_u : OrderedDict
+        chunks_u : dict
             Ordered Dictionary with {chunk_numb: (chunk_slice, domain_slice)}
-        chunks_l : OrderedDict
+        chunks_l : dict
             Ordered Dictionary with {chunk_numb: (chunk_slice, domain_slice)}
         """
         # pylint: disable=unbalanced-tuple-unpacking

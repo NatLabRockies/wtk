@@ -396,8 +396,7 @@ class FillWTK:
         year_month_day : bool
             Use %Y_%M_%D/*.nc as the output format
         """
-        nc_files, file_times = get_file_times(wtk_dir, file_prefix,
-                                              time_format=time_format)
+        nc_files, file_times = get_file_times(wtk_dir, time_format=time_format)
         missing_map = cls._find_missing(file_times)
         ymd = year_month_day
 
@@ -492,9 +491,3 @@ class FillWTK:
         except Exception:
             logger.exception('Error filling .nc files in {}'.format(wtk_dir))
             raise
-
-
-class FileExistsError(Exception):
-    """
-    Error when file to be blended already exists
-    """

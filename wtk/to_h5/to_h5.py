@@ -1,0 +1,872 @@
+# -*- coding: utf-8 -*-
+"""
+Module to convert .nc files to timeseries .h5 files
+"""
+from abc import ABC
+import h5py
+import logging
+import netCDF4 as nc
+import numpy as np
+import os
+import pandas as pd
+import shutil
+import time
+
+from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
+from rex.rechunk_h5.rechunk_h5 import to_records_array
+from rex.utilities.execution import SpawnProcessPool
+from rex.utilities.loggers import log_mem
+from rex.utilities.utilities import parse_year
+
+from wtk.wrf import WRF
+from wtk.variable_attributes import default_h5_attrs
+from wtk.utilities import get_file_times, temp_K_to_C, change_dtype
+
+logger = logging.getLogger(__name__)
+
+
+class BaseToH5(ABC):
+    """
+    Base class to handle the extraction of .nc data into time-series .h5 format
+    for a single year
+    """
+    DEFAULT_ATTRS = default_h5_attrs
+
+    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
+                 var_attr_path=None, dt='h', process_dir=None,
+                 flatten_order='F'):
+        """
+        Parameters
+        ----------
+        h5_path : str
+            Path to .h5 file
+        meta_path : str
+            Path to WTK meta data/mask
+        lat_lon_path : str
+            Path to .nc file containing WTK lat and lon arrays
+        year : int, optional
+            Year to process, needed if the year cannot be parsed from the h5
+            file path, by default None
+        var_attr_path : str, optional
+            Path to json file with variable attribute data:
+            (name, dtype, scale_factor, units)
+            This file defines which variables to transfer to .h5 file.
+            If none use default attributes in wtk.variable_attributes,
+            by default None
+        dt : str, optional
+            Temporal resolution of data to process into .h5, by default 'h'
+        process_dir : str, optional
+            Temporary directory to process .h5 file into before moving to
+            h5_path, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        """
+        self._meta, self._mask = self.extract_meta(lat_lon_path, meta_path,
+                                                   flatten_order=flatten_order)
+        if process_dir is not None:
+            self._final_path = h5_path
+            self._h5_path = os.path.join(process_dir,
+                                         os.path.basename(h5_path))
+        else:
+            self._final_path = None
+            self._h5_path = h5_path
+
+        self._process_dir = process_dir
+        self._year = self._parse_year(os.path.basename(h5_path), year=year)
+        self._time_index = self._create_time_index(year, dt=dt)
+        self._var_attrs = self._load_var_attrs(var_attr_path)
+        self._flatten_order = flatten_order
+
+    @property
+    def meta(self):
+        """
+        Meta data
+
+        Returns
+        -------
+        numpy.rec.array
+            Locational meta data
+        """
+        return self._meta
+
+    @property
+    def mask(self):
+        """
+        Mask used to extract .nc arrays
+
+        Returns
+        -------
+        ndarray
+            Boolean mask of sites to extract from flattened .nc data
+        """
+        return self._mask
+
+    @property
+    def coordinates(self):
+        """
+        Latitude, longitude cooridinates of all sites
+
+        Parameters
+        ----------
+        coords : ndarray
+            (lat, lon) pairs for all sites in meta
+        """
+        coords = np.dstack((self._meta['latitude'],
+                            self._meta['longitude']))[0]
+
+        return coords
+
+    @property
+    def time_index(self):
+        """
+        Converted time_index to bit-string ndarray
+
+        Returns
+        -------
+        ndarray
+            Vector of bit-string datetime steps
+        """
+        # pylint: disable=no-member
+        time_index = self._time_index.tz_localize('UTC').astype(str)
+        dtype = "S{}".format(len(time_index[0]))
+
+        return np.array(time_index, dtype=dtype)
+
+    @property
+    def var_shape(self):
+        """
+        Variable array shape
+
+        Returns
+        -------
+        tuple
+            Variable array shape == (time-steps, sites)
+        """
+        return (len(self._time_index), len(self._meta))
+
+    @property
+    def status(self):
+        """
+        Processing status
+
+        Returns
+        -------
+        status : pandas.DataFrame
+            Status DataFrame with index = time_index and
+            boolean 'filled' column with current processing status
+        """
+        status_path = self._h5_path.replace('.h5', '_status.csv')
+        if os.path.exists(status_path):
+            status = pd.read_csv(status_path, index_col=0, parse_dates=True)
+        else:
+            status = pd.DataFrame(index=self._time_index)
+            status['filled'] = False
+
+        return status
+
+    @status.setter
+    def status(self, status):
+        """
+        Save status to disc
+
+        Parameters
+        ----------
+        status : pandas.DataFrame
+            Updated status DataFrame
+        """
+        status_path = self._h5_path.replace('.h5', '_status.csv')
+        status.to_csv(status_path)
+
+    @staticmethod
+    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to .nc file containing lat and lon arrays
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .nc file
+        with WRF(lat_lon_path) as wrf_data:
+            lat, lon = wrf_data.get_lat_lon
+
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
+
+    @classmethod
+    def extract_meta(cls, lat_lon_path, meta_path, flatten_order='F',
+                     rtol=1e-5):
+        """
+        Confirms meta data (lat,lon) order is the same as WTK (lat, lon) order
+        Applies mask to (lat, lon) and elevation
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to .nc file containing lat and lon arrays
+        meta_path : str
+            Path to .csv with meta data (lat, lon, elev, offshore, mask)
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        rtol : float, optional
+            Relative threshold for comparing meta lat,lons and .nc lat,lons,
+            by default 1e-5
+
+        Returns
+        -------
+        meta_out : numpy.rec.array
+            Meta data for sites in .h5 as a records array
+        mask : ndarray
+            Boolean mask to apply to flattened .nc data
+        """
+        lat_lon = cls.extract_lat_lon(lat_lon_path,
+                                      flatten_order=flatten_order)
+
+        # Extract meta data and mask
+        meta = pd.read_csv(meta_path)
+
+        if 'gid' in meta:
+            meta = meta.sort_values('gid')
+
+        meta_lat_lon = meta[['latitude', 'longitude']].values
+        mask = meta['mask'].values
+
+        if not np.allclose(lat_lon[mask], meta_lat_lon[mask], rtol=rtol,
+                           atol=0):
+            msg = ('.nc (lat, lon) and meta (lat, lon) do not match!')
+            logger.error(msg)
+            raise ValueError(msg)
+
+        meta_out = meta[mask].drop(['gid', 'mask'], axis=1)
+
+        return to_records_array(meta_out), mask
+
+    @staticmethod
+    def _parse_year(fname, year=None):
+        """
+        Attempt to parse a year out of a file name
+
+        Parameters
+        ----------
+        fname : str
+            File name from which year is to be parsed
+        year : int, optional
+            Year to process, needed if the year cannot be parsed from the h5
+            file path, by default None
+
+        Returns
+        -------
+        year : int | NoneType
+            Year if in file_name
+        """
+        if year is None:
+            # char leading year cannot be 0-9
+            # char trailing year can be end of str or not 0-9
+            try:
+                year = parse_year(fname)
+            except RuntimeError as ex:
+                msg = ('Cannot parse a year from {}, please supply one'
+                       .format(fname))
+                logger.error(msg)
+                raise RuntimeError(msg) from ex
+        else:
+            year = int(year)
+
+        return year
+
+    @staticmethod
+    def _create_time_index(year, dt='h'):
+        """
+        Create time_index for desired year w/ given resolution
+
+        Parameters
+        ----------
+        year : int
+            Year of interest
+        dt : str, optional
+            Temporal resolution, by default 'h'
+
+        Returns
+        -------
+        pandas.DatetimeIndex
+            DatetimeIndex for given year with desired resolution
+        """
+        start = '{:}'.format(year)
+        end = '{:}'.format(year + 1)
+
+        return pd.date_range(start, end, freq=dt, closed='left')
+
+    @classmethod
+    def _load_var_attrs(cls, var_attr_path):
+        """
+        Load variable attributes from .json file
+
+        Parameters
+        ----------
+        var_attr_path : str
+            Path to .json containing variable attributes.
+            If None, extract from defaults in ../Default_Variable_Attributes
+
+        Returns
+        -------
+        var_attrs : pandas.DataFrame
+            DataFrame of variable attributes:
+            - dtype
+            - scale_factor
+            - units
+        """
+        if var_attr_path is None:
+            # Generate
+            var_attrs = cls.DEFAULT_ATTRS
+        else:
+            var_attrs = pd.read_json(var_attr_path)
+
+        return var_attrs
+
+    @staticmethod
+    def _get_fillvalue(dtype):
+        """
+        Get fillvalue as dtype.max
+
+        Parameters
+        ----------
+        dtype : str | np.dtype
+            Numpy dtype
+
+        Returns
+        -------
+        fillvalue : int | float
+            Maximum value for dtype
+        """
+        if np.issubdtype(dtype, np.integer):
+            fillvalue = np.iinfo(dtype).max
+        elif np.issubdtype(dtype, np.floating):
+            fillvalue = np.finfo(dtype).max
+        else:
+            msg = '{} must be an integer or float dtype'.format(dtype)
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        return fillvalue
+
+    @staticmethod
+    def _clobber(h5_path):
+        """
+        Remove existing .h5 and status file to allow for re-creation
+
+        Parameters
+        ----------
+        h5_path : [type]
+            [description]
+        """
+        logger.warning('{} already exists and will be deleted and '
+                       're-created'.format(h5_path))
+        os.remove(h5_path)
+
+        status_file = h5_path.replace('.h5', '_status.csv')
+        if os.path.isfile(status_file):
+            os.remove(status_file)
+
+    def get_var_attrs(self, var):
+        """
+        Attributes for variable being processed
+
+        Parameters
+        ----------
+        var : str
+            Variable name
+
+        Returns
+        -------
+        var_attrs : pandas.Series
+            Series of variable attributes (dtype, scale, units)
+        """
+        return self._var_attrs.loc[var]
+
+    def create_h5(self, version=None, clobber=False):
+        """
+        Initialize .h5 file
+
+        Parameters
+        ----------
+        version : str, optional
+            Global version attribute, by default None
+        """
+        if os.path.exists(self._h5_path):
+            if clobber:
+                self._clobber(self._h5_path)
+            else:
+                msg = ('{} already exists! To re-create set "clobber=True"'
+                       .format(self._h5_path))
+                logger.error(msg)
+                raise FileExistsError(msg)
+
+        with h5py.File(self._h5_path, 'w-') as h5_file:
+            logger.info('- Creating {}:'.format(self._h5_path))
+            if version:
+                h5_file.attrs['version'] = version
+
+            # Initialize time_index
+            time_index = self.time_index
+            chunks = ArrayChunkSize.compute(time_index)
+            h5_file.create_dataset('time_index',
+                                   shape=time_index.shape,
+                                   dtype=time_index.dtype,
+                                   chunks=chunks,
+                                   data=time_index)
+            logger.info('- time_index created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(time_index.shape, time_index.dtype, chunks))
+
+            # Initialize meta
+            chunks = ArrayChunkSize.compute(self.meta)
+            h5_file.create_dataset('meta',
+                                   shape=self.meta.shape,
+                                   dtype=self.meta.dtype,
+                                   chunks=chunks,
+                                   data=self.meta)
+            logger.info('- meta created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(self.meta.shape, self.meta.dtype, chunks))
+
+            # Initialize coordinates
+            coords = self.coordinates
+            chunks = ArrayChunkSize.compute(coords)
+            h5_file.create_dataset('coordinates',
+                                   shape=coords.shape,
+                                   dtype=coords.dtype,
+                                   chunks=chunks,
+                                   data=coords)
+            logger.info('- coordinates created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(coords.shape, coords.dtype, chunks))
+
+            for var, var_attrs in self._var_attrs.iterrows():
+                fill_value = self._get_fillvalue(var_attrs['dtype'])
+                if 'chunks' in var_attrs:
+                    chunks = var_attrs['chunks']
+                else:
+                    chunks = TimeseriesChunkSize.compute(self.var_shape,
+                                                         var_attrs['dtype'])
+
+                var_set = h5_file.create_dataset(var, shape=self.var_shape,
+                                                 dtype=var_attrs['dtype'],
+                                                 fillvalue=fill_value,
+                                                 chunks=chunks)
+
+                var_set.attrs['scale_factor'] = var_attrs['scale']
+                var_set.attrs['units'] = var_attrs['units']
+                var_set.attrs['fill_value'] = fill_value
+
+                logger.info('- {} initialized'.format(var))
+                logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                             .format(var_set.shape, var_set.dtype, chunks))
+
+    def _clean_up(self):
+        """
+        Clean up files and ensure all time-steps have been filled!
+        """
+        if self._final_path is not None:
+            logger.debug('\t- Copying {} to {}'
+                         .format(self._h5_path, self._final_path))
+            shutil.copy(self._h5_path, self._final_path)
+            os.remove(self._h5_path)
+            self._h5_path, self._final_path = self._final_path, None
+
+        if np.sum(~self.status['filled']) != 0:
+            missing = self.status.index[~self.status['filled']]
+            msg = ('Timeseries is incomplete:'
+                   '\n\t-{} timesteps were not filled'
+                   '\n\t-{}'.format(len(missing), missing))
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        status_path = self._h5_path.replace('.h5', '_status.csv')
+        os.remove(status_path)
+
+
+class DirToH5:
+    """
+    Process directory of .nc files to .h5 file
+    """
+
+    def __init__(self, h5_path, wtk_dir, var_attrs, mask, status,
+                 spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Parameters
+        ----------
+        h5_path : str
+            h5 file to write into
+        wtk_dir : str
+            year-month .nc directory to process
+        var_attrs : pandas.Series
+            Series of variable attributes
+        mask : ndarray
+            Boolean masks for wtk_region after flattening of wtk_variable
+        status : pandas.DateFrame
+            Timeseries status
+        spinup_time : int, optional
+            hours of spin up time, by default 24
+        time_format : str, optional
+            Time format in .nc filenames to parse out,
+            by default '%Y-%m-%d_%H_%M_%S'
+        """
+        self._h5_path = h5_path
+        self._to_process = self._files_to_process(wtk_dir, status,
+                                                  spinup_time=spinup_time,
+                                                  time_format=time_format)
+
+        self._var_attrs = var_attrs
+        self._mask = mask
+        self._status = status
+        month = os.path.basename(wtk_dir)
+        logger.debug('\t - Processing {m}'.format(m=month))
+
+    @staticmethod
+    def _files_to_process(nc_dir, status, spinup_time=24,
+                          time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Find WTK .nc files in nc_dir and determine which files to merge with
+        existing data in .h5 and which to transfer to .h5
+
+        Parameters
+        ----------
+        nc_dir : str
+            Path to WTK file directory
+        status : pandas.DataFrame
+            DataFrame with timeseries status
+        spinup_time : int, optional
+            hours of spin up time, by default 24
+        time_format : str, optional
+            Time format in .nc filenames to parse out,
+            by default '%Y-%m-%d_%H_%M_%S'
+
+        Returns
+        -------
+        merge_files : list
+            List of file paths to merge with .h5 timeseries data
+        merge_slice : slice
+            List slice in .h5 timeseries that correspond to merge_files
+        transfer_files : list
+            List of file paths to transfer to .h5 timeseries
+        transfer_slice : slice
+            List slice in .h5 timeseries that correspond to transfer_files
+        """
+        files, file_times = get_file_times(nc_dir, spinup_time=spinup_time,
+                                           time_format=time_format)
+        time_index = status.index
+        filled = time_index[status['filled']]
+
+        overlap = np.in1d(file_times, time_index)
+        file_times = file_times[overlap]
+        files = files[overlap]
+        overlap = np.in1d(file_times, filled)
+
+        merge_files = files[overlap]
+        merge_pos = np.where(np.in1d(time_index, file_times[overlap]))[0]
+        if merge_pos.size:
+            merge_slice = slice(merge_pos[0], merge_pos[-1] + 1)
+            merge_size = merge_slice.stop - merge_slice.start
+            if len(merge_files) != merge_size:
+                msg = ('Number of files to merge ({}) does not match number '
+                       'of timesteps to be modified ({})!'
+                       .format(len(merge_files), merge_size))
+                logger.error(msg)
+                raise RuntimeError(msg)
+        else:
+            merge_slice = None
+
+        transfer_files = files[~overlap]
+        transfer_pos = np.where(np.in1d(time_index, file_times[~overlap]))[0]
+        if transfer_pos.size:
+            transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
+            transfer_size = transfer_slice.stop - transfer_slice.start
+            if len(transfer_files) != transfer_size:
+                msg = ('Number of files to transfered ({}) does not match '
+                       'number of timesteps to be loaded ({})!'
+                       .format(len(transfer_files), transfer_size))
+                logger.error(msg)
+                raise RuntimeError(msg)
+        else:
+            transfer_slice = None
+
+        return merge_files, merge_slice, transfer_files, transfer_slice
+
+    @staticmethod
+    def _extract_nc_var(nc_path, var, mask, scale, dtype, flatten_order='F'):
+        """
+        Extract variable from WTK .nc file
+
+        Parameters
+        ----------
+        nc_path : str
+            path to WTK netCDF file
+        var : str
+            WTK variable name
+        mask : ndarray
+            boolean mask of lat,lon locations to extract from netCDF file
+        scale : float
+            Scale factor by which to multiply WTK values prior to saving to h5
+        dtype : np.dtype | str
+            dtype to convert scaled values to
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+
+        Returns
+        -------
+        var_data : ndarray
+            Flattened array of masked variable data extracted from netCDF WTK
+            file. Values are scaled and converted to dtype
+        """
+        try:
+            # pylint: disable=no-member
+            with nc.Dataset(nc_path, "r") as nc_file:
+                var_data = nc_file.variables[var][...]
+
+            if isinstance(var_data, np.ma.MaskedArray):
+                var_data = var_data.data
+
+            if 'temperature' in var:
+                var_data = temp_K_to_C(var_data)
+
+            # Flatten, mask, and scale variable data
+            var_data = var_data.flatten(order=flatten_order)[mask] * scale
+            var_data = change_dtype(var_data, dtype)
+        except Exception:
+            logger.exception('Error extracting {} from {}'
+                             .format(var, nc_path))
+            raise
+
+        return var_data
+
+    @classmethod
+    def _extract_var_data(cls, nc_files, var, mask, scale, dtype,
+                          max_workers=None, flatten_order='F'):
+        """
+        Extract timeseries variable data from WTK .nc files
+
+        Parameters
+        ----------
+        nc_files : list
+            List of WTK .nc file paths to be extracted
+        var : str
+            WTK variable name
+        mask : ndarray
+            boolean mask of lat,lon locations to extract from netCDF file
+        scale : float
+            Scale factor by which to multiply WTK values prior to saving to h5
+        dtype : np.dtype | str
+            dtype to convert scaled values to
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+
+        Returns
+        -------
+        var_data : ndarray
+            variable data in timeseries format
+        """
+        f_order = flatten_order
+        if max_workers is None:
+            max_workers = os.cpu_count()
+
+        try:
+            ts = time.time()
+            if max_workers > 1:
+                with SpawnProcessPool(max_workers=max_workers) as exe:
+                    futures = [exe.submit(cls._extract_nc_var,
+                                          nc_path, var, mask, scale,
+                                          dtype, flatten_order=f_order)
+                               for nc_path in nc_files]
+
+                    var_data = [future.result() for future in futures]
+            else:
+                var_data = [cls._extract_nc_var(nc_path, var, mask, scale,
+                                                dtype, flatten_order=f_order)
+                            for nc_path in nc_files]
+
+            tt = (time.time() - ts) / 60
+            logger.debug('\t - nc data from {v} extracted in {t:.4f} minutes'
+                         .format(v=var, t=tt))
+
+            return np.array(var_data, dtype=dtype)
+        except Exception:
+            logger.exception('Error extracting nc data for {:}'.format(var))
+            raise
+
+    def merge(self, max_workers=None, flatten_order='F'):
+        """
+        Merge timesteps in .nc files with existing data in .h5 file
+
+        Parameters
+        ----------
+        max_workers : int
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        """
+        var = self._var_attrs.name
+        dtype = self._var_attrs['dtype']
+        merge_files, merge_slice = self._to_process[:2]
+        if merge_files.size:
+            logger.debug('\t - {:} files to be merged'
+                         .format(len(merge_files)))
+            nc_data = self._extract_var_data(merge_files, var, self._mask,
+                                             self._var_attrs['scale'],
+                                             dtype, max_workers=max_workers,
+                                             flatten_order=flatten_order)
+            merge_size = merge_slice.stop - merge_slice.start
+            if len(nc_data) != merge_size:
+                msg = ('nc data does not match number of timesteps to be '
+                       'modified!')
+                logger.error(msg)
+                raise RuntimeError(msg)
+
+            frac = 1 - np.arange(merge_size) / (merge_size - 1)
+
+            # Merge existing variable data with nc_data
+            frac = np.array([frac, ] * nc_data.shape[1]).T
+            with h5py.File(self._h5_path, 'a') as f:
+                var_ts = f[var]
+                merge_data = var_ts[merge_slice] * frac + nc_data * (1 - frac)
+                var_ts[merge_slice] = change_dtype(merge_data, dtype)
+
+    def transfer(self, max_workers=None, flatten_order='F'):
+        """
+        Transfer timesteps in .nc files with to .h5 file
+
+        Parameters
+        ----------
+        max_workers : int
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        """
+        var = self._var_attrs.name
+        dtype = self._var_attrs['dtype']
+        transfer_files, transfer_slice = self._to_process[2:]
+        if transfer_files.size:
+            logger.debug('\t - {:} files to be transfered'
+                         .format(len(transfer_files)))
+            nc_data = self._extract_var_data(transfer_files, var,
+                                             self._mask,
+                                             self._var_attrs['scale'],
+                                             dtype, max_workers=max_workers,
+                                             flatten_order=flatten_order)
+            transfer_size = transfer_slice.stop - transfer_slice.start
+            if len(nc_data) != transfer_size:
+                msg = ('nc data does not match number of timesteps to be '
+                       'transfered!')
+                logger.error(msg)
+                raise RuntimeError(msg)
+
+            with h5py.File(self._h5_path, 'a') as f:
+                var_ts = f[var]
+                var_ts[transfer_slice] = nc_data
+
+            self._status.iloc[transfer_slice] = True
+
+    def _run(self, merge_months=False, flatten_order='F', max_workers=None):
+        """
+        Process .nc files in year-month directory to .h5
+
+        Parameters
+        ----------
+        merge_months : bool, optional
+            If True, merge duplicate files using a weighted average across seam
+            If False, retain files at the end of each run, by default False
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        """
+        try:
+            ts = time.time()
+            # Merge duplicate files at seam
+            if merge_months:
+                self.merge(max_workers=max_workers,
+                           flatten_order=flatten_order)
+                log_mem(logger)
+
+            # Transfer new data
+            self.transfer(max_workers=max_workers, flatten_order=flatten_order)
+            log_mem(logger)
+
+            tt = (time.time() - ts) / 3600
+            logger.debug('\t - processed in {:.4f} hours'
+                         .format(tt))
+        except Exception:
+            logger.exception('- processing failed')
+            raise
+
+    @classmethod
+    def run(cls, h5_path, wtk_dir, var_attrs, mask, status,
+            spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S',
+            merge_months=False, max_workers=None, flatten_order='F'):
+        """
+        Process .nc files in year-month directory to .h5
+
+        Parameters
+        ----------
+        h5_path : str
+            h5 file to write into
+        var : str
+            Variable to process
+        wtk_dir : str
+            year-month .nc directory to process
+        var_attrs : pandas.Series
+            Series of variable attributes
+        mask : ndarray
+            Boolean masks for wtk_region after flattening of wtk_variable
+        status : pandas.DateFrame
+            Timeseries status
+        spinup_time : int, optional
+            hours of spin up time, by default 24
+        time_format : str, optional
+            Time format in .nc filenames to parse out,
+            by default '%Y-%m-%d_%H_%M_%S'
+        merge_months : bool, optional
+            If True, merge duplicate files using a weighted average across seam
+            If False, retain files at the end of each run, by default False
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+
+        Returns
+        -------
+        _status : pandas.DataFrame
+            Updated Timeseries status dataframe
+        """
+        dir_to_h5 = cls(h5_path, wtk_dir, var_attrs, mask,
+                        status, spinup_time=spinup_time,
+                        time_format=time_format)
+        dir_to_h5._run(merge_months=merge_months, max_workers=max_workers,
+                       flatten_order=flatten_order)
+
+        return dir_to_h5._status

@@ -1042,7 +1042,7 @@ class ProcessWRFtoWTK:
             List of files to process
         """
         # Check for new WRF files in WRF_dir
-        wtk_files = get_wtk_files(wtk_dir, file_prefix)
+        wtk_files = get_wtk_files(wtk_dir)
         wrf_files = get_wrf_files(wrf_dir, file_prefix,
                                   wrf_file_size=wrf_file_size)
         new_files = get_new_files(wrf_files, wtk_files)
@@ -1268,7 +1268,7 @@ def get_precip_info(wtk_file):
     return precip, timestamp
 
 
-def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
+def calc_precip_rate(wtk_dir, out_root, attr_path=None,
                      log=True, time_format='%Y-%m-%d_%H_%M_%S',
                      process_dir=None):
     """
@@ -1281,8 +1281,6 @@ def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
         Path to directory of WTK files with precipitation
     out_root : str
         Output path to directory for WTK files with precipitation rate
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     attr_path : str
         Path to WTK variable attribute path, if None use defaults
     log : bool
@@ -1296,11 +1294,11 @@ def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
         os.makedirs(out_root)
     try:
         # Find precipitation files
-        precip_files = get_wtk_files(wtk_dir, file_prefix)
+        precip_files = get_wtk_files(wtk_dir)
         precip_fnames = [os.path.basename(file)
                          for file in precip_files]
         # Find any precipitation rate files that have already been processed
-        precip_rate_files = get_wtk_files(out_root, file_prefix)
+        precip_rate_files = get_wtk_files(out_root)
         precip_rate_fnames = [os.path.basename(file)
                               for file in precip_rate_files
                               if os.path.basename(file) in precip_fnames]
@@ -1362,7 +1360,7 @@ def calc_precip_rate(wtk_dir, out_root, file_prefix, attr_path=None,
         raise
 
 
-def batch_precip_rate(wtk_root, out_root, file_prefix, models=None,
+def batch_precip_rate(wtk_root, out_root, models=None,
                       max_workers=None, attr_path=None,
                       log=True, time_format='%Y-%m-%d_%H_%M_%S',
                       process_dir=None):
@@ -1376,8 +1374,6 @@ def batch_precip_rate(wtk_root, out_root, file_prefix, models=None,
         Root directory for WTK files
     out_root : str
         Root output directory
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     models : list
         List of models to process
     max_workers : int | NoneType
@@ -1419,9 +1415,8 @@ def batch_precip_rate(wtk_root, out_root, file_prefix, models=None,
         with EXECUTOR(max_workers=max_workers, loggers=__name__) as executor:
             for wtk_dir in models:
                 out_dir = os.path.join(out_root, os.path.basename(wtk_dir))
-                executor.submit(calc_precip_rate, wtk_dir, out_dir,
-                                file_prefix, **kwargs)
+                executor.submit(calc_precip_rate, wtk_dir, out_dir, **kwargs)
     else:
         for wtk_dir in models:
             out_dir = os.path.join(out_root, os.path.basename(wtk_dir))
-            calc_precip_rate(wtk_dir, out_dir, file_prefix, **kwargs)
+            calc_precip_rate(wtk_dir, out_dir, **kwargs)

@@ -21,22 +21,14 @@ from wtk.utilities import (get_dir_name, summarize_wrf_dirs,
 
 
 @click.group()
-@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
-              help='WRF output file prefix')
-@click.option('--process_dir', '-pd', default=None,
-              type=click.Path(exists=True), show_default=True,
-              help=('Temporary directory into which WTK NetCDF files will '
-                    'be processed'))
 @click.option('--verbose', '-v', is_flag=True,
               help='Flag to turn on debug logging.')
 @click.pass_context
-def main(ctx, file_prefix, process_dir, verbose):
+def main(ctx, verbose):
     """
     WTK command line interface
     """
     ctx.ensure_object(dict)
-    ctx.obj['FILE_PREFIX'] = file_prefix
-    ctx.obj['PROCESS_DIR'] = process_dir
     if verbose:
         log_level = 'DEBUG'
     else:
@@ -105,6 +97,8 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
               help="Path to directory with WTK .nc files")
 @click.option('--wrf_file_size', '-size', type=float, required=True,
               help="Minimum WRF file size in GB")
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
+              help='WRF output file prefix')
 @click.option('--var_attr_path', '-vap', default=None,
               type=click.Path(exists=True), show_default=True,
               help='Path for WTK variable attributes')
@@ -123,9 +117,14 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
               show_default=True,
               help=('If lat_lon not in wrf files, '
                     'path to .nc file with lat and lon arrays'))
+@click.option('--process_dir', '-pd', default=None,
+              type=click.Path(exists=True), show_default=True,
+              help=('Temporary directory into which output files will '
+                    'be processed before moving to final location'))
 @click.pass_context
-def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, var_attr_path,
-                   max_workers, timesteps, dims, time_format, lat_lon):
+def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
+                   var_attr_path, max_workers, timesteps, dims, time_format,
+                   lat_lon, process_dir):
     """
     Process WRF .nc files into WTK .nc files
     """
@@ -139,12 +138,12 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, var_attr_path,
     logger = init_logger("WTK", log_file=log_file,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
-        ProcessWRFtoWTK.run(wrf_dir, wtk_dir, ctx.obj['FILE_PREFIX'],
+        ProcessWRFtoWTK.run(wrf_dir, wtk_dir, file_prefix,
                             wrf_file_size, attr_path=var_attr_path,
                             max_workers=max_workers,
                             timesteps=timesteps, dims=dims,
                             time_format=time_format, lat_lon=lat_lon,
-                            process_dir=ctx.obj['PROCESS_DIR'], log=log_nc)
+                            process_dir=process_dir, log=log_nc)
     except Exception:
         logger.exception('Processing of WRF .nc files in {} failed!'
                          .format(wrf_dir))
@@ -171,8 +170,7 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
     logger = init_logger('WTK', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
-        summarize_wtk_dirs(wtk_root, ctx.obj['FILE_PREFIX'],
-                           check_dir=check_dir)
+        summarize_wtk_dirs(wtk_root, check_dir=check_dir)
     except Exception:
         logger.exception('Summary of WTK files in {} failed!'
                          .format(wtk_root))
@@ -186,11 +184,14 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
 @click.option('--year_month_dir', '--year', type=click.Path(), required=True,
               help=("Destination year-month directory to format y-m-d "
                     "directories"))
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
+              help='WRF output file prefix')
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
               show_default=True,
               help='Format of timestamp in file name')
 @click.pass_context
-def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, time_format):
+def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, file_prefix,
+                    time_format):
     """
     Command line interface to copy WTK .nc files into year-month-day directory
     format
@@ -199,8 +200,7 @@ def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, time_format):
                          log_format=None)
 
     try:
-        to_wtk_dir_format(wtk_model_dir, year_month_dir,
-                          ctx.obj['FILE_PREFIX'],
+        to_wtk_dir_format(wtk_model_dir, year_month_dir, file_prefix,
                           time_format=time_format)
     except Exception:
         logger.exception('Failed to copy .nc files from {} to {} in '
@@ -242,6 +242,8 @@ def remove_failed_files(failed_check_json, day, purge):
 @main.group(invoke_without_command=True)
 @click.option('--wtk_dir', '-wtk', type=click.Path(exists=True),
               required=True, help="Path to WTK model directory")
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
+              help='WRF output file prefix')
 @click.option('--log_dir', '-ld', default=None, type=click.Path(),
               show_default=True,
               help='Directory in which to save log file')
@@ -251,7 +253,7 @@ def remove_failed_files(failed_check_json, day, purge):
 @click.option('--wrf_format', '-wf', is_flag=True,
               help='Assume WRF ouput format -> set year_month_day=False')
 @click.pass_context
-def missing(ctx, wtk_dir, log_dir, time_format, wrf_format):
+def missing(ctx, wtk_dir, file_prefix, log_dir, time_format, wrf_format):
     """
     Check for missing .nc files
     """
@@ -275,7 +277,7 @@ def missing(ctx, wtk_dir, log_dir, time_format, wrf_format):
     if ctx.invoked_subcommand is None:
         try:
             missing = FillWTK.missing(wtk_dir,
-                                      file_prefix=ctx.obj['FILE_PREFIX'],
+                                      file_prefix=file_prefix,
                                       time_format=time_format,
                                       year_month_day=year_month_day)
             if missing:
@@ -290,6 +292,7 @@ def missing(ctx, wtk_dir, log_dir, time_format, wrf_format):
             raise
     else:
         ctx.obj['WTK_DIR'] = wtk_dir
+        ctx.obj['FILE_PREFIX'] = file_prefix
         ctx.obj['TIME_FORMAT'] = time_format
         ctx.obj['LOGGER'] = logger
         ctx.obj['YMD'] = year_month_day
@@ -314,16 +317,19 @@ def fill(ctx):
 @main.group()
 @click.option('--nc_dir', '-nc', type=click.Path(exists=True),
               required=True, help="Path to directory containing .nc files")
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
+              help='WRF output file prefix')
 @click.option('--check_dir', '-check', type=click.Path(), required=True,
               help="Directory in which to save check files")
 @click.option('--max_workers', '-w', default=None, type=INT, show_default=True,
               help='Number of workers use')
 @click.pass_context
-def check(ctx, nc_dir, check_dir, max_workers):
+def check(ctx, nc_dir, file_prefix, check_dir, max_workers):
     """
     Check WRF and WTK .nc files.
     """
     ctx.obj['NC_DIR'] = nc_dir
+    ctx.obj['FILE_PREFIX'] = file_prefix
     ctx.obj['CHECK_DIR'] = check_dir
     ctx.obj['MAX_WORKERS'] = max_workers
 
@@ -394,7 +400,8 @@ def wtk_nc(ctx, var_attr_path, error_only):
         f_logger.info('Checking WTK files in {:}'.format(dir_name))
 
     try:
-        CheckWTK.run(wtk_dir, check_dir, file_prefix=ctx.obj['FILE_PREFIX'],
+        CheckWTK.run(wtk_dir, check_dir,
+                     file_prefix=ctx.obj['FILE_PREFIX'],
                      max_workers=ctx.obj['MAX_WORKERS'],
                      var_attr_path=var_attr_path,
                      error_only=error_only)
@@ -411,8 +418,12 @@ def wtk_nc(ctx, var_attr_path, error_only):
 @click.option('--var_attr_path', '-vap', default=None,
               type=click.Path(exists=True), show_default=True,
               help='Path for WTK variable attributes')
+@click.option('--process_dir', '-pd', default=None,
+              type=click.Path(exists=True), show_default=True,
+              help=('Temporary directory into which output files will '
+                    'be processed before moving to final location'))
 @click.pass_context
-def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
+def precip_rate(ctx, wtk_dir, out_root, var_attr_path, process_dir):
     """
     Command line interface to calculate precipitation rate
     """
@@ -427,9 +438,10 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
         logger = init_logger('WTK', log_file=log_file,
                              log_level=ctx.obj['LOG_LEVEL'])
         try:
-            calc_precip_rate(wtk_dir, out_root, ctx.obj['FILE_PREFIX'],
+            calc_precip_rate(wtk_dir, out_root,
                              attr_path=var_attr_path,
-                             process_dir=ctx.obj['PROCESS_DIR'], log=log_nc)
+                             process_dir=process_dir,
+                             log=log_nc)
         except Exception:
             logger.exception('Computing precipiation rate for WTK .nc '
                              'files in {} failed!'.format(wtk_dir))
@@ -438,6 +450,7 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path):
         ctx.obj['WTK_ROOT'] = wtk_dir
         ctx.obj['OUT_ROOT'] = out_root
         ctx.obj['VAR_ATTR_PATH'] = var_attr_path
+        ctx.obj['PROCESS_DIR'] = process_dir
 
 
 @precip_rate.command()
@@ -454,8 +467,9 @@ def run_batch_precip_rate(ctx, models, max_workers):
 
     try:
         batch_precip_rate(ctx.obj['WTK_ROOT'], ctx.obj['OUT_ROOT'],
-                          ctx.obj['FILE_PREFIX'], models=models,
-                          max_workers=max_workers, log=log_nc,
+                          models=models,
+                          max_workers=max_workers,
+                          log=log_nc,
                           attr_path=ctx.obj['VAR_ATTR_PATH'],
                           process_dir=ctx.obj['PROCESS_DIR'])
     except Exception:
@@ -477,6 +491,10 @@ def run_batch_precip_rate(ctx, models, max_workers):
                     '(name, dtype, scale_factor, units)'
                     'This file defines which variables to transfer '
                     'to .h5 file'))
+@click.option('--process_dir', '-pd', default=None,
+              type=click.Path(exists=True), show_default=True,
+              help=('Temporary directory into which output files will '
+                    'be processed before moving to final location'))
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
               show_default=True,
               help='datetime timestamp format')
@@ -497,8 +515,8 @@ def run_batch_precip_rate(ctx, models, max_workers):
               help="Delete file if it exists and re-create")
 @click.pass_context
 def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
-                  time_format, flatten_order, spinup_time, version,
-                  max_workers, clobber):
+                  process_dir, time_format, flatten_order, spinup_time,
+                  version, max_workers, clobber):
     """
     Create .h5 timeseries file from WTK .nc files
     """
@@ -515,6 +533,7 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
     ctx.obj['META_PATH'] = meta_path
     ctx.obj['LAT_LON_PATH'] = lat_lon_path
     ctx.obj['VAR_ATTR_PATH'] = var_attr_path
+    ctx.obj['PROCESS_DIR'] = process_dir
     ctx.obj['TIME_FORMAT'] = time_format
     ctx.obj['FLATTEN_ORDER'] = flatten_order
 
@@ -561,10 +580,10 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
                               process_dir=ctx.obj['PROCESS_DIR'],
                               flatten_order=ctx.obj['FLATTEN_ORDER'],
                               chunks=chunks,
-                              file_prefix=ctx.obj['FILE_PREFIX'],
                               spinup_time=ctx.obj['SPINUP_TIME'],
                               time_format=ctx.obj['TIME_FORMAT'],
-                              merge_months=merge, version=ctx.obj['VERSION'],
+                              merge_months=merge,
+                              version=ctx.obj['VERSION'],
                               max_workers=ctx.obj['MAX_WORKERS'],
                               clobber=ctx.obj['CLOBBER'])
         else:
@@ -575,10 +594,10 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
                         process_dir=ctx.obj['PROCESS_DIR'],
                         flatten_order=ctx.obj['FLATTEN_ORDER'],
                         chunks=chunks,
-                        file_prefix=ctx.obj['FILE_PREFIX'],
                         spinup_time=ctx.obj['SPINUP_TIME'],
                         time_format=ctx.obj['TIME_FORMAT'],
-                        merge_months=merge, version=ctx.obj['VERSION'],
+                        merge_months=merge,
+                        version=ctx.obj['VERSION'],
                         max_workers=ctx.obj['MAX_WORKERS'],
                         clobber=ctx.obj['CLOBBER'])
     except Exception:
@@ -616,7 +635,6 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
                    process_dir=ctx.obj['PROCESS_DIR'],
                    flatten_order=ctx.obj['FLATTEN_ORDER'],
                    chunks=chunks, version=ctx.obj['VERSION'],
-                   file_prefix=ctx.obj['FILE_PREFIX'],
                    spinup_time=ctx.obj['SPINUP_TIME'],
                    time_format=ctx.obj['TIME_FORMAT'],
                    max_workers=ctx.obj['MAX_WORKERS'],
@@ -632,8 +650,12 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
               help="Path to file for combined .h5")
 @click.option('--chunks_to_process', '-cp', default=None, type=int,
               help='Number of chunks to process at a time')
+@click.option('--process_dir', '-pd', default=None,
+              type=click.Path(exists=True), show_default=True,
+              help=('Temporary directory into which output files will '
+                    'be processed before moving to final location'))
 @click.pass_context
-def combine(ctx, combined_h5, chunks_to_process):
+def combine(ctx, combined_h5, chunks_to_process, process_dir):
     """
     Combine two WTK domain .h5 files into a new .h5 file
     """
@@ -645,6 +667,7 @@ def combine(ctx, combined_h5, chunks_to_process):
     ctx.obj['LOGGER'] = logger
 
     ctx.obj['CHUNKS_TO_PROCESS'] = chunks_to_process
+    ctx.obj['PROCESS_DIR'] = process_dir
 
 
 @combine.command()

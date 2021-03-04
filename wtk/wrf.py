@@ -11,6 +11,7 @@ import pandas as pd
 from warnings import warn
 
 from rex.utilities.utilities import filename_timestamp
+from wtk.utilities import calc_wind_spd_dir
 
 logger = logging.getLogger(__name__)
 
@@ -1299,7 +1300,7 @@ class WindSpeedDir(WRFHeights):
         wind_directions : ndarray
             Wind direction in degree at desired hub-heights
         """
-        wspd, wdir = self.calc_wind_spd_dir(self.U, self.V)
+        wspd, wdir = calc_wind_spd_dir(self.U, self.V)
 
         return wspd, wdir
 
@@ -1349,35 +1350,6 @@ class WindSpeedDir(WRFHeights):
         v_rot = v * lon_ca - u * lon_cb
 
         return u_rot, v_rot
-
-    @staticmethod
-    def calc_wind_spd_dir(u_array, v_array):
-        """
-        Calculate wind speed and direction from U and V wind components
-
-        Parameters
-        ----------
-        u_array : ndarray
-            Array of U wind components
-        v_array : ndarray
-            Array of V wind components
-
-        Returns
-        -------
-        wspd : ndarray
-            Array of wind speed values
-        wdir : ndarray
-            Array of wind direction values
-        """
-        # Calculate wind speed from U and V components
-        wspd = np.sqrt(u_array**2 + v_array**2)
-        # ArcTan2 gives the properly signed direction of the wind
-        # 180 degrees is added to shift the output to 1 - 360 degrees
-        wdir = np.degrees(np.arctan2(u_array, v_array)) + 180
-        # 0 == 360 degrees, 0 is used in the Wind ToolKit
-        wdir[wdir == 360] = 0
-
-        return wspd, wdir
 
     @staticmethod
     def calc_cone(true_lat1, true_lat2):

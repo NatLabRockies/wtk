@@ -79,7 +79,7 @@ def get_dir_name(path, combine=True):
     return dir_name
 
 
-def get_wtk_files(wtk_root, file_prefix):
+def get_wtk_files(wtk_root):
     """
     Check for completed WTK files in wtk_dir
 
@@ -87,8 +87,6 @@ def get_wtk_files(wtk_root, file_prefix):
     ----------
     wtk_root : str
         Root directory storing WTK files
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
 
     Returns
     -------
@@ -102,12 +100,10 @@ def get_wtk_files(wtk_root, file_prefix):
     wtk_root = os.path.abspath(wtk_root)
     for path, _, files in os.walk(wtk_root):
         for f_name in files:
-            # .nc files that start with 'auxhist'
-            if f_name.startswith(file_prefix):
-                if os.path.splitext(f_name)[-1] in ['', '.nc']:
-                    nc_files.append(os.path.join(path, f_name))
-                elif f_name.endswith('.txt'):
-                    progress_files.append(os.path.join(path, f_name))
+            if f_name.endswith('.h5'):
+                nc_files.append(os.path.join(path, f_name))
+            elif f_name.endswith('.txt'):
+                progress_files.append(os.path.join(path, f_name))
 
     wtk_files = [file for file in nc_files
                  if os.path.splitext(file)[0] + '.txt'
@@ -150,7 +146,7 @@ def get_new_files(wrf_files, wtk_files):
     return sorted(new_files)
 
 
-def get_file_times(nc_dir, file_prefix, spinup_time=None,
+def get_file_times(nc_dir, spinup_time=None,
                    time_format='%Y-%m-%d_%H_%M_%S'):
     """
     Get all files and their time_stamps in path
@@ -158,10 +154,8 @@ def get_file_times(nc_dir, file_prefix, spinup_time=None,
 
     Parameters
     ----------
-     nc_dir : str
+    nc_dir : str
         Path to .nc file directory
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     spinup_time : int
         hours of spin up time
     time_format : str
@@ -174,7 +168,7 @@ def get_file_times(nc_dir, file_prefix, spinup_time=None,
     file_times : list
         list of time_stamps corresponding to each file in files
     """
-    files = np.array(get_wtk_files(nc_dir, file_prefix))
+    files = np.array(get_wtk_files(nc_dir))
     file_times = [filename_timestamp(file, time_format=time_format)
                   for file in files]
     file_times = pd.to_datetime(file_times, format=time_format)
@@ -232,7 +226,7 @@ def summarize_wrf_dir(wrf_dir, wtk_dir, file_prefix, wrf_file_size):
             if wrf_good:
                 # Extract WTK Files
                 if os.path.exists(wtk_dir):
-                    wtk_files = get_wtk_files(wtk_dir, file_prefix)
+                    wtk_files = get_wtk_files(wtk_dir)
                     # Check for New Files
                     new_files = get_new_files(wrf_good, wtk_files)
                 else:
@@ -329,7 +323,7 @@ def get_check_files(check_root):
     return json_files, json_names
 
 
-def summarize_wtk_dir(wtk_dir, file_prefix, check_dir=None):
+def summarize_wtk_dir(wtk_dir, check_dir=None):
     """
     Summarize WTK files in wtk_root:
     - Number of complete files
@@ -340,8 +334,6 @@ def summarize_wtk_dir(wtk_dir, file_prefix, check_dir=None):
     ----------
     wtk_root : str
         Path to WTK root directory
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     check_dir : str
         Path to directory with check files
     """
@@ -352,15 +344,13 @@ def summarize_wtk_dir(wtk_dir, file_prefix, check_dir=None):
         # Search for any .nc files in Sub_dir
         wtk_files = [os.path.join(wtk_dir, file)
                      for file in os.listdir(wtk_dir)
-                     if (file.startswith(file_prefix)
-                         and file.endswith('.nc'))]
+                     if file.endswith('.nc')]
         if wtk_files:
             dir_name = get_dir_name(wtk_dir)
 
-            logger.info('{fp} WTK files in {d}:'
-                        .format(fp=file_prefix, d=dir_name))
+            logger.info('WTK files in {}:' .format(dir_name))
             # Find completed WTK files
-            wtk_complete = get_wtk_files(wtk_dir, file_prefix)
+            wtk_complete = get_wtk_files(wtk_dir)
             logger.info('- {:} files are complete'
                         .format(len(wtk_complete)))
             if check_dir is not None:
@@ -384,7 +374,7 @@ def summarize_wtk_dir(wtk_dir, file_prefix, check_dir=None):
         logger.exception('Error summarizing WTK files!')
 
 
-def summarize_wtk_dirs(wtk_root, file_prefix, check_dir=None):
+def summarize_wtk_dirs(wtk_root, check_dir=None):
     """
     Summarize WTK files in wtk_root:
     - Number of complete files
@@ -402,21 +392,21 @@ def summarize_wtk_dirs(wtk_root, file_prefix, check_dir=None):
     """
     today = datetime.now()
     logger.info('At {:}:'.format(today))
-    logger.info('Checking for {fp} WTK files in {d}'
-                .format(fp=file_prefix, d=wtk_root))
+    logger.info('Checking for WTK .nc files in {}'
+                .format(wtk_root))
     try:
         # Find all sub directorys in wrf_dir
         sub_dirs = [x[0] for x in os.walk(wtk_root)]
 
         for sub_dir in sorted(sub_dirs):
-            summarize_wtk_dir(sub_dir, file_prefix, check_dir=check_dir)
+            summarize_wtk_dir(sub_dir, check_dir=check_dir)
     except Exception:
         logger.exception('Error summarizing WTK files!')
         raise
 
 
-def to_wtk_dir_format(wtk_model_dir, year_month_dir, file_prefix,
-                      time_format='%Y-%m-%d_%H_%M_%S',):
+def to_wtk_dir_format(wtk_model_dir, year_month_dir,
+                      time_format='%Y-%m-%d_%H_%M_%S'):
     """
     Copy files into y-m/y-m-d directory format
 
@@ -426,14 +416,12 @@ def to_wtk_dir_format(wtk_model_dir, year_month_dir, file_prefix,
         WTK model directorycontaining WTK .nc files
     year_month_dir : str
         Destination year-month directory to format y-m-d directories
-    file_prefix : str
-        WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     time_format : str
         Format of datetime stamp to use in filename
     """
     logger.info("Copying files from {} into {} with year-month-day "
                 "sub-directories".format(wtk_model_dir, year_month_dir))
-    files = np.array(get_wtk_files(wtk_model_dir, file_prefix))
+    files = np.array(get_wtk_files(wtk_model_dir))
     file_times = [filename_timestamp(file, time_format=time_format)
                   for file in files]
     file_times = pd.to_datetime(file_times, format=time_format)
@@ -494,7 +482,7 @@ def create_month_dirs(root_path):
         shutil.move(d, dst)
 
 
-def compress_wtk_dir(tar_file, wtk_dir, file_prefix):
+def compress_wtk_dir(tar_file, wtk_dir):
     """
     Compress WTK directory into a .tar.gz file
 
@@ -504,10 +492,8 @@ def compress_wtk_dir(tar_file, wtk_dir, file_prefix):
         File path for tar file
     wtk_dir : str
         WTK directory to be compressed
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     """
-    files = get_wtk_files(wtk_dir, file_prefix)
+    files = get_wtk_files(wtk_dir)
 
     if not tar_file.endswith('.tar.gz'):
         tar_file = tar_file.split('.')[0] + '.tar.gz'
@@ -544,8 +530,7 @@ def get_sub_dirs(root):
     return sorted(sub_dirs)
 
 
-def archive_day(day_dir, tar_dir, archive_dir, file_prefix,
-                group='windtoolkit'):
+def archive_day(day_dir, tar_dir, archive_dir, group='windtoolkit'):
     """
     Compress WTK .nc files in day_dir to .tar.gz and archive to archive dir
 
@@ -557,8 +542,6 @@ def archive_day(day_dir, tar_dir, archive_dir, file_prefix,
         Directory in which to create .tar.gz file
     archive_dir : str
         Directory in which to save .tar.gz file
-    file_prefix : str
-        WRF and WTK file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
     group : str
         Group name to assign .tar.gz file before copying
     """
@@ -569,7 +552,7 @@ def archive_day(day_dir, tar_dir, archive_dir, file_prefix,
     archive_path = os.path.join(archive_dir, tar_file)
     if not os.path.isfile(archive_path):
         try:
-            compress_wtk_dir(tar_path, day_dir, file_prefix)
+            compress_wtk_dir(tar_path, day_dir)
 
             if tar_path != archive_dir:
                 if group is not None:
@@ -585,3 +568,88 @@ def archive_day(day_dir, tar_dir, archive_dir, file_prefix,
                         .format(dir_name))
         except Exception:
             logger.exception('Error archiving {:}'.format(dir_name))
+
+
+def calc_wind_spd_dir(u_array, v_array):
+    """
+    Calculate wind speed and direction from U and V wind components
+
+    Parameters
+    ----------
+    u_array : ndarray
+        Array of U wind components
+    v_array : ndarray
+        Array of V wind components
+
+    Returns
+    -------
+    wspd : ndarray
+        Array of wind speed values
+    wdir : ndarray
+        Array of wind direction values
+    """
+    # Calculate wind speed from U and V components
+    wspd = np.sqrt(u_array**2 + v_array**2)
+    # ArcTan2 gives the properly signed direction of the wind
+    # 180 degrees is added to shift the output to 1 - 360 degrees
+    wdir = np.degrees(np.arctan2(u_array, v_array)) + 180
+    # 0 == 360 degrees, 0 is used in the Wind ToolKit
+    wdir[wdir == 360] = 0
+
+    return wspd, wdir
+
+
+def temp_K_to_C(temp):
+    """
+    Convert temperature from K to C
+
+    Parameters
+    ----------
+    temp : ndarray
+        Array of temperature data in K
+
+    Returns
+    -------
+    ndarray
+        Temperature array converted to C
+    """
+    return temp - 273.15
+
+
+def change_dtype(data, dtype):
+    """
+    Safely convert data to integer dtype by:
+    - rounding
+    - truncating values outside the byte range
+
+    Parameters
+    ----------
+    data : ndarray
+        Data array to be converted to integers (already scaled)
+    dtype : str
+        Integer dtype to convert to
+
+    Returns
+    -------
+    data : ndarray
+        Data in specified dtype
+    """
+    if np.issubdtype(dtype, np.integer):
+        # Round data to nearest integer
+        data = np.round(data)
+        # Truncate values below the dtype byte range
+        d_min = np.iinfo(dtype).min
+        data[data < d_min] = d_min
+        # Truncate values below the dtype byte range
+        d_max = np.iinfo(dtype).max
+        data[data > d_max] = d_max
+        # Convert ndarray dtype
+        data = data.astype(dtype)
+    elif np.issubdtype(dtype, np.floating):
+        data = data.astype(dtype)
+    else:
+        msg = '{} must be an integer or float dtype'.format(dtype)
+        logger.error(msg)
+        raise RuntimeError(msg)
+
+    return data

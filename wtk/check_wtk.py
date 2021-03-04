@@ -27,7 +27,7 @@ class CheckWTK:
     """
     Class to check WTK .nc files
     """
-    def __init__(self, wtk_dir, check_dir, file_prefix='auxhist2_d04'):
+    def __init__(self, wtk_dir, check_dir):
         """
         Parameters
         ----------
@@ -35,8 +35,6 @@ class CheckWTK:
             Directory containing WTK .nc files to check
         check_dir : str
             Directory to save check log and .json files in
-        file_prefix : str
-            WTK .nc file prefix of files in wtk_dir to check
         """
         create_dirs(check_dir)
 
@@ -44,7 +42,7 @@ class CheckWTK:
         c_logger.debug('Saving check results to {}_*.log/json'
                        .format(self._check_path))
 
-        nc_files = get_wtk_files(wtk_dir, file_prefix)
+        nc_files = get_wtk_files(wtk_dir)
         self._nc_files = self._get_files_to_check(nc_files)
 
     @staticmethod
@@ -399,8 +397,8 @@ class CheckWTK:
             c_logger.info('No files to check')
 
     @classmethod
-    def run(cls, wtk_dir, check_dir, file_prefix='auxhist2_d04',
-            max_workers=None, var_attr_path=None, error_only=False):
+    def run(cls, wtk_dir, check_dir, max_workers=None, var_attr_path=None,
+            error_only=False):
         """
         Check WTK .nc files and save results
 
@@ -410,8 +408,6 @@ class CheckWTK:
             Directory containing WTK .nc files to check
         check_dir : str
             Directory to save check log and .json files in
-        file_prefix : str
-            WTK .nc file prefix of files in wtk_dir to check
         max_workers : int | NoneType
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial
@@ -423,7 +419,7 @@ class CheckWTK:
         c_logger.info('Checking WTK .nc files in {} and saving results to {}'
                       .format(wtk_dir, check_dir))
         try:
-            check = cls(wtk_dir, check_dir, file_prefix=file_prefix)
+            check = cls(wtk_dir, check_dir)
             check.check_files(max_workers=max_workers,
                               var_attr_path=var_attr_path,
                               error_only=error_only)
