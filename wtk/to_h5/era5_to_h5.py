@@ -16,28 +16,23 @@ from rex.utilities.execution import SpawnProcessPool
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import (get_file_times, temp_K_to_C, change_dtype,
                            calc_wind_spd_dir)
+from wtk.variable_attributes import default_era5_attrs
 
 logger = logging.getLogger(__name__)
-
-
-def default_era_attrs():
-    """
-    [summary]
-    """
 
 
 class ERA5Dir(DirToH5):
     """
     Class to processes of a single (month) ERA5 directory
     """
-    def __init__(self, h5_path, era_dir, var_attrs, status,
+    def __init__(self, h5_path, era5_dir, var_attrs, status,
                  time_format='%Y_%m_%d'):
         """
         Parameters
         ----------
         h5_path : str
             h5 file to write into
-        era_dir : str
+        era5_dir : str
             ERA5 .nc directory to process
         var_attrs : pandas.Series
             Series of variable attributes
@@ -49,11 +44,11 @@ class ERA5Dir(DirToH5):
         """
         self._h5_path = h5_path
         self._nc_files, self._h5_slice = \
-            self._files_to_process(era_dir, status, time_format=time_format)
+            self._files_to_process(era5_dir, status, time_format=time_format)
 
         self._var_attrs = var_attrs
         self._status = status
-        dir_name = os.path.basename(era_dir)
+        dir_name = os.path.basename(era5_dir)
         logger.debug('\t - Processing {}'.format(dir_name))
 
     @staticmethod
@@ -378,7 +373,7 @@ class ERA5Dir(DirToH5):
         self._status.iloc[self._h5_slice] = True
 
     @classmethod
-    def run(cls, h5_path, era_dir, var_attrs, status,
+    def run(cls, h5_path, era5_dir, var_attrs, status,
             time_format='%Y_%m_%d', flatten_order='F', max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
@@ -387,7 +382,7 @@ class ERA5Dir(DirToH5):
         ----------
         h5_path : str
             h5 file to write into
-        era_dir : str
+        era5_dir : str
             ERA5 .nc directory to process
         var_attrs : pandas.Series
             Series of variable attributes
@@ -408,7 +403,7 @@ class ERA5Dir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        dir_to_h5 = cls(h5_path, era_dir, var_attrs, status,
+        dir_to_h5 = cls(h5_path, era5_dir, var_attrs, status,
                         time_format=time_format)
         dir_to_h5.transfer(flatten_order=flatten_order,
                            max_workers=max_workers)
@@ -421,7 +416,7 @@ class ERA5toH5(BaseToH5):
     Class to handle the extraction of ERA5 .nc data into time-series .h5 format
     for a single year
     """
-    DEFAULT_ATTRS = default_era_attrs
+    DEFAULT_ATTRS = default_era5_attrs
 
     def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
                  var_attr_path=None, process_dir=None,

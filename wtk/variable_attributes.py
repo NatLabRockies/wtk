@@ -224,12 +224,12 @@ def generate_h5_attrs(var_attrs):
 
 def default_wtk_attrs(legacy=False):
     """
-    Loads default variable attributes from .json files in
-    Default_Variable_Attributes
+    Generate DataFrame of default WTK variables to extract from WRF and the
+    needed attributes
 
     Returns
     -------
-    'Pandas.DataFrame'
+    pandas.DataFrame
         variable attributes for wrf to wtk conversion
         - [variable_names, wtk_names, dimensions, dtype, long_name, units,
             range_after_scale_and_offset, scale_factor, add_offset,
@@ -245,8 +245,41 @@ def default_wtk_attrs(legacy=False):
 
 def default_h5_attrs():
     """
-    Loads default variable attributes from .json files in
-    Default_Variable_Attributes
+    Generate DataFrame of default WTK variables to convert to .h5 format and
+    their attributes
+
+    Returns
+    -------
+    pandas.DataFrame
+        Timeseries .h5 variable attributes
+        - [variable_names, dtype, scale, units]
+    """
+
+    return generate_h5_attrs(H5_VARS)
+
+
+ERA5_VARS = {'pressure': {'heights': [0],
+                          'dtype': 'uint16',
+                          'scale': 0.1,
+                          'units': 'Pa'},
+             'temperature': {'heights': [2],
+                             'dtype': 'int16',
+                             'scale': 100.0,
+                             'units': 'C'},
+             'winddirection': {'heights': [10, 100],
+                               'dtype': 'uint16',
+                               'scale': 100.0,
+                               'units': 'degree from N'},
+             'windspeed': {'heights': [10, 100],
+                           'dtype': 'uint16',
+                           'scale': 100.0,
+                           'units': 'm s-1'}}
+
+
+def default_era5_attrs():
+    """
+    Generate DataFrame of default ERA5 variables to convert to .h5 format and
+    their attributes
 
     Returns
     -------
@@ -255,4 +288,4 @@ def default_h5_attrs():
         - [variable_names, dtype, scale, units]
     """
 
-    return generate_h5_attrs(H5_VARS)
+    return generate_h5_attrs(ERA5_VARS)
