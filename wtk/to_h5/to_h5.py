@@ -330,7 +330,7 @@ class BaseToH5(ABC):
         """
         if var_attr_path is None:
             # Generate
-            var_attrs = cls.DEFAULT_ATTRS
+            var_attrs = cls.DEFAULT_ATTRS()
         else:
             var_attrs = pd.read_json(var_attr_path)
 
