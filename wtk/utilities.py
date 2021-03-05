@@ -100,7 +100,7 @@ def get_wtk_files(wtk_root):
     wtk_root = os.path.abspath(wtk_root)
     for path, _, files in os.walk(wtk_root):
         for f_name in files:
-            if f_name.endswith('.h5'):
+            if f_name.endswith('.nc'):
                 nc_files.append(os.path.join(path, f_name))
             elif f_name.endswith('.txt'):
                 progress_files.append(os.path.join(path, f_name))
