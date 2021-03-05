@@ -9,9 +9,9 @@ import os
 from rex.utilities.cli_dtypes import INT, INTLIST, STRLIST, STR
 from rex.utilities.loggers import init_logger
 
-from wtk.check_WRF import CheckWRF
-from wtk.check_WTK import CheckWTK
-from wtk.fill_WTK import FillWTK
+from wtk.check_wrf import CheckWRF
+from wtk.check_wtk import CheckWTK
+from wtk.fill_wtk import FillWTK
 from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5, ERA5toH5
 from wtk.wrf import WRFLatLons
 from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
