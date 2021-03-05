@@ -209,7 +209,7 @@ class ERA5Dir(DirToH5):
         return sp
 
     @classmethod
-    def _compute_era_var(cls, nc_path, var, scale, dtype, flatten_order='F'):
+    def _compute_era5_var(cls, nc_path, var, scale, dtype, flatten_order='F'):
         """
         Extract/compute the requested variable from ERA5 .nc file
 
@@ -307,7 +307,7 @@ class ERA5Dir(DirToH5):
             ts = time.time()
             if max_workers > 1:
                 with SpawnProcessPool(max_workers=max_workers) as exe:
-                    futures = [exe.submit(cls._compute_era_var,
+                    futures = [exe.submit(cls._compute_era5_var,
                                           nc_path, var, scale, dtype,
                                           flatten_order=flatten_order)
                                for nc_path in nc_files]
@@ -315,15 +315,15 @@ class ERA5Dir(DirToH5):
                     var_data = [future.result() for future in futures]
             else:
                 var_data = [
-                    cls._compute_era_var(nc_path, var, scale, dtype,
-                                         flatten_order=flatten_order)
+                    cls._compute_era5_var(nc_path, var, scale, dtype,
+                                          flatten_order=flatten_order)
                     for nc_path in nc_files]
 
             tt = (time.time() - ts) / 60
             logger.debug('\t - nc data from {} extracted in {:.4f} minutes'
                          .format(var, tt))
 
-            return np.array(var_data, dtype=dtype)
+            return np.vstack(var_data)
         except Exception:
             logger.exception('Error extracting nc data for {}'.format(var))
             raise
