@@ -67,7 +67,8 @@ def extact_lat_lons(ctx, wrf_path, out_path, timestep):
               help="Path to WTK root directory")
 @click.option('--wrf_file_size', '-size', type=float, required=True,
               help="Minimum WRF file size in GB")
-@click.option('log_file', type=click.Path())
+@click.option('--log_file', '-log', type=click.Path(), required=True,
+              help="File to log wrf summary into")
 @click.option('--months', '-m', type=INTLIST, default=None, show_default=True,
               help='Check specified months instead of all sub-directories')
 @click.option('--append_wrf', '-append', is_flag=True,
@@ -112,6 +113,7 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
               help=('List of WRF dimensions that correspond to: '
                     '["time", "south_north", "west_east", "datelength"]'))
 @click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
+              show_default=True,
               help='Format of timestamp in file name')
 @click.option('--lat_lon', '-ll', default=None, type=click.Path(exists=True),
               show_default=True,
@@ -154,7 +156,7 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
 @click.option('--wtk_root', '--wtk', type=click.Path(exists=True),
               required=True, help="Path to WTK root directory")
 @click.option('--log_file', '-log', type=click.Path(), required=True,
-              help="path to .log file")
+              help="path to .log file to save WTK summary to")
 @click.option('--check_dir', '-c', default=None, type=click.Path(),
               show_default=True,
               help='Path to directory for check files')
@@ -317,14 +319,14 @@ def fill(ctx):
 @main.group()
 @click.option('--nc_dir', '-nc', type=click.Path(exists=True),
               required=True, help="Path to directory containing .nc files")
-@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
-              help='WRF output file prefix')
 @click.option('--check_dir', '-check', type=click.Path(), required=True,
               help="Directory in which to save check files")
+@click.option('--file_prefix', '-f', default='auxhist2_d04', show_default=True,
+              help='WRF output file prefix')
 @click.option('--max_workers', '-w', default=None, type=INT, show_default=True,
               help='Number of workers use')
 @click.pass_context
-def check(ctx, nc_dir, file_prefix, check_dir, max_workers):
+def check(ctx, nc_dir, check_dir, file_prefix, max_workers):
     """
     Check WRF and WTK .nc files.
     """
@@ -557,7 +559,8 @@ def wtk_to_h5(ctx, time_format, spinup_time, version):
               required=True, help="Path to WTK root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
-@click.option('--dt', '-dt', default='h', help='time step for time_index')
+@click.option('--dt', '-dt', default='h', show_default=True,
+              help='time step for time_index')
 @click.option('--merge', '-m', is_flag=True,
               help='Merge duplicate files at seam')
 @click.option('--hub_height', '-h', type=INT, default=None, show_default=True,
@@ -672,6 +675,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
 @click.option('--combined_h5', '-h5', type=click.Path(), required=True,
               help="Path to file for combined .h5")
 @click.option('--chunks_to_process', '-cp', default=None, type=int,
+              show_default=True,
               help='Number of chunks to process at a time')
 @click.option('--process_dir', '-pd', default=None,
               type=click.Path(exists=True), show_default=True,

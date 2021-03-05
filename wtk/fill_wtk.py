@@ -9,7 +9,7 @@ import os
 import pandas as pd
 from scipy.stats import mode
 
-from WTK.utilities import get_file_times
+from wtk.utilities import get_file_times
 from rex.utilities.utilities import filename_timestamp
 
 logger = logging.getLogger(__name__)
