@@ -171,6 +171,12 @@ def get_file_times(nc_dir, spinup_time=None,
     files = np.array(get_wtk_files(nc_dir))
     file_times = [filename_timestamp(file, time_format=time_format)
                   for file in files]
+    if not file_times:
+        msg = ("Could not find any files in {} with timestamps of the format "
+               "{}".format(nc_dir, time_format))
+        logger.error(msg)
+        raise RuntimeError(msg)
+
     file_times = pd.to_datetime(file_times, format=time_format)
 
     if spinup_time is not None:

@@ -53,7 +53,7 @@ class ERA5Dir(DirToH5):
         logger.debug('\t - Processing {}'.format(dir_name))
 
     @staticmethod
-    def _files_to_process(nc_dir, status, time_format='%Y-%m-%d_%H_%M_%S'):
+    def _files_to_process(nc_dir, status, time_format='%Y_%m_%d'):
         """
         Find ERA5 .nc files in nc_dir and determine which files to merge with
         existing data in .h5 and which to transfer to .h5
@@ -62,15 +62,11 @@ class ERA5Dir(DirToH5):
         ----------
         nc_dir : str
             Path to ERA5 file directory
-        file_prefix : str
-            WRF and ERA5 file prefix, normally 'wrfout_d0*' or 'auxhist2_d0*'
         status : pandas.DataFrame
             DataFrame with timeseries status
-        spinup_time : int, optional
-            hours of spin up time, by default 24
         time_format : str, optional
             Time format in .nc filenames to parse out,
-            by default '%Y-%m-%d_%H_%M_%S'
+            by default '%Y_%m_%d'
 
         Returns
         -------
