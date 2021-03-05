@@ -474,6 +474,7 @@ class ERA5toH5(BaseToH5):
         with WRF(lat_lon_path) as wrf_data:
             lat, lon = wrf_data.get_lat_lon
 
+        lon = np.where(lon > 180, lon - 360, lon)
         lat, lon = np.meshgrid(lat, lon, indexing='ij')
         lat = lat.flatten(flatten_order)
         lon = lon.flatten(flatten_order)
