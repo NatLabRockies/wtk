@@ -17,6 +17,7 @@ from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import (get_file_times, temp_K_to_C, change_dtype,
                            calc_wind_spd_dir)
 from wtk.variable_attributes import default_era5_attrs
+from wtk.wrf import WRF
 
 logger = logging.getLogger(__name__)
 
@@ -451,6 +452,34 @@ class ERA5toH5(BaseToH5):
                          var_attr_path=var_attr_path,
                          process_dir=process_dir,
                          flatten_order=flatten_order)
+
+    @staticmethod
+    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to .nc file containing lat and lon arrays
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .nc file
+        with WRF(lat_lon_path) as wrf_data:
+            lat, lon = wrf_data.get_lat_lon
+
+        lat, lon = np.meshgrid(lat, lon, indexing='ij')
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
 
     def process_dir(self, nc_dir, time_format='%Y_%m_%d', max_workers=None):
         """
