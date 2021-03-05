@@ -28,6 +28,6 @@ requirements:
 about:
   home: "https://github.com/NREL/wtk"
   license: BSD 3-Clause
-  summary: "WIND Toolkit post-processing tools"
+  summary: "WIND Toolkit and wind resource post-processing tools"
   doc_url: "https://nrel.github.io/wtk"
   dev_url: "https://github.com/NREL/wtk"

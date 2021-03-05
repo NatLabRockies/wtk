@@ -12,7 +12,7 @@ from rex.utilities.loggers import init_logger
 from wtk.check_WRF import CheckWRF
 from wtk.check_WTK import CheckWTK
 from wtk.fill_WTK import FillWTK
-from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5
+from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5, ERA5toH5
 from wtk.wrf import WRFLatLons
 from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
@@ -487,7 +487,7 @@ def run_batch_precip_rate(ctx, models, max_workers):
               help="Path to .nc file containing lat_lon arrays")
 @click.option('--var_attr_path', '-vap', type=click.Path(exists=True),
               default=None, show_default=True,
-              help=('Path to pickle file with variable meta data:'
+              help=('Path to json file with variable meta data:'
                     '(name, dtype, scale_factor, units)'
                     'This file defines which variables to transfer '
                     'to .h5 file'))
@@ -495,18 +495,10 @@ def run_batch_precip_rate(ctx, models, max_workers):
               type=click.Path(exists=True), show_default=True,
               help=('Temporary directory into which output files will '
                     'be processed before moving to final location'))
-@click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
-              show_default=True,
-              help='datetime timestamp format')
 @click.option('--flatten_order', '-fo', default='F',
               show_default=True,
               help=("flatten order kwarg, default = 'F' (column major), "
                     "'C' is row major"))
-@click.option('--spinup_time', '-spt', default=None, type=INT,
-              show_default=True,
-              help='hours of spin up time')
-@click.option('--version', default='v1.0.0', show_default=True,
-              help="Version number, added as file attribute")
 @click.option('--max_workers', '-w', default=None, type=INT,
               show_default=True,
               help=('Number of workers to use in parallel, '
@@ -515,8 +507,7 @@ def run_batch_precip_rate(ctx, models, max_workers):
               help="Delete file if it exists and re-create")
 @click.pass_context
 def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
-                  process_dir, time_format, flatten_order, spinup_time,
-                  version, max_workers, clobber):
+                  process_dir, flatten_order, max_workers, clobber):
     """
     Create .h5 timeseries file from WTK .nc files
     """
@@ -534,19 +525,34 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
     ctx.obj['LAT_LON_PATH'] = lat_lon_path
     ctx.obj['VAR_ATTR_PATH'] = var_attr_path
     ctx.obj['PROCESS_DIR'] = process_dir
-    ctx.obj['TIME_FORMAT'] = time_format
     ctx.obj['FLATTEN_ORDER'] = flatten_order
+    ctx.obj['MAX_WORKERS'] = max_workers
+    ctx.obj['CLOBBER'] = clobber
 
+
+@convert_to_h5.group()
+@click.option('--time_format', '-tf', default='%Y-%m-%d_%H_%M_%S',
+              show_default=True,
+              help='datetime timestamp format')
+@click.option('--spinup_time', '-spt', default=None, type=INT,
+              show_default=True,
+              help='hours of spin up time')
+@click.option('--version', default='v1.0.0', show_default=True,
+              help="Version number, added as file attribute")
+@click.pass_context
+def wtk_to_h5(ctx, time_format, spinup_time, version):
+    """
+    Create annual WTK .h5 timeseries file from WTK .nc files
+    """
+    ctx.obj['TIME_FORMAT'] = time_format
     if spinup_time == 0:
         spinup_time = None
 
     ctx.obj['SPINUP_TIME'] = spinup_time
     ctx.obj['VERSION'] = version
-    ctx.obj['MAX_WORKERS'] = max_workers
-    ctx.obj['CLOBBER'] = clobber
 
 
-@convert_to_h5.command()
+@wtk_to_h5.command()
 @click.option('--wtk_root', '-wtk', type=click.Path(exists=True),
               required=True, help="Path to WTK root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
@@ -554,18 +560,13 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
 @click.option('--dt', '-dt', default='h', help='time step for time_index')
 @click.option('--merge', '-m', is_flag=True,
               help='Merge duplicate files at seam')
-@click.option('--chunks', '-vc', default=(1344, 744), nargs=2, type=INT,
-              show_default=True,
-              help=('chunks kwarg for .h5 variable datasets '
-                    '(time chunks, lat-lon chunks)'))
 @click.option('--hub_height', '-h', type=INT, default=None, show_default=True,
               help="Hub height to process into a single file")
 @click.pass_context
-def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
+def year_to_h5(ctx, wtk_root, year, dt, merge, hub_height):
     """
     Create annual WTK .h5 timeseries file from WTK .nc files
     """
-    chunks = tuple([c if c > 0 else None for c in chunks])
     try:
         if hub_height is not None:
             h_path = '_{}m.h5'.format(hub_height)
@@ -579,7 +580,6 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
                               var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                               process_dir=ctx.obj['PROCESS_DIR'],
                               flatten_order=ctx.obj['FLATTEN_ORDER'],
-                              chunks=chunks,
                               spinup_time=ctx.obj['SPINUP_TIME'],
                               time_format=ctx.obj['TIME_FORMAT'],
                               merge_months=merge,
@@ -593,7 +593,6 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
                         var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                         process_dir=ctx.obj['PROCESS_DIR'],
                         flatten_order=ctx.obj['FLATTEN_ORDER'],
-                        chunks=chunks,
                         spinup_time=ctx.obj['SPINUP_TIME'],
                         time_format=ctx.obj['TIME_FORMAT'],
                         merge_months=merge,
@@ -606,7 +605,7 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
         raise
 
 
-@convert_to_h5.command()
+@wtk_to_h5.command()
 @click.option('--nc_dir', '-nc', type=click.Path(exists=True), required=True,
               help="Path to directory containing WTK .nc files")
 @click.option('--t_extent', '-te', default=None, nargs=2, type=STR,
@@ -614,16 +613,11 @@ def wtk_to_h5(ctx, wtk_root, year, dt, merge, chunks, hub_height):
               help=('time extent (s, e) to process into .h5 file'))
 @click.option('--month', '-m', default=None, type=INT, show_default=True,
               help='Month to process in .h5 file')
-@click.option('--chunks', '-vc', default=(168, 5952), nargs=2, type=INT,
-              show_default=True,
-              help=('chunks kwarg for .h5 variable datasets '
-                    '(time chunks, lat-lon chunks)'))
 @click.pass_context
-def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
+def nc_to_h5(ctx, nc_dir, t_extent, month):
     """
     Create .h5 timeseries file from WTK .nc files
     """
-    chunks = tuple([c if c > 0 else None for c in chunks])
     try:
         if not t_extent:
             t_extent = None
@@ -634,7 +628,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
                    var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                    process_dir=ctx.obj['PROCESS_DIR'],
                    flatten_order=ctx.obj['FLATTEN_ORDER'],
-                   chunks=chunks, version=ctx.obj['VERSION'],
+                   version=ctx.obj['VERSION'],
                    spinup_time=ctx.obj['SPINUP_TIME'],
                    time_format=ctx.obj['TIME_FORMAT'],
                    max_workers=ctx.obj['MAX_WORKERS'],
@@ -642,6 +636,35 @@ def nc_to_h5(ctx, nc_dir, t_extent, month, chunks):
     except Exception:
         ctx.obj['LOGGER'].exception('Convetion of {} to {} failed!'
                                     .format(nc_dir, ctx.obj['H5_PATH']))
+        raise
+
+
+@convert_to_h5.group()
+@click.option('--era5_root', '-era5', type=click.Path(exists=True),
+              required=True, help="Path to ERA5 root directory")
+@click.option('--year', '-y', default=None, type=INT, show_default=True,
+              help='Year to process, if None infer from .h5 file name')
+@click.option('--time_format', '-tf', default='%Y_%m_%d',
+              show_default=True,
+              help='datetime timestamp format')
+@click.pass_context
+def era5_to_h5(ctx, era5_root, year, time_format):
+    """
+    Create annual ERA5 .h5 timeseries file from ERA5 .nc files
+    """
+    try:
+        ERA5toH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
+                     ctx.obj['LAT_LON_PATH'], era5_root,
+                     year=year,
+                     var_attr_path=ctx.obj['VAR_ATTR_PATH'],
+                     process_dir=ctx.obj['PROCESS_DIR'],
+                     flatten_order=ctx.obj['FLATTEN_ORDER'],
+                     time_format=time_format,
+                     max_workers=ctx.obj['MAX_WORKERS'],
+                     clobber=ctx.obj['CLOBBER'])
+    except Exception:
+        ctx.obj['LOGGER'].exception('Convetion of {} to {} failed!'
+                                    .format(era5_root, ctx.obj['H5_PATH']))
         raise
 
 
