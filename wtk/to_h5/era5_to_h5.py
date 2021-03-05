@@ -85,13 +85,6 @@ class ERA5Dir(DirToH5):
 
         transfer_pos = np.where(np.in1d(time_index, file_times))[0]
         transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
-        transfer_size = transfer_slice.stop - transfer_slice.start
-        if len(transfer_files) != transfer_size:
-            msg = ('Number of files to transfered ({}) does not match '
-                   'number of timesteps to be loaded ({})!'
-                   .format(len(transfer_files), transfer_size))
-            logger.error(msg)
-            raise RuntimeError(msg)
 
         return transfer_files, transfer_slice
 
