@@ -51,7 +51,7 @@ def extact_lat_lons(ctx, wrf_path, out_path, timestep):
     """
     Extract Lat Lons from wrf .nc file
     """
-    logger = init_logger('WTK', log_level=ctx.obj['LOG_LEVEL'])
+    logger = init_logger('wtk', log_level=ctx.obj['LOG_LEVEL'])
     try:
         WRFLatLons.extract(wrf_path, out_path, timestep=timestep)
     except Exception:
@@ -80,7 +80,7 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
     Scan WRF and WTK directories to determine how many files need to be
     processed
     """
-    logger = init_logger('WTK', log_file=log_file, log_format=None,
+    logger = init_logger('wtk', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
         summarize_wrf_dirs(wrf_root, wtk_root, ctx.obj['FILE_PREFIX'],
@@ -169,7 +169,7 @@ def summarize_wtk(ctx, wtk_root, log_file, check_dir):
     - Number of files that failed check if applicable
     - Number of incomplete files
     """
-    logger = init_logger('WTK', log_file=log_file, log_format=None,
+    logger = init_logger('wtk', log_file=log_file, log_format=None,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
         summarize_wtk_dirs(wtk_root, check_dir=check_dir)
@@ -198,7 +198,7 @@ def format_wtk_dirs(ctx, wtk_model_dir, year_month_dir, file_prefix,
     Command line interface to copy WTK .nc files into year-month-day directory
     format
     """
-    logger = init_logger('WTK', log_level=ctx.obj['LOG_LEVEL'],
+    logger = init_logger('wtk', log_level=ctx.obj['LOG_LEVEL'],
                          log_format=None)
 
     try:
@@ -268,7 +268,7 @@ def missing(ctx, wtk_dir, file_prefix, log_dir, time_format, wrf_format):
         dir_name = get_dir_name(wtk_dir)
         log_file = os.path.join(log_dir, dir_name + '_missing.log')
 
-    logger = init_logger('WTK', log_file=log_file,
+    logger = init_logger('wtk', log_file=log_file,
                          log_level=ctx.obj['LOG_LEVEL'])
 
     if wrf_format:
@@ -353,7 +353,7 @@ def wrf_nc(ctx, wrf_file_size):
     dir_name = get_dir_name(wrf_dir)
     log_path = os.path.join(check_dir, dir_name + '_check.log')
     log_exists = os.path.isfile(log_path)
-    logger = init_logger('WTK', log_file=log_path,
+    logger = init_logger('wtk', log_file=log_path,
                          log_level=ctx.obj['LOG_LEVEL'], log_format=None)
     if not log_exists:
         logger.info('Checking WRF files in {:}'.format(dir_name))
@@ -437,7 +437,7 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path, process_dir):
     if ctx.invoked_subcommand is None:
         dir_name = get_dir_name(wtk_dir)
         log_file = os.path.join(out_root, dir_name + '_Precip_Rate.log')
-        logger = init_logger('WTK', log_file=log_file,
+        logger = init_logger('wtk', log_file=log_file,
                              log_level=ctx.obj['LOG_LEVEL'])
         try:
             calc_precip_rate(wtk_dir, out_root,
@@ -519,7 +519,7 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
         os.mkdir(dir_path)
 
     log_file = h5_path.replace('.h5', '.log')
-    logger = init_logger('WTK', log_file=log_file,
+    logger = init_logger('wtk', log_file=log_file,
                          log_level=ctx.obj['LOG_LEVEL'])
     ctx.obj['LOGGER'] = logger
 
@@ -689,7 +689,7 @@ def combine(ctx, combined_h5, chunks_to_process, process_dir):
     ctx.obj['COMBINED_H5'] = combined_h5
 
     log_file = combined_h5.replace('.h5', '.log')
-    logger = init_logger('WTK', log_file=log_file,
+    logger = init_logger('wtk', log_file=log_file,
                          log_level=ctx.obj['LOG_LEVEL'])
     ctx.obj['LOGGER'] = logger
 
