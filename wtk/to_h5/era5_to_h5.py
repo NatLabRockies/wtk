@@ -79,7 +79,7 @@ class ERA5Dir(DirToH5):
                                                     time_format=time_format)
         s = file_times[0]
         e = file_times[-1] + pd.Timedelta('1d')
-        file_times = pd.date_range(s, e, freq='h', close='left')
+        file_times = pd.date_range(s, e, freq='h', closed='left')
 
         time_index = status.index
 
