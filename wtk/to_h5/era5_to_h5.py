@@ -351,8 +351,8 @@ class ERA5Dir(DirToH5):
                                          max_workers=max_workers)
         transfer_size = self._h5_slice.stop - self._h5_slice.start
         if len(nc_data) != transfer_size:
-            msg = ('nc data does not match number of timesteps to be '
-                   'transfered!')
+            msg = ('nc data length {} does not match number of timesteps to be'
+                   ' transfered {}!'.format(len(nc_data), transfer_size))
             logger.error(msg)
             raise RuntimeError(msg)
 
