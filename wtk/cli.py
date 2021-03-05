@@ -642,7 +642,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month):
         raise
 
 
-@convert_to_h5.group()
+@convert_to_h5.command()
 @click.option('--era5_root', '-era5', type=click.Path(exists=True),
               required=True, help="Path to ERA5 root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
