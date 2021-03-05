@@ -21,15 +21,15 @@ import sys
 
 # -- Project information -----------------------------------------------------
 
-project = 'rex'
-copyright = '2020, Alliance for Sustainable Energy, LLC'
-author = 'Michael Rossol, Grant Buster'
+project = 'wtk'
+copyright = '2021, Alliance for Sustainable Energy, LLC'
+author = 'Michael Rossol'
 
 pkg = os.path.dirname(os.path.abspath(os.path.dirname(__file__)))
 pkg = os.path.dirname(pkg)
 sys.path.append(pkg)
 
-with open(os.path.join(pkg, "rex", "version.py"), encoding="utf-8") as f:
+with open(os.path.join(pkg, "wtk", "version.py"), encoding="utf-8") as f:
     v = f.read()
 
 v = v.split('=')[-1].strip().strip('"').strip("'")
@@ -60,7 +60,7 @@ extensions = [
     'sphinx_click.ext',
 ]
 
-intersphinx_mapping = {'python': ('http://docs.python.org/3.5', None)}
+intersphinx_mapping = {'python': ('http://docs.python.org/3.8', None)}
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -108,7 +108,7 @@ html_theme_options = {"navigation_depth": 4, "collapse_navigation": False}
 html_context = {
     "display_github": True,
     "github_user": "nrel",
-    "github_repo": "rex",
+    "github_repo": "wtk",
     "github_version": "master",
     "conf_py_path": "/docs/source/",
     "source_suffix": source_suffix,
@@ -133,7 +133,7 @@ html_static_path = ['_static']
 # -- Options for HTMLHelp output ---------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'rexdoc'
+htmlhelp_basename = 'wtkdoc'
 
 
 # -- Options for LaTeX output ------------------------------------------------
@@ -160,8 +160,8 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (master_doc, 'rex.tex', 'rex Documentation',
-     'Galen MacLaurin, Michael Rossol', 'manual'),
+    (master_doc, 'wtk.tex', 'wtk Documentation',
+     'Michael Rossol', 'manual'),
 ]
 
 
@@ -170,7 +170,7 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    (master_doc, 'rex', 'rex Documentation',
+    (master_doc, 'wtk', 'wtk Documentation',
      [author], 1)
 ]
 
@@ -181,8 +181,8 @@ man_pages = [
 # (source start file, target name, title, author,
 #  dir menu entry, description, category)
 texinfo_documents = [
-    (master_doc, 'rex', 'rex Documentation',
-     author, 'rex', 'One line description of project.',
+    (master_doc, 'wtk', 'wtk Documentation',
+     author, 'wtk', 'One line description of project.',
      'Miscellaneous'),
 ]
 
