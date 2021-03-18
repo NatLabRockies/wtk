@@ -17,13 +17,13 @@ requirements:
     - setuptools
     - filelock
     - netCDF4
-    - NREL-rex>=0.2.44
+    - NREL-rex>=0.2.51
   run:
     - python
     - pip
     - filelock
     - netCDF4
-    - NREL-rex>=0.2.44
+    - NREL-rex>=0.2.51
 
 about:
   home: "https://github.com/NREL/wtk"

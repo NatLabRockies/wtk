@@ -10,7 +10,7 @@ import pandas as pd
 import shutil
 import time
 
-from rex.rechunk_h5.rechunk_h5 import to_records_array
+from rex.utilities.utilities import to_records_array
 
 logger = logging.getLogger(__name__)
 

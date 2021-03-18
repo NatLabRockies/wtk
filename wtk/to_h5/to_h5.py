@@ -13,10 +13,9 @@ import shutil
 import time
 
 from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
-from rex.rechunk_h5.rechunk_h5 import to_records_array
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.loggers import log_mem
-from rex.utilities.utilities import parse_year
+from rex.utilities.utilities import parse_year, to_records_array
 
 from wtk.wrf import WRF
 from wtk.variable_attributes import default_h5_attrs
