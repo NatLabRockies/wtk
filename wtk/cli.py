@@ -137,7 +137,7 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
 
     dir_name = get_dir_name(wrf_dir)
     log_file = os.path.join(wtk_dir, dir_name + '.log')
-    logger = init_logger("WTK", log_file=log_file,
+    logger = init_logger('wtk', log_file=log_file,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
         ProcessWRFtoWTK.run(wrf_dir, wtk_dir, file_prefix,
@@ -389,14 +389,14 @@ def wtk_nc(ctx, var_attr_path, error_only):
     # Set up loggers
     log_path = check_path + '_checked.log'
     log_exists = os.path.isfile(log_path)
-    c_logger = init_logger('WTK.check_WTK.checked', log_file=log_path,
+    c_logger = init_logger('wtk.check_wtk.checked', log_file=log_path,
                            log_level=ctx.obj['LOG_LEVEL'])
     if not log_exists:
         c_logger.info('Checking WTK files in {:}'.format(dir_name))
 
     log_path = check_path + '_failed_check.log'
     log_exists = os.path.isfile(log_path)
-    f_logger = init_logger('WTK.check_WTK.failed', log_file=log_path,
+    f_logger = init_logger('wtk.check_wtk.failed', log_file=log_path,
                            log_level=ctx.obj['LOG_LEVEL'])
     if not log_exists:
         f_logger.info('Checking WTK files in {:}'.format(dir_name))
