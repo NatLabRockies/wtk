@@ -117,7 +117,7 @@ class WRF:
         list
         """
         if self._variables is None:
-            self._variables = sorted(list(self._dataset.variables.keys()))
+            self._variables = sorted(self._dataset.variables)
 
         return self._variables
 
@@ -131,7 +131,7 @@ class WRF:
         list
         """
         if self._dimensions is None:
-            self._dimensions = sorted(list(self._dataset.dimensions.keys()))
+            self._dimensions = sorted(self._dataset.dimensions)
 
         return self._dimensions
 

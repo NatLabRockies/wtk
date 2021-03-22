@@ -603,7 +603,7 @@ class WRFtoWTK:
             heights = self.wtk_var_attrs.loc['pressure', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process Pressure variables
-            P = Pressure.calculate(self._wrf_nc, heights,
+            P = Pressure.calculate(self._wrf_nc._dataset, heights,
                                    timestep=self._timestep,
                                    height_arr=self.wrf_heights,
                                    hgt_in=self._lat_lon)
@@ -624,7 +624,7 @@ class WRFtoWTK:
             heights = self.wtk_var_attrs.loc['temperature', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process Temperature variables
-            T = Temperature.calculate(self._wrf_nc, heights,
+            T = Temperature.calculate(self._wrf_nc._dataset, heights,
                                       timestep=self._timestep,
                                       height_arr=self.wrf_heights,
                                       hgt_in=self._lat_lon)
@@ -647,7 +647,7 @@ class WRFtoWTK:
                 self.wtk_var_attrs.loc['potential_temperature', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process Temperature variables
-            T = PotentialTemperature.calculate(self._wrf_nc, heights,
+            T = PotentialTemperature.calculate(self._wrf_nc._dataset, heights,
                                                timestep=self._timestep,
                                                height_arr=self.wrf_heights,
                                                hgt_in=self._lat_lon)
@@ -710,7 +710,7 @@ class WRFtoWTK:
             heights = self.wtk_var_attrs.loc['wind_speed', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process wind speed and direction variables
-            wspd, wdir = WindSpeedDir.calculate(self._wrf_nc, heights,
+            wspd, wdir = WindSpeedDir.calculate(self._wrf_nc._dataset, heights,
                                                 timestep=self._timestep,
                                                 height_arr=self.wrf_heights,
                                                 lat_lon=self._lat_lon)
@@ -740,7 +740,7 @@ class WRFtoWTK:
             heights = self.wtk_var_attrs.loc['W', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process wind speed and direction variables
-            W = VirticalWindSpeed.calculate(self._wrf_nc, heights,
+            W = VirticalWindSpeed.calculate(self._wrf_nc._dataset, heights,
                                             timestep=self._timestep,
                                             height_arr=self.wrf_heights,
                                             hgt_in=self._lat_lon)
@@ -820,7 +820,7 @@ class WRFtoWTK:
             heights = self.wtk_var_attrs.loc['TKE', 'heights']
             heights = sorted([int(h) for h in heights])
             # Process TKE variables
-            tke = TKE.calculate(self._wrf_nc, heights,
+            tke = TKE.calculate(self._wrf_nc._dataset, heights,
                                 timestep=self._timestep,
                                 height_arr=self.wrf_heights,
                                 hgt_in=self._lat_lon)
