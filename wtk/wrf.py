@@ -1504,7 +1504,7 @@ class WindSpeedDir(WRFHeights):
 
         U_h = self.array_unstagger(self['U'], axis=-1)
         V_h = self.array_unstagger(self['V'], axis=-2)
-        U_h, V_h = self.uv_rotated()
+        U_h, V_h = self.uv_rotated(U_h, V_h)
 
         min_h = np.ceil(self.height_arr[0, 0].max())
         sub_heights = [h for h in heights if h < min_h]
@@ -1512,7 +1512,7 @@ class WindSpeedDir(WRFHeights):
             try:
                 U10 = self['U10']
                 V10 = self['V10']
-                U10, V10 = self.uv_rotated()
+                U10, V10 = self.uv_rotated(U10, V10)
             except Exception as ex:
                 msg = ('10 meter wind is required to interpolate below'
                        'minumum height level {}'.format(min_h))
