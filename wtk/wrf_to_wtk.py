@@ -608,7 +608,7 @@ class WRFtoWTK:
                                    height_arr=self.wrf_heights,
                                    hgt_in=self._lat_lon)
 
-            self.create_variable('pressure', P, levels=heights)
+            self.create_variable('pressure', P, heights=heights)
             self.logger.info('Pressure variables processed')
             del P
             gc.collect()
