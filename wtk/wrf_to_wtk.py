@@ -713,7 +713,7 @@ class WRFtoWTK:
             wspd, wdir = WindSpeedDir.calculate(self._wrf_nc, heights,
                                                 timestep=self._timestep,
                                                 height_arr=self.wrf_heights,
-                                                hgt_in=self._lat_lon)
+                                                lat_lon=self._lat_lon)
             if 'wind_dir' in self.wtk_vars:
                 self.create_variable('wind_dir', wdir, heights=heights)
                 self.logger.info('Wind direction variables processed')
