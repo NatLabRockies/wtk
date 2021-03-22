@@ -190,8 +190,8 @@ class WRFtoWTK:
             directory structure
         """
         file_time = os.path.basename(wrf_file).split('.')[0]
-        file_time = pd.to_datetime(filename_timestamp(file_time),
-                                   format=time_format)
+        file_time = filename_timestamp(file_time, time_format=time_format)
+        file_time = pd.to_datetime(file_time, format=time_format)
 
         wtk_dir = file_time.strftime('%Y-%m-%d')
         if not out_root.endswith(wtk_dir):
