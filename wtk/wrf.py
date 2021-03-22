@@ -1210,7 +1210,7 @@ class WindSpeedDir(WRFHeights):
         else:
             self._height_arr = height_arr
 
-        self._lat_lons = self._get_lat_lons(lat_lon=lat_lon)
+        self._lat_lons = self._get_lat_lon(lat_lon=lat_lon)
 
         self._U = None
         self._V = None
