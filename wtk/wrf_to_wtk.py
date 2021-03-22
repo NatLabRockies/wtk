@@ -14,7 +14,7 @@ import pandas as pd
 import shutil
 import time
 
-from rex.utilities.loggers import get_handler
+from rex.utilities.loggers import get_handler, create_dirs
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import filename_timestamp
 
@@ -63,8 +63,10 @@ class WRFtoWTK:
         self._timestep = timestep
         self._wrf_nc = WRF(self._wrf_file, timestep=self._timestep)
 
-        if not os.path.exists(out_dir):
-            os.makedirs(out_dir)
+        out_dir = self._get_dirname(out_dir, self._wrf_file,
+                                    time_format=time_format)
+
+        create_dirs(out_dir)
 
         self._time_format = time_format
         self._file_name = self.get_filename() + '.nc'
@@ -165,6 +167,37 @@ class WRFtoWTK:
         pd.DataFrame
         """
         return self._var_attrs
+
+    @staticmethod
+    def _get_dirname(out_root, wrf_file, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Update output directory to end in Year_month and Year_month_day
+        sub-directories
+
+        Parameters
+        ----------
+        out_root : str
+            Root output directory to save WTK .nc file
+        wrf_file : str
+            WRF .nc file to process
+        timestep : str
+            Specific timestep to process if WRF file contains more than one
+
+        Returns
+        -------
+        out_dir : str
+            out_put directory for WTK file with year-month/year-month-day
+            directory structure
+        """
+        file_time = os.path.basename(wrf_file).split('.')[0]
+        file_time = pd.to_datetime(filename_timestamp(file_time),
+                                   format=time_format)
+
+        wtk_dir = file_time.strftime('%Y-%m/%Y-%m-%d')
+        if not out_root.endswith(wtk_dir):
+            out_dir = os.path.join(out_root, wtk_dir)
+
+        return out_dir
 
     @staticmethod
     def _wrf_heights(var, var_attrs):
@@ -1335,11 +1368,13 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
                     precip_rate[precip_rate < 0] = 0
 
                 # Create new file with precip_rate instead of precip
-                out_dir = timestamp.strftime('%Y-%m-%d')
-                out_dir = os.path.join(out_root, out_dir)
-                if not os.path.exists(out_dir):
-                    os.makedirs(out_dir)
+                out_dir = timestamp.strftime('%Y-%m/%Y-%m-%d')
+                if not out_root.endswith(out_dir):
+                    out_dir = os.path.join(out_root, out_dir)
+                else:
+                    out_dir = out_root
 
+                create_dirs(out_dir)
                 WRFtoWTK.run_precip_rate(file, out_dir, precip_rate,
                                          attr_path=attr_path, log=log,
                                          time_format=time_format,
