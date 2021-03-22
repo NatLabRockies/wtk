@@ -193,7 +193,7 @@ class WRFtoWTK:
         file_time = pd.to_datetime(filename_timestamp(file_time),
                                    format=time_format)
 
-        wtk_dir = file_time.strftime('%Y-%m/%Y-%m-%d')
+        wtk_dir = file_time.strftime('%Y-%m-%d')
         if not out_root.endswith(wtk_dir):
             out_dir = os.path.join(out_root, wtk_dir)
 
@@ -1368,7 +1368,7 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
                     precip_rate[precip_rate < 0] = 0
 
                 # Create new file with precip_rate instead of precip
-                out_dir = timestamp.strftime('%Y-%m/%Y-%m-%d')
+                out_dir = timestamp.strftime('%Y-%m-%d')
                 if not out_root.endswith(out_dir):
                     out_dir = os.path.join(out_root, out_dir)
                 else:
