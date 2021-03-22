@@ -236,10 +236,13 @@ class WRFtoWTK:
 
             if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
                 wrf_vars.extend(h2)
+        elif 'W' in var:
+            wrf_vars.extend(['W', 'PHB', 'HGT', 'PH'])
         else:
             msg = ("Variable {} is invalid, expecting: 'wind_speed', "
                    "'wind_dir', 'pressure', 'temperature', "
-                   "'potential_temperature', 'virtual_potential_temperature'"
+                   "'potential_temperature', 'virtual_potential_temperature', "
+                   "or 'W'"
                    .format(var))
             logger.error(msg)
             raise ValueError(msg)
@@ -274,10 +277,11 @@ class WRFtoWTK:
             if var != 'times':
                 if var in variable_map:
                     wrf_vars.extend(variable_map[var])
-                elif 'heights' in var_attrs:
-                    wrf_vars.extend(cls._wrf_heights(var, var_attrs))
                 else:
-                    wrf_vars.append(var)
+                    if var_attrs.get('heights') is not None:
+                        wrf_vars.extend(cls._wrf_heights(var, var_attrs))
+                    else:
+                        wrf_vars.append(var)
 
         return sorted(list(set(wrf_vars)))
 
