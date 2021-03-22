@@ -52,8 +52,8 @@ class WRF:
         """
         # pylint: disable=no-member
         self._dataset = nc.Dataset(path_in, mode='r')
-        self.variables = sorted(list(self._dataset.variables.keys()))
-        self.dimensions = sorted(list(self._dataset.dimensions.keys()))
+        self._variables = None
+        self._dimensions = None
         self._file_name = os.path.basename(path_in)
         if isinstance(timestep, int):
             timestep = [timestep]
@@ -106,6 +106,34 @@ class WRF:
             out = out.data
 
         return out
+
+    @property
+    def variables(self):
+        """
+        List of variables available in WRF file
+
+        Returns
+        -------
+        list
+        """
+        if self._variables is None:
+            self._variables = sorted(list(self._dataset.variables.keys()))
+
+        return self._variables
+
+    @property
+    def dimensions(self):
+        """
+        List of dimensions available in WRF file
+
+        Returns
+        -------
+        list
+        """
+        if self._dimensions is None:
+            self._dimensions = sorted(list(self._dataset.dimensions.keys()))
+
+        return self._dimensions
 
     @property
     def get_lat_lon(self):
@@ -540,17 +568,10 @@ class WRFLatLons(WRF):
             Timestep to extract, if None assumes a single timestep exists in
             the .nc file, by default None
         """
+        super().__init__(path_in, timestep=timestep)
         # pylint: disable=no-member
-        self._dataset = nc.Dataset(path_in, mode='r')
         self._nc_out = nc.Dataset(path_out, "w", format='NETCDF4',
                                   clobber=True)
-        self.variables = sorted(list(self._dataset.variables.keys()))
-        self.dimensions = sorted(list(self._dataset.dimensions.keys()))
-        self._file_name = os.path.basename(path_in)
-        if isinstance(timestep, int):
-            timestep = [timestep]
-
-        self._timestep = timestep
 
     def close(self):
         """
@@ -695,6 +716,8 @@ class WRFHeights(WRF):
         """
         # pylint: disable=no-member
         self._dataset = dataset
+        self._variables = None
+        self._dimensions = None
         self._heights = self._check_heights(heights)
         if isinstance(timestep, int):
             timestep = [timestep]
@@ -1199,6 +1222,8 @@ class WindSpeedDir(WRFHeights):
         """
         # pylint: disable=no-member
         self._dataset = dataset
+        self._variables = None
+        self._dimensions = None
         self._heights = self._check_heights(heights)
         if timestep is None:
             self._timestep = None
