@@ -7,7 +7,7 @@ import json
 import os
 
 from rex.utilities.cli_dtypes import INT, INTLIST, STRLIST, STR
-from rex.utilities.loggers import init_logger
+from rex.utilities.loggers import init_logger, create_dirs
 
 from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK
@@ -515,8 +515,7 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
     """
     ctx.obj['H5_PATH'] = h5_path
     dir_path = os.path.dirname(h5_path)
-    if not os.path.exists(dir_path):
-        os.mkdir(dir_path)
+    create_dirs(dir_path)
 
     log_file = h5_path.replace('.h5', '.log')
     logger = init_logger('wtk', log_file=log_file,
