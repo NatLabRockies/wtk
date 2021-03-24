@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import tarfile
 
+from rex.utilities.loggers import create_dirs
 from rex.utilities.utilities import filename_timestamp
 
 logger = logging.getLogger(__name__)
@@ -505,9 +506,7 @@ def compress_wtk_dir(tar_file, wtk_dir):
         tar_file = tar_file.split('.')[0] + '.tar.gz'
 
     tar_dir = os.path.split(tar_file)[0]
-    if not os.path.exists(tar_dir):
-        os.makedirs(tar_dir)
-
+    create_dirs(tar_dir)
     with tarfile.open(tar_file, 'x:gz') as tar:
         for file in files:
             tar.add(file, arcname=file.replace(wtk_dir, ''))

@@ -14,8 +14,8 @@ import pandas as pd
 import shutil
 import time
 
-from rex.utilities.loggers import get_handler, create_dirs
 from rex.utilities.execution import SpawnProcessPool
+from rex.utilities.loggers import get_handler, create_dirs
 from rex.utilities.utilities import filename_timestamp
 
 from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
@@ -1049,8 +1049,7 @@ class ProcessWRFtoWTK:
         """
         # Create WTK directory if it does not exist
         self._wtk_dir = wtk_dir
-        if not os.path.exists(wtk_dir):
-            os.makedirs(wtk_dir)
+        create_dirs(wtk_dir)
 
         self._wrf_files = self.files_to_process(wrf_dir, wtk_dir,
                                                 file_prefix, wrf_file_size)
@@ -1327,8 +1326,7 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
     process_dir : str
         Path to directory to temporarily process file into
     """
-    if not os.path.exists(out_root):
-        os.makedirs(out_root)
+    create_dirs(out_root)
     try:
         # Find precipitation files
         precip_files = get_wtk_files(wtk_dir)
@@ -1440,8 +1438,7 @@ def batch_precip_rate(wtk_root, out_root, models=None,
     else:
         models = [os.path.join(wtk_root, model) for model in models]
 
-    if not os.path.exists(out_root):
-        os.makedirs(out_root)
+    create_dirs(out_root)
 
     if len(models) < 2:
         max_workers = 1

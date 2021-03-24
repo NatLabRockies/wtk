@@ -6,6 +6,8 @@ import logging
 import os
 import traceback
 
+from rex.utilities.loggers import create_dirs
+
 from wtk.check_wtk import CheckWTK
 from wtk.wrf import WRF
 from wtk.utilities import get_dir_name, get_wrf_files
@@ -29,8 +31,7 @@ class CheckWRF(CheckWTK):
         file_prefix : str
             WRF .nc file prefix of files in wrf_dir to check
         """
-        if not os.path.exists(check_dir):
-            os.makedirs(check_dir)
+        create_dirs(check_dir)
 
         self._check_path = os.path.join(check_dir, get_dir_name(wrf_dir))
 

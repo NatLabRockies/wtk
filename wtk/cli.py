@@ -132,8 +132,7 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
     """
     log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
 
-    if not os.path.exists(wtk_dir):
-        os.makedirs(wtk_dir)
+    create_dirs(wtk_dir)
 
     dir_name = get_dir_name(wrf_dir)
     log_file = os.path.join(wtk_dir, dir_name + '.log')
@@ -262,8 +261,7 @@ def missing(ctx, wtk_dir, file_prefix, log_dir, time_format, wrf_format):
     if log_dir is None:
         log_file = None
     else:
-        if not os.path.exists(log_dir):
-            os.makedirs(log_dir)
+        create_dirs(log_dir)
 
         dir_name = get_dir_name(wtk_dir)
         log_file = os.path.join(log_dir, dir_name + '_missing.log')
@@ -335,8 +333,7 @@ def check(ctx, nc_dir, check_dir, file_prefix, max_workers):
     ctx.obj['CHECK_DIR'] = check_dir
     ctx.obj['MAX_WORKERS'] = max_workers
 
-    if not os.path.exists(check_dir):
-        os.makedirs(check_dir)
+    create_dirs(check_dir)
 
 
 @check.command()
@@ -429,8 +426,7 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path, process_dir):
     """
     Command line interface to calculate precipitation rate
     """
-    if not os.path.exists(out_root):
-        os.makedirs(out_root)
+    create_dirs(out_root)
 
     log_nc = ctx.obj['LOG_LEVEL'] == 'DEBUG'
 
