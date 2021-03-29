@@ -1,29 +1,3 @@
-***
-wtk
-***
-
-
-
-.. inclusion-intro
-
-wtk command line tools
-======================
-
-- `wtk <>`_
-
-Using Eagle Module
-==================
-
-If you would like to run wtk on Eagle (NREL's HPC) you can use a pre-compiled
-module:
-
-.. code-block:: bash
-
-    module use /shared-projects/wtk_5min/modulefiles
-    module load wtk
-
-
-
 *******************************************************
 Welcome to the WIND Toolkit post-processing (wtk) tool!
 *******************************************************
