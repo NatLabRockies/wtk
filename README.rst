@@ -34,7 +34,7 @@ Welcome to the WIND Toolkit post-processing (wtk) tool!
 
 .. inclusion-intro
 
-wtk is a post-processing toolset used to convert WRF outputsinto
+wtk is a post-processing toolset used to convert WRF outputs into
 WIND Toolkit .nc and `reV <github.com/nrel/reV>`_ compliant .h5 files.
 
 wtk command line tools
