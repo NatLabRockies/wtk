@@ -171,7 +171,7 @@ class WRFtoWTK:
     @staticmethod
     def _get_dirname(out_root, wrf_file, time_format='%Y-%m-%d_%H_%M_%S'):
         """
-        Update output directory to end in Year_month and Year_month_day
+        Update output directory to end in Year_month_day
         sub-directories
 
         Parameters
@@ -186,7 +186,7 @@ class WRFtoWTK:
         Returns
         -------
         out_dir : str
-            out_put directory for WTK file with year-month/year-month-day
+            out_put directory for WTK file with year-month-day
             directory structure
         """
         file_time = os.path.basename(wrf_file).split('.')[0]
