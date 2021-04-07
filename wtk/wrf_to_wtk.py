@@ -672,7 +672,7 @@ class WRFtoWTK:
             heights = sorted([int(h) for h in heights])
             # Process Temperature variables
             T = VirtualPotentialTemperature.calculate(
-                self._wrf_nc, heights,
+                self._wrf_nc._dataset, heights,
                 timestep=self._timestep,
                 height_arr=self.wrf_heights,
                 hgt_in=self._lat_lon)
