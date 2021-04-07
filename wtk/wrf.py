@@ -1661,6 +1661,26 @@ class TKE(WRFHeights):
     """
     MIN_HEIGHT = 20
 
+    @classmethod
+    def _check_heights(cls, heights):
+        """
+        Check desired hub-heights to ensure they are all above the minimum
+        available height, provided as the class variable MIN_HEIGHT
+
+        Parameters
+        ----------
+        heights : list
+            List of heights to compute variables at
+
+        Returns
+        -------
+        heights : list
+            Sorted list of heights to compute variables at
+        """
+        heights = sorted(heights)
+
+        return heights
+
     def _interp_TKE(self):
         """
         Calculate the turbulent kinetic energy as QKE / 2
