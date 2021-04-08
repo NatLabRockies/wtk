@@ -1593,13 +1593,13 @@ class WindSpeedDir(WRFHeights):
 
 class VirticalWindSpeed(WRFHeights):
     """
-    Compute virtical wind speed (W) in m/s at desired hub-heights
+    Compute water vapor mixing ration in kg/kg at desired hub-heights
     """
     MIN_HEIGHT = 10
 
     def _get_W10(self):
         """
-        Extract 10m virtical wind speed (W) in m/s
+        Extract 10m water vapor mixing ration in kg/kg
         """
         if 10 in self.heights:
             W10 = self['W10']
@@ -1610,7 +1610,7 @@ class VirticalWindSpeed(WRFHeights):
 
     def _interp_W(self):
         """
-        Calculate virtical wind speed (W) in m/s at desired hub-heights (m)
+        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
         heights = [h for h in self.heights if h > 10]
         # Extract W
@@ -1649,7 +1649,7 @@ class VirticalWindSpeed(WRFHeights):
 
     def _calc(self):
         """
-        Calculate virtical wind speed (W) in m/s at desired hub-heights (m)
+        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
         self._get_W10()
         self._interp_W()
@@ -1706,3 +1706,67 @@ class TKE(WRFHeights):
         Calculate turbulent kinetic energy at desired hub-heights (m)
         """
         self._interp_TKE()
+
+
+class QVAPOR(WRFHeights):
+    """
+    Compute water vapor mixing ration (QVAPOR) in kg/kg at desired hub-heights
+    """
+    MIN_HEIGHT = 2
+
+    def _get_Q2(self):
+        """
+        Extract 10m water vapor mixing ration in kg/kg
+        """
+        if 2 in self.heights:
+            Q2 = self['Q2']
+            if len(Q2.shape) == 2:
+                Q2 = np.expand_dims(Q2, axis=0)
+
+            self.arr = Q2
+
+    def _interp_QVAPOR(self):
+        """
+        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
+        """
+        heights = [h for h in self.heights if h > 10]
+        # Extract QVAPOR
+        Q_h = self.array_unstagger(self['QVAPOR'], axis=-3)
+
+        # Check for levels outisde of h_array value range
+        min_h = np.ceil(self.height_arr[0, 0].max())
+        sub_heights = [h for h in heights if h < min_h]
+        if sub_heights:
+            try:
+                Q2 = self['Q2']
+            except Exception as ex:
+                msg = ('2m QVAPOR (Q2) is required to interpolate'
+                       'below minumum height level {}'.format(min_h))
+                raise ValueError(msg) from ex
+
+            for h in sub_heights:
+                heights.remove(h)
+
+            # Add in lowest valid height level
+            heights = [min_h, ] + heights
+            # Interpolate to valid height levels
+            Q_h = self.interp3D(Q_h, self.height_arr, heights)
+
+            Q_sub_heights = self.two_point_interp([Q2, Q_h[0]],
+                                                  [0., heights[0]],
+                                                  sub_heights)
+            del Q2
+
+            self.arr = (Q_sub_heights, Q_h[1:])
+            del Q_sub_heights
+            del Q_h
+            gc.collect()
+        else:
+            self.arr = self.interp3D(Q_h, self.height_arr, heights)
+
+    def _calc(self):
+        """
+        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
+        """
+        self._get_Q2()
+        self._interp_QVAPOR()

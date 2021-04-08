@@ -20,13 +20,10 @@ from rex.utilities.utilities import filename_timestamp
 
 from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
                      VirticalWindSpeed, PotentialTemperature,
-                     VirtualPotentialTemperature, TKE)
+                     VirtualPotentialTemperature, TKE, QVAPOR)
 from wtk.variable_attributes import compute_scale_offset, default_wtk_attrs
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
                            get_new_files, get_file_dirs)
-
-__all__ = ['WRFtoWTK', 'ProcessWRFtoWTK', 'get_precip_info',
-           'calc_precip_rate', 'batch_precip_rate']
 
 logger = logging.getLogger(__name__)
 
@@ -754,6 +751,32 @@ class WRFtoWTK:
             self.logger.exception(msg)
             raise
 
+    def _process_QVAPOR(self):
+        """
+        Compute and write water vapor mixing ratio to WTK .nc
+        """
+        try:
+            heights = \
+                self.wtk_var_attrs.loc['QVAPOR',
+                                       'heights']
+            heights = sorted([int(h) for h in heights])
+            # Process Temperature variables
+            Q = QVAPOR.calculate(
+                self._wrf_nc._dataset, heights,
+                timestep=self._timestep,
+                height_arr=self.wrf_heights,
+                hgt_in=self._lat_lon)
+
+            self.create_variable('QVAPOR', Q,
+                                 heights=heights)
+            self.logger.info('Mixing vapor mixing ratio variables processed')
+            del Q
+            gc.collect()
+        except Exception:
+            msg = 'Error processing water vapor mixing ratio variables'
+            self.logger.exception(msg)
+            raise
+
     def _process_precipitation(self):
         """
         Compute and write cumulative precipitation to WTK .nc
@@ -857,7 +880,8 @@ class WRFtoWTK:
             'virtual_potential_temperature':
             self._process_virtual_potential_temperature,
             'TKE': self._process_TKE,
-            'W': self._process_W
+            'W': self._process_W,
+            'QVAPOR': self._process_QVAPOR
         }
         vars_to_process = list(self.wtk_vars)
         if np.any(np.in1d(['wind_dir', 'wind_speed'], self.wtk_vars)):
