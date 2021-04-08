@@ -60,11 +60,6 @@ class WRFtoWTK:
         self._timestep = timestep
         self._wrf_nc = WRF(self._wrf_file, timestep=self._timestep)
 
-        out_dir = self._get_dirname(out_dir, self._wrf_file,
-                                    time_format=time_format)
-
-        create_dirs(out_dir)
-
         self._time_format = time_format
         self._file_name = self.get_filename() + '.nc'
         if process_dir is not None:
@@ -164,37 +159,6 @@ class WRFtoWTK:
         pd.DataFrame
         """
         return self._var_attrs
-
-    @staticmethod
-    def _get_dirname(out_root, wrf_file, time_format='%Y-%m-%d_%H_%M_%S'):
-        """
-        Update output directory to end in Year_month_day
-        sub-directories
-
-        Parameters
-        ----------
-        out_root : str
-            Root output directory to save WTK .nc file
-        wrf_file : str
-            WRF .nc file to process
-        timestep : str
-            Specific timestep to process if WRF file contains more than one
-
-        Returns
-        -------
-        out_dir : str
-            out_put directory for WTK file with year-month-day
-            directory structure
-        """
-        file_time = os.path.basename(wrf_file).split('.')[0]
-        file_time = filename_timestamp(file_time, time_format=time_format)
-        file_time = pd.to_datetime(file_time, format=time_format)
-
-        wtk_dir = file_time.strftime('%Y-%m-%d')
-        if not out_root.endswith(wtk_dir):
-            out_dir = os.path.join(out_root, wtk_dir)
-
-        return out_dir
 
     @staticmethod
     def _wrf_heights(var, var_attrs):
@@ -1106,12 +1070,45 @@ class ProcessWRFtoWTK:
         wrf_files = get_wrf_files(wrf_dir, file_prefix,
                                   wrf_file_size=wrf_file_size)
         new_files = get_new_files(wrf_files, wtk_files)
+
         return new_files
 
     @staticmethod
-    def process_wrf_file(wrf_file, wtk_dir, timesteps=None, attr_path=None,
-                         log=True, time_format='%Y-%m-%d_%H_%M_%S',
-                         process_dir=None, dims=None, lat_lon=None):
+    def _get_dirname(out_root, wrf_file, time_format='%Y-%m-%d_%H_%M_%S'):
+        """
+        Update output directory to end in Year_month_day
+        sub-directories
+
+        Parameters
+        ----------
+        out_root : str
+            Root output directory to save WTK .nc file
+        wrf_file : str
+            WRF .nc file to process
+        timestep : str
+            Specific timestep to process if WRF file contains more than one
+
+        Returns
+        -------
+        out_dir : str
+            out_put directory for WTK file with year-month-day
+            directory structure
+        """
+        file_time = os.path.basename(wrf_file).split('.')[0]
+        file_time = filename_timestamp(file_time, time_format=time_format)
+        file_time = pd.to_datetime(file_time, format=time_format)
+
+        wtk_dir = file_time.strftime('%Y-%m-%d')
+        if not out_root.endswith(wtk_dir):
+            out_dir = os.path.join(out_root, wtk_dir)
+
+        return out_dir
+
+    @classmethod
+    def process_wrf_file(cls, wrf_file, wtk_dir, timesteps=None,
+                         attr_path=None, log=True,
+                         time_format='%Y-%m-%d_%H_%M_%S', process_dir=None,
+                         dims=None, lat_lon=None):
         """
         Process WRF file to WTK
 
@@ -1138,6 +1135,9 @@ class ProcessWRFtoWTK:
             Else list or ndarray of lat and lon arrays
         """
         file_name = os.path.basename(wrf_file).split('.')[0].replace(':', '_')
+        wtk_dir = cls._get_dirname(wtk_dir, file_name, time_format=time_format)
+        create_dirs(wtk_dir)
+
         try:
             kwargs = {"attr_path": attr_path,
                       "log": log,
