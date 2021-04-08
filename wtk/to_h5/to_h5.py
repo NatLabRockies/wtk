@@ -580,9 +580,12 @@ class DirToH5:
             merge_slice = slice(merge_pos[0], merge_pos[-1] + 1)
             merge_size = merge_slice.stop - merge_slice.start
             if len(merge_files) != merge_size:
+                bad = time_index[merge_slice].isin(time_index[merge_pos])
+                bad = time_index[merge_slice][~bad]
                 msg = ('Number of files to merge ({}) does not match number '
-                       'of timesteps to be modified ({})!'
-                       .format(len(merge_files), merge_size))
+                       'of timesteps to be modified ({})!\nTimesteps {} are '
+                       'missing!'
+                       .format(len(merge_files), merge_size, bad))
                 logger.error(msg)
                 raise RuntimeError(msg)
         else:
@@ -594,9 +597,12 @@ class DirToH5:
             transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
             transfer_size = transfer_slice.stop - transfer_slice.start
             if len(transfer_files) != transfer_size:
+                bad = time_index[transfer_slice].isin(time_index[transfer_pos])
+                bad = time_index[transfer_slice][~bad]
                 msg = ('Number of files to transfered ({}) does not match '
-                       'number of timesteps to be loaded ({})!'
-                       .format(len(transfer_files), transfer_size))
+                       'number of timesteps to be loaded ({})!\nTimesteps {} '
+                       'are missing!'
+                       .format(len(transfer_files), transfer_size, bad))
                 logger.error(msg)
                 raise RuntimeError(msg)
         else:
