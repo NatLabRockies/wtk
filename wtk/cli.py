@@ -47,7 +47,7 @@ def main(ctx, verbose):
               help=("Timestep to extract, if None assumes a single timestep "
                     "exists in the .nc file"))
 @click.pass_context
-def extact_lat_lons(ctx, wrf_path, out_path, timestep):
+def extract_lat_lons(ctx, wrf_path, out_path, timestep):
     """
     Extract Lat Lons from wrf .nc file
     """
