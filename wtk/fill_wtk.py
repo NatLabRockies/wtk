@@ -99,7 +99,8 @@ class BlendNC:
             Timestamp variable array
         """
         times = pd.to_datetime(filename_timestamp(nc_file,
-                                                  time_format=time_format))
+                                                  time_format=time_format),
+                               format=time_format)
         times = list(times.strftime('%Y-%m-%d_%H:%M:%S'))
         times = np.array([times], dtype='S1')
 
