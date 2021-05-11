@@ -113,8 +113,7 @@ class QAQC:
         return res_stats
 
     @staticmethod
-    def _get_slices(wtk_h5, dataset, sites=None, chunks_per_slice=5,
-                    res_cls=WindResource):
+    def _get_slices(wtk_h5, dataset, chunks_per_slice=5, res_cls=WindResource):
         """
         Get slices to extract
 
@@ -124,8 +123,6 @@ class QAQC:
             Path to WTK .h5 file to QA/QC
         dataset : str
             Dataset to extract data from
-        sites : list | slice, optional
-            Subset of sites to extract, by default None or all sites
         chunks_per_slice : int, optional
             Number of chunks to extract in each slice, by default 5
         res_cls : rex.WindResource | rex.MultiFileWTK
@@ -149,17 +146,16 @@ class QAQC:
             logger.error(msg)
             raise RuntimeError(msg)
 
-        slices = slice_sites(shape, chunks, sites=sites,
+        slices = slice_sites(shape, chunks, sites=None,
                              chunks_per_slice=chunks_per_slice)
 
         return slices, shape
 
     @classmethod
-    def qa_dataset(cls, wtk_h5, dataset, sites=None, max_workers=None,
+    def qa_dataset(cls, wtk_h5, dataset, max_workers=None,
                    chunks_per_worker=5, res_cls=WindResource):
         """
-        QA/QC given dataset by computing min, mean, and max using given
-        sites. If sites is None compute min/mean/max using all sites. Compute
+        QA/QC given dataset by computing min, mean, and max. Compute
         in parallel with given number of workers or in serial if max_workers=1
 
         Parameters
@@ -168,8 +164,6 @@ class QAQC:
             Path to WTK .h5 file to QA/QC
         dataset : str
             Dataset to QA/QC
-        sites : list | slice, optional
-            Subset of sites to extract, by default None or all sites
         max_workers : None | int, optional
             Number of workers to use, if 1 run in serial, if None use all
             available cores, by default None
@@ -188,7 +182,7 @@ class QAQC:
         if max_workers is None:
             max_workers = os.cpu_count()
 
-        slices, shape = cls._get_slices(wtk_h5, dataset, sites,
+        slices, shape = cls._get_slices(wtk_h5, dataset,
                                         chunks_per_slice=chunks_per_worker,
                                         res_cls=res_cls)
         n = np.multiply(*shape)
@@ -273,16 +267,13 @@ class QAQC:
 
         return datasets
 
-    def qa_file(self, sites=None, max_workers=None, chunks_per_worker=5):
+    def qa_file(self, max_workers=None, chunks_per_worker=5):
         """
-        QA/QC desired datasets in WTK .h5 file(s) using given sites.
-        If sites is None compute min/mean/max using all sites. Compute
-        in parallel with given number of workers or in serial if max_workers=1
+        QA/QC desired datasets in WTK .h5 file(s). Compute in parallel with
+        given number of workers or in serial if max_workers=1.
 
         Parameters
         ----------
-        sites : list | slice, optional
-            Subset of sites to extract, by default None or all sites
         max_workers : None | int, optional
             Number of workers to use, if 1 run in serial, if None use all
             available cores, by default None
@@ -297,7 +288,6 @@ class QAQC:
         qa = []
         for dset in self.datasets:
             qa.append(self.qa_dataset(self.wtk_h5, dset,
-                                      sites=sites,
                                       max_workers=max_workers,
                                       chunks_per_worker=chunks_per_worker,
                                       res_cls=self.res_cls))
@@ -305,18 +295,15 @@ class QAQC:
         return pd.concat(qa, axis=1)
 
     @classmethod
-    def run(cls, wtk_h5, datasets=None, sites=None, max_workers=None,
+    def run(cls, wtk_h5, datasets=None, max_workers=None,
             chunks_per_worker=5, out_fpath=None):
         """
-        QA/QC desired datasets in WTK .h5 file(s) using given sites.
-        If sites is None compute min/mean/max using all sites. Compute
-        in parallel with given number of workers or in serial if max_workers=1.
+        QA/QC desired datasets in WTK .h5 file(s). Compute in parallel with
+        given number of workers or in serial if max_workers=1.
         Save to out_fpath if desired.
 
         Parameters
         ----------
-        sites : list | slice, optional
-            Subset of sites to extract, by default None or all sites
         max_workers : None | int, optional
             Number of workers to use, if 1 run in serial, if None use all
             available cores, by default None
@@ -332,7 +319,7 @@ class QAQC:
         """
         qa = cls(wtk_h5, datasets=datasets)
         logger.info('Running QA/QC on {} in {}'.format(qa.datasets, wtk_h5))
-        qa_results = qa.qa_file(sites=sites, max_workers=max_workers,
+        qa_results = qa.qa_file(max_workers=max_workers,
                                 chunks_per_worker=chunks_per_worker)
 
         if out_fpath is not None:
