@@ -12,7 +12,8 @@ from rex.utilities.loggers import init_logger, create_dirs
 from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK
 from wtk.fill_wtk import FillWTK
-from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5, ERA5toH5
+from wtk.to_h5 import (WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5,
+                       ERA5toH5, QAQC)
 from wtk.wrf import WRFLatLons
 from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
@@ -720,6 +721,40 @@ def country(ctx, upper_h5, lower_h5, meta_paths, sources):
         ctx.obj['LOGGER'].exception('Combining {} and {} into {} failed!'
                                     .format(upper_h5, lower_h5,
                                             ctx.obj['COMBINED_H5']))
+        raise
+
+
+@main.command()
+@click.option('--wtk_h5', '-h5', required=True,
+              type=click.Path(),
+              help=('Path to wtk .h5 file(s) to QA/QC'))
+@click.option('--out_dir', '-o', required=True, type=click.Path(),
+              help='Directory to dump output file into')
+@click.option('--datasets', '-dsets', default=None, type=STRLIST,
+              show_default=True,
+              help='Datasets to QA/QC')
+@click.option('--max_workers', '-mw', type=INT, default=None,
+              show_default=True,
+              help=('Number of workers to use, if 1 run in serial, if None use'
+                    ' all available cores'))
+@click.option('--chunks_per_worker', '-cpw', default=5, type=int,
+              show_default=True,
+              help='Number of chunks to extract on each worker')
+def qa_qc_h5(ctx, wtk_h5, out_dir, datasets, max_workers, chunks_per_worker):
+    """
+    QA/QC desired datasets in WTK .h5 file using given sites.
+    If sites is None compute min/mean/max using all sites. Compute
+    in parallel with given number of workers or in serial if max_workers=1.
+    Save to out_fpath if desired.
+    """
+    try:
+        out_fpath = 'QA-QC_' + os.path.basename(wtk_h5).replace('.h5', '.csv')
+        out_fpath = os.path.join(out_dir, out_fpath)
+        QAQC.run(wtk_h5, datasets=datasets, max_workers=max_workers,
+                 chunks_per_worker=chunks_per_worker, out_fpath=out_fpath)
+    except Exception:
+        ctx.obj['LOGGER'].exception('Running QA/QC on {} failed!'
+                                    .format(wtk_h5))
         raise
 
 
