@@ -748,7 +748,8 @@ def qa_qc_h5(ctx, wtk_h5, out_dir, datasets, max_workers, chunks_per_worker):
     Save to out_fpath if desired.
     """
     try:
-        out_fpath = 'QA-QC_' + os.path.basename(wtk_h5).replace('.h5', '.csv')
+        out_fpath = 'QA-QC_' + os.path.basename(wtk_h5)
+        out_fpath = out_fpath.replace('.h5', '.csv').replace('*', '5min')
         out_fpath = os.path.join(out_dir, out_fpath)
         QAQC.run(wtk_h5, datasets=datasets, max_workers=max_workers,
                  chunks_per_worker=chunks_per_worker, out_fpath=out_fpath)
