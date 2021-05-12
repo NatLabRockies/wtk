@@ -748,6 +748,7 @@ def qa_qc_h5(ctx, wtk_h5, out_dir, datasets, max_workers, chunks_per_worker):
     in parallel with given number of workers or in serial if max_workers=1.
     Save to out_fpath if desired.
     """
+    logger = init_logger('wtk', log_level=ctx.obj['LOG_LEVEL'])
     try:
         create_dirs(out_dir)
         out_fpath = 'QA-QC_' + os.path.basename(wtk_h5)
@@ -756,8 +757,7 @@ def qa_qc_h5(ctx, wtk_h5, out_dir, datasets, max_workers, chunks_per_worker):
         QAQC.run(wtk_h5, datasets=datasets, max_workers=max_workers,
                  chunks_per_worker=chunks_per_worker, out_fpath=out_fpath)
     except Exception:
-        ctx.obj['LOGGER'].exception('Running QA/QC on {} failed!'
-                                    .format(wtk_h5))
+        logger.exception('Running QA/QC on {} failed!'.format(wtk_h5))
         raise
 
 
