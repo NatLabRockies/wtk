@@ -740,6 +740,7 @@ def country(ctx, upper_h5, lower_h5, meta_paths, sources):
 @click.option('--chunks_per_worker', '-cpw', default=5, type=int,
               show_default=True,
               help='Number of chunks to extract on each worker')
+@click.pass_context
 def qa_qc_h5(ctx, wtk_h5, out_dir, datasets, max_workers, chunks_per_worker):
     """
     QA/QC desired datasets in WTK .h5 file using given sites.
