@@ -292,7 +292,7 @@ class QAQC:
                                       chunks_per_worker=chunks_per_worker,
                                       res_cls=self.res_cls))
 
-        return pd.concat(qa, axis=1)
+        return pd.concat(qa, axis=1).T
 
     @classmethod
     def run(cls, wtk_h5, datasets=None, max_workers=None,
