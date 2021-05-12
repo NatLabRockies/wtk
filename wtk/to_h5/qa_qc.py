@@ -37,7 +37,7 @@ class QAQC:
         else:
             self._res_cls = WindResource
 
-        self._datasets = self._check_datasets(wtk_h5, datasets)
+        self._datasets = self._check_datasets(datasets)
 
     @property
     def wtk_h5(self):
