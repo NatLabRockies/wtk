@@ -195,7 +195,9 @@ class WRFtoWTK:
                         'QVAPOR': {'h': ['QVAPOR'],
                                    2: ['Q2'],
                                    10: ['Q2']},
-                        'W': {'h': ['W']}}
+                        'TKE': {'h': ['QKE']},
+                        'W': {'h': ['W'],
+                              10: ['W10']}}
 
         wrf_vars = ['PHB', 'PH', 'HGT']
         if var in variable_map:
@@ -230,7 +232,6 @@ class WRFtoWTK:
         variable_map = {'precip': ['RAINNC'],
                         'precip_rate': ['RAINNC'],
                         'rh': ['Q2', 'T2', 'PSFC'],
-                        'TKE': ['QKE'],
                         'DNI': ['SWDDNI', 'SWDDIF', 'SWDOWN'],
                         'DIF': ['SWDDNI', 'SWDDIF', 'SWDOWN'],
                         'GHI': ['SWDDNI', 'SWDDIF', 'SWDOWN']}
