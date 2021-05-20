@@ -264,7 +264,7 @@ class NCtoH5(WTKtoH5):
                                        spinup_time=spinup_time,
                                        time_format=time_format)
         dt = pd.infer_freq(time_steps)
-        if month is not None:
+        if month:
             year = time_steps.year.value_counts().idxmax()
             if isinstance(month, bool) and month:
                 month = time_steps.month.value_counts().idxmax()
