@@ -260,18 +260,14 @@ class NCtoH5(WTKtoH5):
         time_index : pandas.DatetimeIndex
             DatetimeIndex for the nc_files to extract
         """
-        _, time_index = get_file_times(nc_dir,
+        _, time_steps = get_file_times(nc_dir,
                                        spinup_time=spinup_time,
                                        time_format=time_format)
-        dt = pd.infer_freq(time_index)
-        if t_extent is not None:
-            mask = pd.date_range(t_extent[0], t_extent[1], freq=dt)
-            mask = time_index.isin(mask)
-            time_index = time_index[mask]
-
-        if month:
+        dt = pd.infer_freq(time_steps)
+        if month is not None:
+            year = time_steps.year.value_counts().idxmax()
             if isinstance(month, bool) and month:
-                month = time_index.month.value_counts().idxmax()
+                month = time_steps.month.value_counts().idxmax()
 
             if not isinstance(month, int):
                 msg = ('month must be a valid integer indicating the month '
@@ -280,8 +276,25 @@ class NCtoH5(WTKtoH5):
                 logger.error(msg)
                 raise ValueError(msg)
 
-            mask = time_index.month == month
-            time_index = time_index[mask]
+            s = '{}-{:01d}'.format(year, month)
+            if month == 12:
+                e = '{}-{:01d}'.format(year + 1, 1)
+            else:
+                e = '{}-{:01d}'.format(year, month + 1)
+
+            time_index = pd.date_range(s, e, freq=dt, closed='left')
+        elif t_extent is not None:
+            time_index = pd.date_range(t_extent[0], t_extent[1], freq=dt)
+        else:
+            time_index = pd.data_range(time_steps[0], time_steps[-1], freq=dt)
+
+        check = time_steps.isin(time_index)
+        if not all(check):
+            msg = ("A continuous time-series is not available! The "
+                   "following timesteps are missing: {}"
+                   .format(time_steps[~check]))
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         return time_index
 
