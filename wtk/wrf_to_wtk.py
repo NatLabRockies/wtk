@@ -177,34 +177,36 @@ class WRFtoWTK:
         wrf_vars : list
             List of WRF variables needed to compute desired WTK variables
         """
-        wrf_vars = []
-        if var in ['wind_speed', 'wind_dir']:
-            wrf_vars.extend(['U', 'V', 'PHB', 'PH', 'HGT'])
-            if 10 in var_attrs['heights']:
-                wrf_vars.extend(['U10', 'V10'])
-        elif var == 'pressure':
-            wrf_vars.extend(['P', 'PB', 'PHB', 'PH', 'HGT'])
-            if 0 in var_attrs['heights']:
-                wrf_vars.append('PSFC')
-        elif 'temperature' in var:
-            wrf_vars.extend(['T', 'PHB', 'PH', 'HGT'])
-            h2 = ['T2']
-            if var == 'virtual_potential_temperature':
-                wrf_vars.append('QVAPOR')
-                h2.append('Q2')
-            elif var == 'temperature':
-                wrf_vars.extend(['P', 'PB'])
+        variable_map = {'wind_speed': {'h': ['U', 'V'],
+                                       10: ['U10', 'V10']},
+                        'wind_dir': {'h': ['U', 'V'],
+                                     10: ['U10', 'V10']},
+                        'pressure': {'h': ['P', 'PB'],
+                                     0: ['PSFC']},
+                        'temperature': {'h': ['T', 'P', 'PB'],
+                                        2: ['T2'],
+                                        10: ['T2']},
+                        'potential_temperature': {'h': ['T'],
+                                                  2: ['T2'],
+                                                  10: ['T2']},
+                        'virtual_potential_temperature': {'h': ['T', 'QVAPOR'],
+                                                          2: ['T2', 'Q2'],
+                                                          10: ['T2', 'Q2']},
+                        'QVAPOR': {'h': ['QVAPOR'],
+                                   2: ['Q2'],
+                                   10: ['Q2']},
+                        'W': {'h': ['W']}}
 
-            if 2 in var_attrs['heights'] or 10 in var_attrs['heights']:
-                wrf_vars.extend(h2)
-        elif 'W' in var:
-            wrf_vars.extend(['W', 'PHB', 'HGT', 'PH'])
+        wrf_vars = ['PHB', 'PH', 'HGT']
+        if var in variable_map:
+            h_vars = variable_map[var]
+            wrf_vars.extend(h_vars['h'])
+            for h in var_attrs['heights']:
+                if h in h_vars:
+                    wrf_vars.extend(h_vars[h])
         else:
-            msg = ("Variable {} is invalid, expecting: 'wind_speed', "
-                   "'wind_dir', 'pressure', 'temperature', "
-                   "'potential_temperature', 'virtual_potential_temperature', "
-                   "or 'W'"
-                   .format(var))
+            msg = ("Variable {} is invalid, expecting on of {}"
+                   .format(var, sorted(variable_map)))
             logger.error(msg)
             raise ValueError(msg)
 
