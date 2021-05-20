@@ -8,7 +8,7 @@ import os
 
 from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK
-from wtk.to_h5 import WTKtoH5, NCtoH5, CombineDomains, ERA5toH5
+from wtk.to_h5 import *
 from wtk.wrf import WRF, WRFLatLons
 from wtk.wrf_to_wtk import (WRFtoWTK, ProcessWRFtoWTK, compute_scale_offset,
                             calc_precip_rate, batch_precip_rate)
