@@ -1731,7 +1731,7 @@ class QVAPOR(WRFHeights):
         """
         heights = [h for h in self.heights if h > 10]
         # Extract QVAPOR
-        Q_h = self.array_unstagger(self['QVAPOR'], axis=-3)
+        Q_h = self['QVAPOR']
 
         # Check for levels outisde of h_array value range
         min_h = np.ceil(self.height_arr[0, 0].max())
