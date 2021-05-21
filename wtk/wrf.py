@@ -1011,7 +1011,7 @@ class Pressure(WRFHeights):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > 0]
+        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
         # Calculate pressure (Pa)
         P_h = self.pressure
 
@@ -1082,7 +1082,7 @@ class Temperature(WRFHeights):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > 2]
+        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
         # Calculate temperature (K)
         T_h = self.temperature
 
@@ -1500,7 +1500,7 @@ class WindSpeedDir(WRFHeights):
         """
         Interpolate wind vectors (U and V)to desired hub-heights
         """
-        heights = [h for h in self.heights if h > 10]
+        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
 
         U_h = self.array_unstagger(self['U'], axis=-1)
         V_h = self.array_unstagger(self['V'], axis=-2)
@@ -1612,7 +1612,7 @@ class VirticalWindSpeed(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > 10]
+        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
         # Extract W
         W_h = self.array_unstagger(self['W'], axis=-3)
 
@@ -1729,7 +1729,7 @@ class QVAPOR(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > 10]
+        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
         # Extract QVAPOR
         Q_h = self['QVAPOR']
 
