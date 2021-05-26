@@ -276,23 +276,23 @@ class NCtoH5(WTKtoH5):
                 logger.error(msg)
                 raise ValueError(msg)
 
-            s = '{}-{:01d}'.format(year, month)
+            s = '{}-{:02d}'.format(year, month)
             if month == 12:
-                e = '{}-{:01d}'.format(year + 1, 1)
+                e = '{}-{:02d}'.format(year + 1, 1)
             else:
-                e = '{}-{:01d}'.format(year, month + 1)
+                e = '{}-{:02d}'.format(year, month + 1)
 
             time_index = pd.date_range(s, e, freq=dt, closed='left')
         elif t_extent is not None:
             time_index = pd.date_range(t_extent[0], t_extent[1], freq=dt)
         else:
-            time_index = pd.data_range(time_steps[0], time_steps[-1], freq=dt)
+            time_index = pd.date_range(time_steps[0], time_steps[-1], freq=dt)
 
-        check = time_steps.isin(time_index)
+        check = time_index.isin(time_steps)
         if not all(check):
             msg = ("A continuous time-series is not available! The "
                    "following timesteps are missing: {}"
-                   .format(time_steps[~check]))
+                   .format(time_index[~check]))
             logger.error(msg)
             raise RuntimeError(msg)
 
