@@ -239,19 +239,22 @@ class BaseToH5(ABC):
 
         if 'gid' in meta:
             meta = meta.sort_values('gid')
+        else:
+            meta.index.name = 'gid'
+            meta = meta.reset_index()
 
-        meta_lat_lon = meta[['latitude', 'longitude']].values
         mask = meta['mask'].values
 
-        if not np.allclose(lat_lon[mask], meta_lat_lon[mask], rtol=rtol,
-                           atol=0):
+        if not np.allclose(lat_lon[mask],
+                           meta.loc[mask, ['latitude', 'longitude']].values,
+                           rtol=rtol, atol=0):
             msg = ('.nc (lat, lon) and meta (lat, lon) do not match!')
             logger.error(msg)
             raise ValueError(msg)
 
-        meta_out = meta[mask].drop(['gid', 'mask'], axis=1)
+        meta = meta[mask].drop(['gid', 'mask'], axis=1)
 
-        return to_records_array(meta_out), mask
+        return to_records_array(meta), mask
 
     @staticmethod
     def _parse_year(fname, year=None):
