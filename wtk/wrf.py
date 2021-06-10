@@ -90,8 +90,8 @@ class WRF:
 
         Returns
         -------
-        'netCDF4.Dataset.variables'
-            variable instance from dataset, to get values call [:]
+        out : ndarray
+            2D array of variables values for a single time-step
         """
         if variable_name not in self.variables:
             raise KeyError('{:} is not a valid variable'
