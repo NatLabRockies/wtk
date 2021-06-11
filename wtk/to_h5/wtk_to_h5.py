@@ -263,7 +263,8 @@ class NCtoH5(WTKtoH5):
         _, time_steps = get_file_times(nc_dir,
                                        spinup_time=spinup_time,
                                        time_format=time_format)
-        dt = pd.infer_freq(time_steps)
+        mask = time_steps.month == time_steps.month.value_counts().idxmax()
+        dt = pd.infer_freq(time_steps[mask])
         if month:
             year = time_steps.year.value_counts().idxmax()
             if isinstance(month, bool) and month:
