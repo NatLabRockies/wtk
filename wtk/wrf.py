@@ -167,7 +167,7 @@ class WRF:
         return lat, lon
 
     @property
-    def calc_precip(self):
+    def precip(self):
         """
         Calculate the surface precipitation rate
 
@@ -191,7 +191,7 @@ class WRF:
         return precip
 
     @property
-    def calc_rh(self):
+    def rh(self):
         """
         Calculate the relative humidity at the surface in percent
         Fitting parameters taken from NCL WRF_RH/DCOMPUTERH subroutine
@@ -221,7 +221,7 @@ class WRF:
         return rh
 
     @property
-    def get_irradiance(self):
+    def irradiance(self):
         """
         Extract irradiance variables
 
@@ -286,6 +286,17 @@ class WRF:
         ndarray
         """
         return self.potential_temperature * (self.pressure / 100000)**0.286
+
+    @property
+    def power(self):
+        """
+        Extract and convert POWER from W to MW
+
+        Returns
+        -------
+        ndarray
+        """
+        return self['POWER'] / 1e6
 
     @staticmethod
     def _expand_dims(var_arr):

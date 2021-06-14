@@ -696,7 +696,7 @@ class WRFtoWTK:
             self.logger.exception(msg)
             raise
 
-    def _process_W(self,):
+    def _process_W(self):
         """
         Compute and write W (vertical wind vectorl) to WTK .nc
         """
@@ -750,7 +750,7 @@ class WRFtoWTK:
         """
         try:
             # Process Precipitaion variable
-            precip = np.float32(self._wrf_nc.calc_precip)
+            precip = np.float32(self._wrf_nc.precip)
 
             self.create_variable('precip', precip)
             self.logger.info('Precipitation variable processed')
@@ -768,7 +768,7 @@ class WRFtoWTK:
         try:
             # Process DIF variable
             DNI, DIF, GHI = map(np.float32,
-                                self._wrf_nc.get_irradiance)
+                                self._wrf_nc.irradiance)
 
             self.create_variable('DIF', DIF)
             del DIF
@@ -791,7 +791,7 @@ class WRFtoWTK:
         """
         try:
             # Process Relative humidity variable
-            rh = np.float32(self._wrf_nc.calc_rh)
+            rh = np.float32(self._wrf_nc.rh)
 
             self.create_variable('rh', rh)
             self.logger.info('Relative humidity variable processed')
@@ -867,6 +867,28 @@ class WRFtoWTK:
 
         return vars_to_process
 
+    def _process_power(self, variable):
+        """
+        Transfer POWER from wtk .nc after converting to MW under given
+        variable name
+
+        Parameters
+        ----------
+        variable : str
+            Variable to save power as
+        """
+        try:
+            power = np.float32(self._wrf_nc.power)
+
+            self.create_variable(variable, power)
+            self.logger.info('{} variable processed'.format(variable))
+            del power
+            gc.collect()
+        except Exception:
+            self.logger.exception('Error processing {} variable'
+                                  .format(variable))
+            raise
+
     def wrf_to_wtk(self, dims=None):
         """
         Process WRF output into WTK .nc variables
@@ -881,37 +903,36 @@ class WRFtoWTK:
             'precip': self._process_precipitation,
             'rh': self._process_relative_humidity,
         }
-        try:
-            self.check_variables()
-            ts = time.time()
-            self.logger.info('Extracting WTK variables from {:}'
-                             .format(self._file_name))
+        self.check_variables()
+        ts = time.time()
+        self.logger.info('Extracting WTK variables from {:}'
+                         .format(self._file_name))
 
-            self._process_dimensions(dims=dims)
+        self._process_dimensions(dims=dims)
 
-            vars_to_process = self._process_height_vars()
+        vars_to_process = self._process_height_vars()
 
-            for var, func in process_funcs.items():
-                if var in self.wtk_vars:
-                    func()
-                    vars_to_process.remove(var)
-                    if var == 'precip' and 'precip_rate' in vars_to_process:
-                        vars_to_process.remove('precip_rate')
+        for var, func in process_funcs.items():
+            if var in self.wtk_vars:
+                func()
+                vars_to_process.remove(var)
+                if var == 'precip' and 'precip_rate' in vars_to_process:
+                    vars_to_process.remove('precip_rate')
 
-            if np.any(np.in1d(['DNI', 'DIF', 'GHI'], self.wtk_vars)):
-                self._process_irradiance()
-                for v in ['DNI', 'DIF', 'GHI']:
-                    if v in vars_to_process:
-                        vars_to_process.remove(v)
+        if np.any(np.in1d(['DNI', 'DIF', 'GHI'], self.wtk_vars)):
+            self._process_irradiance()
+            for v in ['DNI', 'DIF', 'GHI']:
+                if v in vars_to_process:
+                    vars_to_process.remove(v)
 
-            for v in vars_to_process:
+        for v in vars_to_process:
+            if 'power' in v.lower():
+                self._process_power(v)
+            else:
                 self._transfer_wrf_variable(v)
 
-            self.logger.info('- Processing time = {:.2f} minutes'
-                             .format(((time.time() - ts) / 60)))
-        except Exception:
-            self.logger.exception('- Error processing file!')
-            raise
+        self.logger.info('- Processing time = {:.2f} minutes'
+                         .format(((time.time() - ts) / 60)))
 
     def precip_to_precip_rate(self, precip_rate):
         """
