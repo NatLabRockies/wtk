@@ -93,7 +93,7 @@ class WRF:
         out : ndarray
             2D array of variables values for a single time-step
         """
-        if variable_name not in self.variables:
+        if variable_name not in self:
             raise KeyError('{:} is not a valid variable'
                            .format(variable_name))
 
@@ -106,6 +106,9 @@ class WRF:
             out = out.data
 
         return out
+
+    def __contains__(self, variable_name):
+        return variable_name in self.variables
 
     @property
     def variables(self):
@@ -148,7 +151,7 @@ class WRF:
             Array of longitudes
         """
         lat = None
-        for var in self.variables:
+        for var in self:
             if 'lat' in var.lower():
                 lat = self[var]
                 break
@@ -157,7 +160,7 @@ class WRF:
             raise ValueError("Latitude not in {:}".format(self._file_name))
 
         lon = None
-        for var in self.variables:
+        for var in self:
             if 'lon' in var.lower():
                 lon = self[var]
                 break
@@ -184,7 +187,7 @@ class WRF:
         # Extract total accumulated Grid Scale Precipitation (mm)
         precip = self['RAINNC']
 
-        if 'RAINC' in self.variables:
+        if 'RAINC' in self:
             # Extract total accumulated Cumulus Precipitation (mm)
             precip += self['RAINC']
 
@@ -425,7 +428,7 @@ class WRF:
         # Perturbation Geopotential (m^2/s^2)
         ph = self.array_unstagger(self['PH'], axis=-3)
         # Terrain Height (m)
-        if 'HGT' in self.variables:
+        if 'HGT' in self:
             hgt = self['HGT']
         elif hgt_in is not None:
             if isinstance(hgt_in, str):
@@ -500,7 +503,7 @@ class WRF:
         else:
             names = ['time', 'south_north', 'west_east', 'datelength']
 
-        if 'Times' in self.variables:
+        if 'Times' in self:
             size = [self._dataset.dimensions[key].size for key in dims]
             unlimited = [self._dataset.dimensions[key].isunlimited()
                          for key in dims]
@@ -539,7 +542,7 @@ class WRF:
         times : ndarray
             Array of date time string entries
         """
-        if 'Times' in self.variables:
+        if 'Times' in self:
             # Extract date/time
             wrf_time = self['Times']
         else:
@@ -1708,9 +1711,20 @@ class TKE(WRFHeights):
             warn(msg)
 
         # Calculate TKE at desired heights
-        self.arr = self.interp3D(self['QKE'] / 2,
+        if 'QKE' in self:
+            src = self['QKE']
+        elif 'Q_SQ' in self:
+            src = self.array_unstagger(self['Q_SQ'], axis=-3)
+        else:
+            msg = 'To compute TKE either QKE or Q_SQ must be output from WRF!'
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        self.arr = self.interp3D(src / 2,
                                  self.height_arr,
                                  self.heights)
+        del src
+        gc.collect()
 
     def _calc(self):
         """
