@@ -151,7 +151,7 @@ class WRF:
             Array of longitudes
         """
         lat = None
-        for var in self:
+        for var in self.variables:
             if 'lat' in var.lower():
                 lat = self[var]
                 break
@@ -160,7 +160,7 @@ class WRF:
             raise ValueError("Latitude not in {:}".format(self._file_name))
 
         lon = None
-        for var in self:
+        for var in self.variables:
             if 'lon' in var.lower():
                 lon = self[var]
                 break
