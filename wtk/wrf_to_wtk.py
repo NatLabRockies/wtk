@@ -691,7 +691,7 @@ class WRFtoWTK:
             del wspd
             gc.collect()
         except Exception:
-            msg = ('Error processing wind speed and direction'
+            msg = ('Error processing wind speed and direction '
                    'variables')
             self.logger.exception(msg)
             raise
