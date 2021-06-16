@@ -195,6 +195,7 @@ class WRFtoWTK:
                         'QVAPOR': {'h': ['QVAPOR'],
                                    2: ['Q2'],
                                    10: ['Q2']},
+                        'TKE': {'h': []},
                         'W': {'h': ['W'],
                               10: ['W10']}}
 
