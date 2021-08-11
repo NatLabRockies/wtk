@@ -19,7 +19,8 @@ from rex.utilities.utilities import parse_year, to_records_array
 
 from wtk.wrf import WRF
 from wtk.variable_attributes import default_h5_attrs
-from wtk.utilities import get_file_times, temp_K_to_C, change_dtype
+from wtk.utilities import (get_wtk_files, get_file_times, temp_K_to_C,
+                           change_dtype)
 
 logger = logging.getLogger(__name__)
 
@@ -567,7 +568,8 @@ class DirToH5:
         transfer_slice : slice
             List slice in .h5 timeseries that correspond to transfer_files
         """
-        files, file_times = get_file_times(nc_dir, spinup_time=spinup_time,
+        files, file_times = get_file_times(get_wtk_files(nc_dir),
+                                           spinup_time=spinup_time,
                                            time_format=time_format)
         time_index = status.index
         filled = time_index[status['filled']]

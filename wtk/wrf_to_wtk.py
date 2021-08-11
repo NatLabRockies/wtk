@@ -23,7 +23,7 @@ from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
                      VirtualPotentialTemperature, TKE, QVAPOR)
 from wtk.variable_attributes import compute_scale_offset, default_wtk_attrs
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
-                           get_new_files, get_file_dirs)
+                           get_new_files, get_file_dirs, get_file_times)
 
 logger = logging.getLogger(__name__)
 
@@ -1046,7 +1046,8 @@ class ProcessWRFtoWTK:
     Class object to handle parallel processing of WRF .nc to WTK .nc
     for an entire model (directory)
     """
-    def __init__(self, wrf_dir, wtk_dir, file_prefix, wrf_file_size):
+    def __init__(self, wrf_dir, wtk_dir, file_prefix, wrf_file_size,
+                 freq=None, time_format='%Y-%m-%d_%H_%M_%S'):
         """
         Parameters
         ----------
@@ -1058,18 +1059,26 @@ class ProcessWRFtoWTK:
             WRF .nc file name prefix
         wrf_file_size : float
             Size of complete WRF .nc files in GB
+        freq : str, optional
+            Optional frequency at which to post-process files, by default None
+        time_format : str, optional
+            Time format in .nc filenames to parse out,
+            by default '%Y-%m-%d_%H_%M_%S'
         """
         # Create WTK directory if it does not exist
         self._wtk_dir = wtk_dir
         create_dirs(wtk_dir)
 
         self._wrf_files = self.files_to_process(wrf_dir, wtk_dir,
-                                                file_prefix, wrf_file_size)
+                                                file_prefix, wrf_file_size,
+                                                freq=freq,
+                                                time_format=time_format)
         # Set up logger
         self._dir_name = get_dir_name(wrf_dir)
 
     @staticmethod
-    def files_to_process(wrf_dir, wtk_dir, file_prefix, wrf_file_size):
+    def files_to_process(wrf_dir, wtk_dir, file_prefix, wrf_file_size,
+                         freq=None, time_format='%Y-%m-%d_%H_%M_%S'):
         """
         Determine which files need to be processed
 
@@ -1083,16 +1092,26 @@ class ProcessWRFtoWTK:
             WRF .nc file name prefix
         wrf_file_size : float
             Size of complete WRF .nc files in GB
+        freq : str, optional
+            Optional frequency at which to post-process files, by default None
+        time_format : str, optional
+            Time format in .nc filenames to parse out,
+            by default '%Y-%m-%d_%H_%M_%S'
 
         Returns
         -------
         new_files : list
             List of files to process
         """
-        # Check for new WRF files in WRF_dir
         wtk_files = get_wtk_files(wtk_dir)
         wrf_files = get_wrf_files(wrf_dir, file_prefix,
                                   wrf_file_size=wrf_file_size)
+        if freq is not None:
+            file_times, _ = get_file_times(wrf_files, time_format=time_format)
+            ti = pd.date_range(file_times[0], file_times[-1], freq=freq)
+            mask = file_times.isin(ti)
+            wrf_files = wrf_files[mask]
+
         new_files = get_new_files(wrf_files, wtk_files)
 
         return new_files
@@ -1278,8 +1297,8 @@ class ProcessWRFtoWTK:
             raise
 
     @classmethod
-    def run(cls, wrf_dir, wtk_dir, file_prefix, wrf_file_size, max_workers=1,
-            timesteps=None, attr_path=None, log=True,
+    def run(cls, wrf_dir, wtk_dir, file_prefix, wrf_file_size, freq=None,
+            max_workers=1, timesteps=None, attr_path=None, log=True,
             time_format='%Y-%m-%d_%H_%M_%S', process_dir=None, dims=None,
             lat_lon=None):
         """
@@ -1295,6 +1314,8 @@ class ProcessWRFtoWTK:
             WRF .nc file name prefix
         wrf_file_size : float
             Size of complete WRF .nc files in GB
+        freq : str, optional
+            Optional frequency at which to post-process files, by default None
         max_workers : int | NoneType
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial
@@ -1314,7 +1335,8 @@ class ProcessWRFtoWTK:
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
-        process = cls(wrf_dir, wtk_dir, file_prefix, wrf_file_size)
+        process = cls(wrf_dir, wtk_dir, file_prefix, wrf_file_size,
+                      freq=freq, time_format=time_format)
         process.process_model(max_workers=max_workers, timesteps=timesteps,
                               attr_path=attr_path, log=log,
                               time_format=time_format, process_dir=process_dir,

@@ -147,16 +147,15 @@ def get_new_files(wrf_files, wtk_files):
     return sorted(new_files)
 
 
-def get_file_times(nc_dir, spinup_time=None,
+def get_file_times(files, spinup_time=None,
                    time_format='%Y-%m-%d_%H_%M_%S'):
     """
-    Get all files and their time_stamps in path
-    Throw out files that are dt from the first time_stamp
+    Get file timestamps throw out files that are dt from the first time_stamp
 
     Parameters
     ----------
-    nc_dir : str
-        Path to .nc file directory
+    files : list
+        List of files to get times for
     spinup_time : int
         hours of spin up time
     time_format : str
@@ -169,12 +168,14 @@ def get_file_times(nc_dir, spinup_time=None,
     file_times : list
         list of time_stamps corresponding to each file in files
     """
-    files = np.array(get_wtk_files(nc_dir))
+    if isinstance(files, (list, tuple)):
+        files = np.array(files)
+
     file_times = [filename_timestamp(file, time_format=time_format)
                   for file in files]
     if not file_times:
-        msg = ("Could not find any files in {} with timestamps of the format "
-               "{}".format(nc_dir, time_format))
+        msg = ("Could not find any files with timestamps of the format "
+               "{}".format(time_format))
         logger.error(msg)
         raise RuntimeError(msg)
 
@@ -193,7 +194,7 @@ def get_file_times(nc_dir, spinup_time=None,
         logger.error(msg)
         raise RuntimeError(msg)
 
-    return np.array(files), file_times
+    return files, file_times
 
 
 def summarize_wrf_dir(wrf_dir, wtk_dir, file_prefix, wrf_file_size):

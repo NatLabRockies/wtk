@@ -14,8 +14,8 @@ from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
 
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
-from wtk.utilities import (get_file_times, temp_K_to_C, change_dtype,
-                           calc_wind_spd_dir)
+from wtk.utilities import (get_wtk_files, get_file_times, temp_K_to_C,
+                           change_dtype, calc_wind_spd_dir)
 from wtk.variable_attributes import default_era5_attrs
 from wtk.wrf import WRF
 
@@ -75,7 +75,8 @@ class ERA5Dir(DirToH5):
         transfer_slice : slice
             List slice in .h5 timeseries that correspond to transfer_files
         """
-        transfer_files, file_times = get_file_times(nc_dir, spinup_time=None,
+        transfer_files, file_times = get_file_times(get_wtk_files(nc_dir),
+                                                    spinup_time=None,
                                                     time_format=time_format)
         s = file_times[0]
         e = file_times[-1] + pd.Timedelta('1d')

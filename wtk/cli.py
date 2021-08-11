@@ -104,6 +104,9 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
 @click.option('--var_attr_path', '-vap', default=None,
               type=click.Path(exists=True), show_default=True,
               help='Path for WTK variable attributes')
+@click.option('--freq', '-freq', default=None, type=str,
+              show_default=True,
+              help='Optional frequency at which to post-process files')
 @click.option('--max_workers', '-w', default=1, type=int, show_default=True,
               help='Number of workers use')
 @click.option('--timesteps', '-ts', default=None, type=INTLIST,
@@ -126,8 +129,8 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
                     'be processed before moving to final location'))
 @click.pass_context
 def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
-                   var_attr_path, max_workers, timesteps, dims, time_format,
-                   lat_lon, process_dir):
+                   var_attr_path, freq, max_workers, timesteps, dims,
+                   time_format, lat_lon, process_dir):
     """
     Process WRF .nc files into WTK .nc files
     """
@@ -141,7 +144,7 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
         ProcessWRFtoWTK.run(wrf_dir, wtk_dir, file_prefix,
-                            wrf_file_size, attr_path=var_attr_path,
+                            wrf_file_size, freq=freq, attr_path=var_attr_path,
                             max_workers=max_workers,
                             timesteps=timesteps, dims=dims,
                             time_format=time_format, lat_lon=lat_lon,

@@ -9,7 +9,7 @@ import os
 import pandas as pd
 from scipy.stats import mode
 
-from wtk.utilities import get_file_times
+from wtk.utilities import get_wtk_files, get_file_times
 from rex.utilities.utilities import filename_timestamp
 
 logger = logging.getLogger(__name__)
@@ -399,7 +399,8 @@ class FillWTK:
         year_month_day : bool
             Use %Y_%M_%D/*.nc as the output format
         """
-        nc_files, file_times = get_file_times(wtk_dir, time_format=time_format)
+        nc_files, file_times = get_file_times(get_wtk_files(wtk_dir),
+                                              time_format=time_format)
         missing_map = cls._find_missing(file_times)
         ymd = year_month_day
 

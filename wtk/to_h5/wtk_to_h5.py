@@ -8,7 +8,7 @@ import pandas as pd
 import time
 
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
-from wtk.utilities import get_file_times
+from wtk.utilities import get_wtk_files, get_file_times
 
 logger = logging.getLogger(__name__)
 
@@ -260,7 +260,7 @@ class NCtoH5(WTKtoH5):
         time_index : pandas.DatetimeIndex
             DatetimeIndex for the nc_files to extract
         """
-        _, time_steps = get_file_times(nc_dir,
+        _, time_steps = get_file_times(get_wtk_files(nc_dir),
                                        spinup_time=spinup_time,
                                        time_format=time_format)
         mask = time_steps.month == time_steps.month.value_counts().idxmax()
