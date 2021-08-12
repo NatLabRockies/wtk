@@ -1110,7 +1110,7 @@ class ProcessWRFtoWTK:
             _, file_times = get_file_times(wrf_files, time_format=time_format)
             ti = pd.date_range(file_times[0], file_times[-1], freq=freq)
             mask = file_times.isin(ti)
-            wrf_files = wrf_files[mask]
+            wrf_files = np.array(wrf_files)[mask]
 
         new_files = get_new_files(wrf_files, wtk_files)
 
