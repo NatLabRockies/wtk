@@ -163,9 +163,9 @@ def get_file_times(files, spinup_time=None,
 
     Returns
     -------
-    files : list
-        list of file paths for files dt from t0
-    file_times : list
+    files : ndarray
+        array of file paths for files dt from t0
+    file_times : pandas.DatetimeIndex
         list of time_stamps corresponding to each file in files
     """
     if isinstance(files, (list, tuple)):

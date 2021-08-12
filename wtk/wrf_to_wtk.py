@@ -1107,7 +1107,7 @@ class ProcessWRFtoWTK:
         wrf_files = get_wrf_files(wrf_dir, file_prefix,
                                   wrf_file_size=wrf_file_size)
         if freq is not None:
-            file_times, _ = get_file_times(wrf_files, time_format=time_format)
+            _, file_times = get_file_times(wrf_files, time_format=time_format)
             ti = pd.date_range(file_times[0], file_times[-1], freq=freq)
             mask = file_times.isin(ti)
             wrf_files = wrf_files[mask]
