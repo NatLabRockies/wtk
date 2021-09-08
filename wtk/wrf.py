@@ -839,9 +839,6 @@ class WRFHeights(WRF):
             Updated array of dimensions (j, lat, lon) after adding levels
             to base_array
         """
-        print(levels)
-        print(type(levels))
-        levels = [cls._expand_dims(l_arr) for l_arr in levels]
         if base_array is None:
             base_array = np.vstack([*levels])
         else:
@@ -1524,6 +1521,7 @@ class WindSpeedDir(WRFHeights):
         U_h, V_h = self.uv_rotated(U_h, V_h)
 
         min_h = np.ceil(self.height_arr[0, 0].max())
+        print(min_h)
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
             try:
@@ -1547,6 +1545,8 @@ class WindSpeedDir(WRFHeights):
                                                   [10., heights[0]],
                                                   sub_heights)
             del U10
+            print(U_sub_heights.shape)
+            print(U_h.shape)
             self.U = (U_sub_heights, U_h[1:])
             del U_sub_heights
             del U_h
