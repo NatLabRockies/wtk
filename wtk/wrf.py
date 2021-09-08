@@ -839,6 +839,8 @@ class WRFHeights(WRF):
             Updated array of dimensions (j, lat, lon) after adding levels
             to base_array
         """
+        print(levels)
+        print(type(levels))
         levels = [cls._expand_dims(l_arr) for l_arr in levels]
         if base_array is None:
             base_array = np.vstack([*levels])
