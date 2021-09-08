@@ -821,8 +821,8 @@ class WRFHeights(WRF):
 
         return heights
 
-    @staticmethod
-    def combine_levels(base_array, *levels):
+    @classmethod
+    def combine_levels(cls, base_array, *levels):
         """
         Add levels arrays to base_array.  All arrays must be (l, lat, lon)
 
@@ -844,7 +844,7 @@ class WRFHeights(WRF):
         else:
             base_array = np.vstack([base_array, *levels])
 
-        return base_array.astype(np.float32)
+        return cls._expand_dims(base_array).astype(np.float32)
 
     @staticmethod
     def interp3D(var_array, h_array, heights):
@@ -899,8 +899,8 @@ class WRFHeights(WRF):
 
         return out_array
 
-    @staticmethod
-    def two_point_interp(var_points, h_points, heights):
+    @classmethod
+    def two_point_interp(cls, var_points, h_points, heights):
         """
         Linearly interpolate between two height levels
 
@@ -938,7 +938,7 @@ class WRFHeights(WRF):
         b = v1 - m * h1
 
         # Interpolate to prescribed levels
-        return np.array([m * h + b for h in heights])
+        return cls._expand_dims(np.array([m * h + b for h in heights]))
 
     def unstagger_var(self, var):
         """
