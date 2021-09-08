@@ -1521,6 +1521,7 @@ class WindSpeedDir(WRFHeights):
         U_h, V_h = self.uv_rotated(U_h, V_h)
 
         min_h = np.ceil(self.height_arr[0, 0].min())
+        print(self.height_arr.shape)
         print(min_h)
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
