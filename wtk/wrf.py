@@ -774,8 +774,8 @@ class WRFHeights(WRF):
         """
         sub_heights = [h for h in self.heights if h < self._min_h]
         if all(h in sub_heights for h in self.heights):
-            msg = ('The hight above ground level at the lowest pressure level '
-                   '({}) is > all requested heights: {}!'
+            msg = ('The height above ground level at the lowest pressure '
+                   'level ({}) is > all requested heights: {}!'
                    .format(self._min_h, self.heights))
             logger.error(msg)
             raise RuntimeError(msg)
