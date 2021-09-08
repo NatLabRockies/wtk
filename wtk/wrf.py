@@ -743,6 +743,8 @@ class WRFHeights(WRF):
         else:
             self._height_arr = height_arr
 
+        self._min_h = np.ceil(self.height_arr[0, 0].max())
+
         self._arr = None
         self._calc()
 
@@ -760,6 +762,25 @@ class WRFHeights(WRF):
         ndarray
         """
         return self._heights
+
+    @property
+    def sub_heights(self):
+        """
+        Hub-heights below the minimum pressure level height above ground level
+
+        Returns
+        -------
+        list
+        """
+        sub_heights = [h for h in self.heights if h < self._min_h]
+        if all(h in self.heights for h in sub_heights):
+            msg = ('The hight above ground level at the lowest pressure level '
+                   '({}) is > all requested heights: {}!'
+                   .format(self._min_h, self.heights))
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        return sub_heights
 
     @property
     def height_arr(self):
@@ -817,6 +838,7 @@ class WRFHeights(WRF):
             if h < cls.MIN_HEIGHT:
                 msg = ('{} is less than the minimum available hub-height {}m'
                        .format(h, cls.MIN_HEIGHT))
+                logger.error(msg)
                 raise ValueError(msg)
 
         return heights
@@ -1030,21 +1052,21 @@ class Pressure(WRFHeights):
         P_h = self.pressure
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        sub_heights = [h for h in heights if h < min_h]
+        sub_heights = self.sub_heights
         if sub_heights:
             try:
                 psfc = self['PSFC']
             except Exception as ex:
                 msg = ('Surface pressure is required to interpolate'
-                       'below minumum height level {}'.format(min_h))
+                       'below minumum height level {}'.format(self._min_h))
+                logger.error(msg)
                 raise ValueError(msg) from ex
 
             for h in sub_heights:
                 heights.remove(h)
 
             # Add in lowest valid height level
-            heights = [min_h, ] + heights
+            heights = [self._min_h, ] + heights
             # Interpolate to valid height levels
             P_h = self.interp3D(P_h, self.height_arr, heights)
 
@@ -1101,21 +1123,21 @@ class Temperature(WRFHeights):
         T_h = self.temperature
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        sub_heights = [h for h in heights if h < min_h]
+        sub_heights = self.sub_heights
         if sub_heights:
             try:
                 T2 = self.temperature_2m
             except Exception as ex:
                 msg = ('Temperature at 2m is required to interpolate'
-                       'below minumum height level {}'.format(min_h))
+                       'below minumum height level {}'.format(self._min_h))
+                logger.error(msg)
                 raise ValueError(msg) from ex
 
             for h in sub_heights:
                 heights.remove(h)
 
             # Add in lowest valid height level
-            heights = [min_h, ] + heights
+            heights = [self._min_h, ] + heights
             # Interpolate to valid height levels
             T_h = self.interp3D(T_h, self.height_arr, heights)
 
@@ -1248,6 +1270,8 @@ class WindSpeedDir(WRFHeights):
             self._height_arr = self.calc_height(hgt_in=lat_lon)
         else:
             self._height_arr = height_arr
+
+        self._min_h = np.ceil(self.height_arr[0, 0].max())
 
         self._lat_lons = self._get_lat_lon(lat_lon=lat_lon)
 
@@ -1520,11 +1544,7 @@ class WindSpeedDir(WRFHeights):
         V_h = self.array_unstagger(self['V'], axis=-2)
         U_h, V_h = self.uv_rotated(U_h, V_h)
 
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        print(self.height_arr.shape)
-        print(min_h)
-        sub_heights = [h for h in heights if h < min_h]
-        print(sub_heights)
+        sub_heights = self.sub_heights
         if sub_heights:
             try:
                 U10 = self['U10']
@@ -1532,14 +1552,15 @@ class WindSpeedDir(WRFHeights):
                 U10, V10 = self.uv_rotated(U10, V10)
             except Exception as ex:
                 msg = ('10 meter wind is required to interpolate below'
-                       'minumum height level {}'.format(min_h))
+                       'minumum height level {}'.format(self._min_h))
+                logger.error(msg)
                 raise ValueError(msg) from ex
 
             for h in sub_heights:
                 heights.remove(h)
 
             # Add in lowest valid height level
-            heights = [min_h, ] + heights
+            heights = [self._min_h, ] + heights
 
             # Interpolate to valid height levels
             U_h = self.interp3D(U_h, self.height_arr, heights)
@@ -1547,8 +1568,6 @@ class WindSpeedDir(WRFHeights):
                                                   [10., heights[0]],
                                                   sub_heights)
             del U10
-            print(U_sub_heights.shape)
-            print(U_h.shape)
             self.U = (U_sub_heights, U_h[1:])
             del U_sub_heights
             del U_h
@@ -1636,21 +1655,21 @@ class VirticalWindSpeed(WRFHeights):
         W_h = self.array_unstagger(self['W'], axis=-3)
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        sub_heights = [h for h in heights if h < min_h]
+        sub_heights = self.sub_heights
         if sub_heights:
             try:
                 W10 = self['W10']
             except Exception as ex:
                 msg = ('10m W is required to interpolate'
-                       'below minumum height level {}'.format(min_h))
+                       'below minumum height level {}'.format(self._min_h))
+                logger.error(msg)
                 raise ValueError(msg) from ex
 
             for h in sub_heights:
                 heights.remove(h)
 
             # Add in lowest valid height level
-            heights = [min_h, ] + heights
+            heights = [self._min_h, ] + heights
             # Interpolate to valid height levels
             W_h = self.interp3D(W_h, self.height_arr, heights)
 
@@ -1706,12 +1725,11 @@ class TKE(WRFHeights):
         at desired hub-heights (m)
         """
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        sub_heights = [h for h in self.heights if h < min_h]
+        sub_heights = self.sub_heights
         if sub_heights:
             msg = ("Desired levels ({}) are below the minimum height"
                    " level: {} and will be extrapolated!"
-                   .format(sub_heights, min_h))
+                   .format(sub_heights, self._min_h))
             logger.warning(msg)
             warn(msg)
 
@@ -1764,21 +1782,21 @@ class QVAPOR(WRFHeights):
         Q_h = self['QVAPOR']
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].min())
-        sub_heights = [h for h in heights if h < min_h]
+        sub_heights = self.sub_heights
         if sub_heights:
             try:
                 Q2 = self['Q2']
             except Exception as ex:
                 msg = ('2m QVAPOR (Q2) is required to interpolate'
-                       'below minumum height level {}'.format(min_h))
+                       'below minumum height level {}'.format(self._min_h))
+                logger.error(msg)
                 raise ValueError(msg) from ex
 
             for h in sub_heights:
                 heights.remove(h)
 
             # Add in lowest valid height level
-            heights = [min_h, ] + heights
+            heights = [self._min_h, ] + heights
             # Interpolate to valid height levels
             Q_h = self.interp3D(Q_h, self.height_arr, heights)
 
