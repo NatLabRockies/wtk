@@ -1030,7 +1030,7 @@ class Pressure(WRFHeights):
         P_h = self.pressure
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
             try:
@@ -1101,7 +1101,7 @@ class Temperature(WRFHeights):
         T_h = self.temperature
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
             try:
@@ -1520,7 +1520,7 @@ class WindSpeedDir(WRFHeights):
         V_h = self.array_unstagger(self['V'], axis=-2)
         U_h, V_h = self.uv_rotated(U_h, V_h)
 
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         print(min_h)
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
@@ -1634,7 +1634,7 @@ class VirticalWindSpeed(WRFHeights):
         W_h = self.array_unstagger(self['W'], axis=-3)
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
             try:
@@ -1704,7 +1704,7 @@ class TKE(WRFHeights):
         at desired hub-heights (m)
         """
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         sub_heights = [h for h in self.heights if h < min_h]
         if sub_heights:
             msg = ("Desired levels ({}) are below the minimum height"
@@ -1762,7 +1762,7 @@ class QVAPOR(WRFHeights):
         Q_h = self['QVAPOR']
 
         # Check for levels outisde of h_array value range
-        min_h = np.ceil(self.height_arr[0, 0].max())
+        min_h = np.ceil(self.height_arr[0, 0].min())
         sub_heights = [h for h in heights if h < min_h]
         if sub_heights:
             try:
