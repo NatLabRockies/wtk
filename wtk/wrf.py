@@ -1524,6 +1524,7 @@ class WindSpeedDir(WRFHeights):
         print(self.height_arr.shape)
         print(min_h)
         sub_heights = [h for h in heights if h < min_h]
+        print(sub_heights)
         if sub_heights:
             try:
                 U10 = self['U10']
