@@ -880,7 +880,7 @@ class WRFHeights(WRF):
             Array of variable values
         h_array : ndarray
             Array of heigh values
-        heights : float | 'list'
+        heights : float | list
             level or levels at which to interpolate
 
         Returns
@@ -891,9 +891,14 @@ class WRFHeights(WRF):
         msg = 'Input arrays must be the same shape'
         assert var_array.shape == h_array.shape, msg
 
-        msg = ('level in levels is outside the height range in h_array')
-        assert (h_array.min() < min(heights)
-                and max(heights) < h_array.max()), msg
+        h_min = h_array.min()
+        h_max = h_array.max()
+        height_check = (h_min < min(heights) and max(heights) < h_max)
+        if not height_check:
+            msg = ('Heights {} exceed the bounds of the pressure levels: '
+                   '({}, {})'.format(heights, h_min, h_max))
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         array_shape = var_array.shape
 
