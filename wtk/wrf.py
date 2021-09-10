@@ -1052,12 +1052,12 @@ class Pressure(WRFHeights):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
+        heights = self.heights.copy()
         # Calculate pressure (Pa)
         P_h = self.pressure
 
         # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
                 psfc = self['PSFC']
@@ -1123,12 +1123,12 @@ class Temperature(WRFHeights):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
+        heights = self.heights.copy()
         # Calculate temperature (K)
         T_h = self.temperature
 
         # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
                 T2 = self.temperature_2m
@@ -1543,13 +1543,13 @@ class WindSpeedDir(WRFHeights):
         """
         Interpolate wind vectors (U and V)to desired hub-heights
         """
-        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
+        heights = self.heights.copy()
 
         U_h = self.array_unstagger(self['U'], axis=-1)
         V_h = self.array_unstagger(self['V'], axis=-2)
         U_h, V_h = self.uv_rotated(U_h, V_h)
 
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
                 U10 = self['U10']
@@ -1655,12 +1655,12 @@ class VirticalWindSpeed(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
+        heights = self.heights.copy()
         # Extract W
         W_h = self.array_unstagger(self['W'], axis=-3)
 
         # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
                 W10 = self['W10']
@@ -1704,33 +1704,13 @@ class TKE(WRFHeights):
     """
     MIN_HEIGHT = 20
 
-    @classmethod
-    def _check_heights(cls, heights):
-        """
-        Check desired hub-heights to ensure they are all above the minimum
-        available height, provided as the class variable MIN_HEIGHT
-
-        Parameters
-        ----------
-        heights : list
-            List of heights to compute variables at
-
-        Returns
-        -------
-        heights : list
-            Sorted list of heights to compute variables at
-        """
-        heights = sorted(heights)
-
-        return heights
-
     def _interp_TKE(self):
         """
         Calculate the turbulent kinetic energy as QKE / 2
         at desired hub-heights (m)
         """
         # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             msg = ("Desired levels ({}) are below the minimum height"
                    " level: {} and will be extrapolated!"
@@ -1782,12 +1762,12 @@ class QVAPOR(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = [h for h in self.heights if h > self.MIN_HEIGHT]
+        heights = self.heights.copy()
         # Extract QVAPOR
         Q_h = self['QVAPOR']
 
         # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights
+        sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
                 Q2 = self['Q2']
