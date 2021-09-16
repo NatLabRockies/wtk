@@ -8,15 +8,16 @@ import logging
 import numpy as np
 import os
 import pandas as pd
+import shutil
+import tempfile
 import time
-import xarray as xr
 
 from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import filename_timestamp
 
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
-from wtk.utilities import (change_dtype, calc_wind_spd_dir, temp_K_to_C, )
+from wtk.utilities import change_dtype
 from wtk.variable_attributes import default_hrrr_attrs
 
 logger = logging.getLogger(__name__)
@@ -26,7 +27,9 @@ class HRRRDir(DirToH5):
     """
     Class to processes of a single (day) ERA5 directory
     """
-    def __init__(self, h5_path, hrrr_dir, var_attrs, status):
+
+    def __init__(self, h5_path, hrrr_dir, var_attrs, status,
+                 suffix='.wrfprsf00.grib2', process_dir=None):
         """
         Parameters
         ----------
@@ -40,15 +43,26 @@ class HRRRDir(DirToH5):
             Timeseries status
         """
         self._h5_path = h5_path
+        if hrrr_dir.startswith('s3:') and process_dir is None:
+            msg = "A 'process_dir' is needed to process files stored on S3!"
+            logger.error(msg)
+            raise ValueError(msg)
+
+        if process_dir:
+            self._process_dir = tempfile.mkdtemp(dir=process_dir)
+
         self._hrrr_files, self._h5_slice = \
-            self._files_to_process(hrrr_dir, status)
+            self._files_to_process(hrrr_dir, status,
+                                   suffix=suffix,
+                                   process_dir=process_dir)
 
         self._var_attrs = var_attrs
         self._status = status
         logger.debug('\t - Processing {}'.format(hrrr_dir))
 
     @staticmethod
-    def _files_to_process(day_dir, status, suffix='.wrfprsf00.grib2'):
+    def _files_to_process(day_dir, status, suffix='.wrfprsf00.grib2',
+                          process_dir=None):
         """
         Find HRRR .grib files in day_dir
 
@@ -72,13 +86,23 @@ class HRRRDir(DirToH5):
         transfer_files = []
         for file in FS(day_dir, anon=True).ls():
             if file.endswith(suffix):
+                if file.startswith('s3:'):
+                    msg = 'process_dir is needed to process files on S3!'
+                    assert process_dir, msg
+                    fname = os.path.basename(file)
+                    src = file
+                    file = os.path.join(process_dir, fname)
+                    FS.copy(src, file)
+
                 transfer_files.append(file)
 
         s = pd.to_datetime(filename_timestamp(day_dir, '%Y%m%d'))
         e = s + pd.Timedelta('1d')
         file_times = pd.date_range(s, e, freq='h', closed='left')
 
-        assert len(transfer_files) == len(file_times)
+        msg = ('Could only find {} of {} HRRR files expected in {}'
+               .format(len(transfer_files), len(file_times), s))
+        assert len(transfer_files) == len(file_times), msg
 
         time_index = status.index
 
@@ -87,192 +111,8 @@ class HRRRDir(DirToH5):
 
         return transfer_files, transfer_slice
 
-    @staticmethod
-    def _extract_nc_var(nc_path, var, flatten_order='F'):
-        """
-        Extract variable from ERA5 .nc file
-
-        Parameters
-        ----------
-        nc_path : str
-            path to ERA5 netCDF file
-        var : str
-            ERA5 variable name
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
-
-        Returns
-        -------
-        var_data : ndarray
-            Flattened array of masked variable data extracted from netCDF ERA5
-            file. Values are scaled and converted to dtype
-        """
-        try:
-            # pylint: disable=no-member
-            with nc.Dataset(nc_path, "r") as nc_file:
-                var_data = nc_file.variables[var][...]
-
-            if isinstance(var_data, np.ma.MaskedArray):
-                var_data = var_data.data
-
-            if len(var_data.shape) == 2:
-                var_data = np.expand_dims(var_data, axis=0)
-
-            # Flatten each time-step in file
-            var_data = np.array([t.flatten(order=flatten_order)
-                                 for t in var_data])
-        except Exception:
-            logger.exception('Error extracting {} from {}'
-                             .format(var, nc_path))
-            raise
-
-        return var_data
-
     @classmethod
-    def _compute_wind(cls, nc_path, height, flatten_order='F'):
-        """
-        Compute wind speed and direction at desired height from ERA5 u and v
-        wind vectors
-
-        Parameters
-        ----------
-        nc_path : str
-            path to ERA5 netCDF file
-        height : str | int
-            Hub-height to compute wind speed and direction at, dictates the
-            hub-height at which U and V are extracted from the ERA5 .nc file
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
-
-        Returns
-        -------
-        wspd : ndarray
-            Gridded wind speed values at desired hub-height
-        wdir : ndarray
-            Gridded wind direction values at desired hub-height
-        """
-        u = cls._extract_nc_var(nc_path, f'u{height}',
-                                flatten_order=flatten_order)
-        v = cls._extract_nc_var(nc_path, f'v{height}',
-                                flatten_order=flatten_order)
-
-        wspd, wdir = calc_wind_spd_dir(u, v)
-
-        return wspd, wdir
-
-    @classmethod
-    def _compute_temperature(cls, nc_path, flatten_order='F'):
-        """
-        Extract surface (2m) temperature from ERA5 and convert from K to C
-
-        Parameters
-        ----------
-        nc_path : str
-            path to ERA5 netCDF file
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
-
-        Returns
-        -------
-        t2 : ndarray
-            Gridded temperature in C at 2m
-        """
-        t2 = cls._extract_nc_var(nc_path, 't2m', flatten_order=flatten_order)
-        t2 = temp_K_to_C(t2)
-
-        return t2
-
-    @classmethod
-    def _compute_pressure(cls, nc_path, flatten_order='F'):
-        """
-        Extract surface pressure from ERA5
-
-        Parameters
-        ----------
-        nc_path : str
-            path to ERA5 netCDF file
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
-
-        Returns
-        -------
-        sp : ndarray
-            Gridded surface pressure
-        """
-        sp = cls._extract_nc_var(nc_path, 'sp', flatten_order=flatten_order)
-
-        return sp
-
-    @classmethod
-    def _compute_era5_var(cls, nc_path, var, scale, dtype, flatten_order='F'):
-        """
-        Extract/compute the requested variable from ERA5 .nc file
-
-        Parameters
-        ----------
-        nc_path : str
-            path to ERA5 netCDF file
-        var : str
-            Output variable name to compute from ERA5 .nc values
-        scale : float
-            Scale factor by which to multiply ERA5 values prior to saving to h5
-        dtype : np.dtype | str
-            dtype to convert scaled values to
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
-
-        Returns
-        -------
-        var_data : ndarray
-            2D time-series array (time, sites) of requested variable data
-        """
-        if var.startswith('temperature'):
-            var_data = cls._compute_temperature(nc_path,
-                                                flatten_order=flatten_order)
-        elif var.startswith('pressure'):
-            var_data = cls._compute_pressure(nc_path,
-                                             flatten_order=flatten_order)
-        elif var.startswith('wind'):
-            height = var.split('_')[-1].strip('m')
-            if not height:
-                msg = ('Expecting either windspeed_<height>m or '
-                       'winddirection_<height>m to extract wind from ERA5, '
-                       'but recieved {}'.format(var))
-                logger.error(msg)
-                raise ValueError(msg)
-
-            if var.startswith('windspeed'):
-                idx = 0
-            elif var.startswith('winddirection'):
-                idx = 1
-            else:
-                msg = ('Expecting either windspeed_<height>m or '
-                       'winddirection_<height>m to extract wind from ERA5, '
-                       'but recieved {}'.format(var))
-                logger.error(msg)
-                raise ValueError(msg)
-
-            var_data = cls._compute_wind(nc_path, height,
-                                         flatten_order=flatten_order)[idx]
-        else:
-            msg = ('Currently we can only extract "temperature", "pressure", '
-                   '"windspeed", or "winddirection" from ERA5, but {} was '
-                   'requested'.format(var))
-            logger.error(msg)
-            raise NotImplementedError(msg)
-
-        var_data *= scale
-        var_data = change_dtype(var_data, dtype)
-
-        return var_data
-
-    @classmethod
-    def _extract_var_data(cls, nc_files, var, scale, dtype,
+    def _extract_var_data(cls, hrrr_files, var, scale, dtype,
                           flatten_order='F', max_workers=None):
         """
         Extract timeseries variable data from ERA5 .nc files
@@ -362,8 +202,8 @@ class HRRRDir(DirToH5):
         self._status.iloc[self._h5_slice] = True
 
     @classmethod
-    def run(cls, h5_path, era5_dir, var_attrs, status,
-            time_format='%Y_%m_%d', flatten_order='F', max_workers=None):
+    def run(cls, h5_path, hrrr_dir, var_attrs, status, flatten_order='F',
+            max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -371,15 +211,12 @@ class HRRRDir(DirToH5):
         ----------
         h5_path : str
             h5 file to write into
-        era5_dir : str
-            ERA5 .nc directory to process
+        hrrr_dir : str
+            HRRR day directory with .GRIB files to process
         var_attrs : pandas.Series
             Series of variable attributes
         status : pandas.DateFrame
             Timeseries status
-        time_format : str, optional
-            Time format in .nc filenames to parse out,
-            by default '%Y_%m_%d
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -392,12 +229,11 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        dir_to_h5 = cls(h5_path, era5_dir, var_attrs, status,
-                        time_format=time_format)
-        dir_to_h5.transfer(flatten_order=flatten_order,
+        day_to_h5 = cls(h5_path, hrrr_dir, var_attrs, status)
+        day_to_h5.transfer(flatten_order=flatten_order,
                            max_workers=max_workers)
 
-        return dir_to_h5._status
+        return day_to_h5._status
 
 
 class ERA5toH5(BaseToH5):
