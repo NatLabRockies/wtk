@@ -291,3 +291,43 @@ def default_era5_attrs():
     """
 
     return generate_h5_attrs(ERA5_VARS)
+
+
+HRRR_VARS = {'relativehumidity': {'heights': [2],
+                                  'dtype': 'uint16',
+                                  'scale': 100.0,
+                                  'units': 'percent'},
+             'pressure': {'heights': [0, 100, 200],
+                          'dtype': 'uint16',
+                          'scale': 0.1,
+                          'units': 'Pa'},
+             'temperature': {'heights': [2, 40, 60, 80, 100, 120,
+                                         140, 160, 180, 200],
+                             'dtype': 'int16',
+                             'scale': 100.0,
+                             'units': 'C'},
+             'winddirection': {'heights': [40, 60, 80, 100, 120,
+                                           140, 160, 180, 200],
+                               'dtype': 'uint16',
+                               'scale': 100.0,
+                               'units': 'degree from N'},
+             'windspeed': {'heights': [40, 60, 80, 100, 120,
+                                       140, 160, 180, 200],
+                           'dtype': 'uint16',
+                           'scale': 100.0,
+                           'units': 'm s-1'}}
+
+
+def default_hrrr_attrs():
+    """
+    Generate DataFrame of default HRRR variables to convert to .h5 format and
+    their attributes
+
+    Returns
+    -------
+    'Pandas.DataFrame'
+        Timeseries .h5 variable attributes
+        - [variable_names, dtype, scale, units]
+    """
+
+    return generate_h5_attrs(HRRR_VARS)
