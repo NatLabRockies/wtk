@@ -2,17 +2,12 @@
 """
 Module to process WRF output files
 """
-import logging
 import numpy as np
 import os
-import pandas as pd
-from warnings import warn
 import xarray as xr
 
 from wtk.wrf import WRFHeights
-from wtk.utilities import calc_wind_spd_dir, temp_K_to_C
-
-logger = logging.getLogger(__name__)
+from wtk.utilities import calc_wind_spd_dir
 
 
 class HRRR:
