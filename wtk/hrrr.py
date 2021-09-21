@@ -14,7 +14,7 @@ class HRRR:
     """
     HRRR data extration and interpolate class
     """
-    def __init__(self, path_in, elevation, order='F'):
+    def __init__(self, path_in, elevation=None, order='F'):
         """
         Parameters
         ----------
@@ -29,7 +29,10 @@ class HRRR:
         self._dataset = xr.open_dataset(path_in, engine="pynio")
         self._variables = None
         self._file_name = os.path.basename(path_in)
-        self._h_arr = self._calc_height(elevation, order=order)
+        if elevation is not None:
+            self._h_arr = self._calc_height(elevation, order=order)
+        else:
+            self._h_arr = None
 
     def __repr__(self):
         return '{} for {}' .format(self.__class__.__name__,
@@ -154,6 +157,10 @@ class HRRR:
         var_array : ndarray
             3D array (height, lat, lon) of desired variable
         """
+        msg = ('Elevation must be supplied to HRRR to interpolate variables '
+               'to desired heights!')
+        assert self._h_arr is not None, msg
+
         var_array = self[var_name]
         var_array = WRFHeights.interp3D(var_array, self._h_arr, heights)
 
@@ -199,6 +206,10 @@ class HRRR:
         wdir : ndarray
             3D array (height, lat, lon) of wind direction
         """
+        msg = ('Elevation must be supplied to HRRR to interpolate variables '
+               'to desired heights!')
+        assert self._h_arr is not None, msg
+
         u, v = self.rotate_uv()
         u = WRFHeights.interp3D(u, self._h_arr, heights)
         v = WRFHeights.interp3D(v, self._h_arr, heights)
