@@ -135,7 +135,8 @@ class HRRRDir(DirToH5):
             else a dict with vectors for each height
         """
         mask = meta['mask'].values
-        var_name = var_attr.name
+        var_name = var_attr['hrrr_name']
+        ds_name = var_attr.name
         heights = var_attr['heights']
         scale = var_attr['scale_factor']
         dtype = var_attr['dtype']
@@ -155,14 +156,47 @@ class HRRRDir(DirToH5):
                 else:
                     var_data = f.interp_var(var_name, heights)
 
+                if 'temperature' in ds_name:
+                    var_data = temp_K_to_C(var_data)
+
                 var_data *= scale
                 var_data = change_dtype(var_data, dtype)
                 var_data = {h: l.flatten(order=flatten_order)[mask]
                             for h, l in zip(heights, var_data)}
             else:
                 var_data = f[var_name].flatten(order=flatten_order)[mask]
+                if 'temperature' in ds_name:
+                    var_data = temp_K_to_C(var_data)
+
                 var_data *= scale
                 var_data = change_dtype(var_data, dtype)
+
+        return var_data
+
+    @staticmethod
+    def _update_var_data(var_data, data):
+        """
+        Add new data to var_data. If data is a dict append each value to the
+        associated key in var_data, else append to var_data
+
+        Parameters
+        ----------
+        var_data : list | dict
+            List of timestep values or dictionary of lists for each hub-height
+        data : ndarray | dict
+            Vector of variable data for a single time-step or dictionary
+            of vectors at each hub-height
+
+        Returns
+        -------
+        var_data : list | dict
+            Updated var_data with data added
+        """
+        if isinstance(data, dict):
+            for h, d in data.items():
+                var_data[h].append(d)
+        else:
+            var_data.append(data)
 
         return var_data
 
@@ -172,14 +206,12 @@ class HRRRDir(DirToH5):
 
         Parameters
         ----------
-        nc_files : list
-            List of ERA5 .nc file paths to be extracted
-        var : str
-            Desired variable to compute from ERA5 data
-        scale : float
-            Scale factor by which to multiply ERA5 values prior to saving to h5
-        dtype : np.dtype | str
-            dtype to convert scaled values to
+        var_attr : pandas.Series
+            Attribures for variable to be transfered, includes:
+            - HRRR variable name
+            - heights to compute variable at
+            - scale_factor
+            - dtype
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -189,8 +221,9 @@ class HRRRDir(DirToH5):
 
         Returns
         -------
-        var_data : ndarray
-            variable data in timeseries format
+        var_data : ndarray | dict
+            variable data in timeseries format or dictionary of time-series
+            formatted data for each hub-height
         """
         if max_workers is None:
             max_workers = os.cpu_count()
@@ -212,26 +245,18 @@ class HRRRDir(DirToH5):
 
                     for future in futures:
                         data = future.result()
-                        if heights is not None:
-                            for h in heights:
-                                var_data[h].append(data[h])
-                        else:
-                            var_data.append(data)
+                        var_data = self._update_var_data(var_data, data)
             else:
                 for hrrr_file in self._hrrr_files:
                     data = self._compute_var(hrrr_file, var_attr, self._meta,
                                              flatten_order=flatten_order)
-                    if heights is not None:
-                        for h in heights:
-                            var_data[h].append(data[h])
-                    else:
-                        var_data.append(data)
+                    var_data = self._update_var_data(var_data, data)
 
             tt = (time.time() - ts) / 60
             logger.debug('\t - Data for {} extracted in {:.4f} minutes'
                          .format(var_attr.name, tt))
 
-            return np.vstack(var_data)
+            return var_data
         except Exception:
             logger.exception('Error extracting nc data for {}'
                              .format(var_attr.name))
@@ -239,10 +264,16 @@ class HRRRDir(DirToH5):
 
     def transfer(self, var_attr, flatten_order='F', max_workers=None):
         """
-        Transfer timesteps in .nc files with to .h5 file
+        Transfer timesteps in HRRR files with to .h5 file
 
         Parameters
         ----------
+        var_attr : pandas.Series
+            Attribures for variable to be transfered, includes:
+            - HRRR variable name
+            - heights to compute variable at
+            - scale_factor
+            - dtype
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -250,8 +281,8 @@ class HRRRDir(DirToH5):
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
         """
-        var = self._var_attrs.name
-        nc_data = self._extract_var_data(var_attr,
+        var = self._var_attr.name
+        var_data = self._extract_var_data(var_attr,
                                          flatten_order=flatten_order,
                                          max_workers=max_workers)
         transfer_size = self._h5_slice.stop - self._h5_slice.start
