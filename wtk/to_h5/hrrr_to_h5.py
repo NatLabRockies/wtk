@@ -16,8 +16,9 @@ from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import filename_timestamp
 
+from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
-from wtk.utilities import change_dtype
+from wtk.utilities import change_dtype, temp_K_to_C
 from wtk.variable_attributes import default_hrrr_attrs
 
 logger = logging.getLogger(__name__)
@@ -111,9 +112,60 @@ class HRRRDir(DirToH5):
 
         return transfer_files, transfer_slice
 
-    @classmethod
-    def _extract_var_data(cls, hrrr_files, var, scale, dtype,
-                          flatten_order='F', max_workers=None):
+    @staticmethod
+    def _compute_var(hrrr_file, var_attr, meta, flatten_order='F'):
+        """
+        Compute variable from HRRR file
+
+        Parameters
+        ----------
+        hrrr_file : str
+            Path to HRRR .GRIB file to compute variables for
+        var_attr : pandas.Series
+            Attributes for variable to compute: e.g. dtype, scale, heights,
+            name
+        flatten_order : str, optional
+            Order to flatten arrays too, by default 'F'
+
+        Returns
+        -------
+        var_data : ndarray | dict
+            computed variable data, if heights is None var_data is a vector,
+            else a dict with vectors for each height
+        """
+        mask = meta['mask'].values
+        var_name = var_attr.name
+        heights = var_attr['heights']
+        scale = var_attr['scale_factor']
+        dtype = var_attr['dtype']
+        if heights is not None:
+            elev = meta['elevation'].values
+        else:
+            elev = None
+
+        with HRRR(hrrr_file, elevation=elev, order=flatten_order) as f:
+            if heights is not None:
+                if 'wind' in var_name:
+                    wspd, wdir = f.calc_wspd_dir(heights)
+                    if var_name.startswith('windspeed'):
+                        var_data = wspd
+                    else:
+                        var_data = wdir
+                else:
+                    var_data = f.interp_var(var_name, heights)
+
+                var_data *= scale
+                var_data = change_dtype(var_data, dtype)
+                var_data = {h: l.flatten(order=flatten_order)[mask]
+                            for h, l in zip(heights, var_data)}
+            else:
+                var_data = f[var_name].flatten(order=flatten_order)[mask]
+                var_data *= scale
+                var_data = change_dtype(var_data, dtype)
+
+        return var_data
+
+    def _extract_var_data(self, var_attr, flatten_order='F', max_workers=None):
         """
         Extract timeseries variable data from ERA5 .nc files
 
@@ -142,25 +194,42 @@ class HRRRDir(DirToH5):
         if max_workers is None:
             max_workers = os.cpu_count()
 
+        heights = var_attr['heights']
+        if heights is not None:
+            var_data = {h: [] for h in heights}
+        else:
+            var_data = []
+
         try:
             ts = time.time()
             if max_workers > 1:
                 with SpawnProcessPool(max_workers=max_workers) as exe:
-                    futures = [exe.submit(cls._compute_era5_var,
-                                          nc_path, var, scale, dtype,
+                    futures = [exe.submit(self._compute_var,
+                                          hrrr_file,
+                                          var_attr, self._meta,
                                           flatten_order=flatten_order)
-                               for nc_path in nc_files]
+                               for hrrr_file in self._hrrr_files]
 
-                    var_data = [future.result() for future in futures]
+                    for future in futures:
+                        data = future.result()
+                        if heights is not None:
+                            for h in heights:
+                                var_data[h].append(data[h])
+                        else:
+                            var_data.append(data)
             else:
-                var_data = [
-                    cls._compute_era5_var(nc_path, var, scale, dtype,
-                                          flatten_order=flatten_order)
-                    for nc_path in nc_files]
+                for hrrr_file in self._hrrr_files:
+                    data = self._compute_var(hrrr_file, var_attr, self._meta,
+                                             flatten_order=flatten_order)
+                    if heights is not None:
+                        for h in heights:
+                            var_data[h].append(data[h])
+                    else:
+                        var_data.append(data)
 
             tt = (time.time() - ts) / 60
-            logger.debug('\t - nc data from {} extracted in {:.4f} minutes'
-                         .format(var, tt))
+            logger.debug('\t - Data for {} extracted in {:.4f} minutes'
+                         .format(var_attrs.name, tt))
 
             return np.vstack(var_data)
         except Exception:
