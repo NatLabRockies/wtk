@@ -29,7 +29,7 @@ class HRRRDir(DirToH5):
     Class to processes of a single (day) ERA5 directory
     """
 
-    def __init__(self, h5_path, hrrr_dir, var_attrs, status,
+    def __init__(self, h5_path, hrrr_dir, var_attrs, meta, status,
                  suffix='.wrfprsf00.grib2', process_dir=None):
         """
         Parameters
@@ -44,6 +44,7 @@ class HRRRDir(DirToH5):
             Timeseries status
         """
         self._h5_path = h5_path
+        self._meta = meta
         if hrrr_dir.startswith('s3:') and process_dir is None:
             msg = "A 'process_dir' is needed to process files stored on S3!"
             logger.error(msg)
@@ -204,8 +205,7 @@ class HRRRDir(DirToH5):
             ts = time.time()
             if max_workers > 1:
                 with SpawnProcessPool(max_workers=max_workers) as exe:
-                    futures = [exe.submit(self._compute_var,
-                                          hrrr_file,
+                    futures = [exe.submit(self._compute_var, hrrr_file,
                                           var_attr, self._meta,
                                           flatten_order=flatten_order)
                                for hrrr_file in self._hrrr_files]
@@ -229,14 +229,15 @@ class HRRRDir(DirToH5):
 
             tt = (time.time() - ts) / 60
             logger.debug('\t - Data for {} extracted in {:.4f} minutes'
-                         .format(var_attrs.name, tt))
+                         .format(var_attr.name, tt))
 
             return np.vstack(var_data)
         except Exception:
-            logger.exception('Error extracting nc data for {}'.format(var))
+            logger.exception('Error extracting nc data for {}'
+                             .format(var_attr.name))
             raise
 
-    def transfer(self, flatten_order='F', max_workers=None):
+    def transfer(self, var_attr, flatten_order='F', max_workers=None):
         """
         Transfer timesteps in .nc files with to .h5 file
 
@@ -250,11 +251,7 @@ class HRRRDir(DirToH5):
             available cores, if one run in serial, by default None
         """
         var = self._var_attrs.name
-        logger.debug('\t - {} files to be transfered'
-                     .format(len(self._nc_files)))
-        nc_data = self._extract_var_data(self._nc_files, var,
-                                         self._var_attrs['scale'],
-                                         self._var_attrs['dtype'],
+        nc_data = self._extract_var_data(var_attr,
                                          flatten_order=flatten_order,
                                          max_workers=max_workers)
         transfer_size = self._h5_slice.stop - self._h5_slice.start
