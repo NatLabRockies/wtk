@@ -13,7 +13,7 @@ from wtk.check_wrf import CheckWRF
 from wtk.check_wtk import CheckWTK
 from wtk.fill_wtk import FillWTK
 from wtk.to_h5 import (WTKtoH5, NCtoH5, CombineDomains, HubHeighttoH5,
-                       ERA5toH5, QAQC)
+                       ERA5toH5, QAQC, HRRRtoH5)
 from wtk.wrf import WRFLatLons
 from wtk.wrf_to_wtk import (ProcessWRFtoWTK, calc_precip_rate,
                             batch_precip_rate)
@@ -667,6 +667,30 @@ def era5_to_h5(ctx, era5_root, year, time_format):
     except Exception:
         ctx.obj['LOGGER'].exception('Convetion of {} to {} failed!'
                                     .format(era5_root, ctx.obj['H5_PATH']))
+        raise
+
+
+@convert_to_h5.command()
+@click.option('--hrrr_root', '-hrrr', type=click.Path(exists=True),
+              required=True, help="Path to HRRR root directory")
+@click.option('--year', '-y', default=None, type=INT, show_default=True,
+              help='Year to process, if None infer from .h5 file name')
+def hrrr_to_h5(ctx, hrrr_root, year):
+    """
+    Create annual HRRR .h5 timeseries file from HRRR .GRIB files
+    """
+    try:
+        HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
+                     ctx.obj['LAT_LON_PATH'], hrrr_root,
+                     year=year,
+                     var_attr_path=ctx.obj['VAR_ATTR_PATH'],
+                     process_dir=ctx.obj['PROCESS_DIR'],
+                     flatten_order=ctx.obj['FLATTEN_ORDER'],
+                     max_workers=ctx.obj['MAX_WORKERS'],
+                     clobber=ctx.obj['CLOBBER'])
+    except Exception:
+        ctx.obj['LOGGER'].exception('Convetion of {} to {} failed!'
+                                    .format(hrrr_root, ctx.obj['H5_PATH']))
         raise
 
 

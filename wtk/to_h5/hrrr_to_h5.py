@@ -8,7 +8,6 @@ import logging
 import numpy as np
 import os
 import pandas as pd
-import shutil
 import tempfile
 import time
 
@@ -51,7 +50,9 @@ class HRRRDir(DirToH5):
             raise ValueError(msg)
 
         if process_dir:
-            self._process_dir = tempfile.mkdtemp(dir=process_dir)
+            self._process_dir = tempfile.TemporaryDirectory(dir=process_dir)
+        else:
+            self._process_dir = None
 
         self._hrrr_files, self._h5_slice = \
             self._files_to_process(hrrr_dir, status,
@@ -61,6 +62,22 @@ class HRRRDir(DirToH5):
         self._var_attrs = var_attrs
         self._status = status
         logger.debug('\t - Processing {}'.format(hrrr_dir))
+
+    def __enter__(self):
+        """
+        Enter method to allow use of with
+        """
+        return self
+
+    def __exit__(self, type, value, traceback):
+        """
+        Closes dataset on exiting with
+        """
+        if self._process_dir is not None:
+            self._process_dir.cleanup()
+
+        if type is not None:
+            raise
 
     @staticmethod
     def _files_to_process(day_dir, status, suffix='.wrfprsf00.grib2',
@@ -94,7 +111,7 @@ class HRRRDir(DirToH5):
                     fname = os.path.basename(file)
                     src = file
                     file = os.path.join(process_dir, fname)
-                    FS.copy(src, file)
+                    FS.copy(src, file, anon=True)
 
                 transfer_files.append(file)
 
@@ -262,7 +279,29 @@ class HRRRDir(DirToH5):
                              .format(var_attr.name))
             raise
 
-    def transfer(self, var_attr, flatten_order='F', max_workers=None):
+    def _upload_var(self, var_name, var_data):
+        """
+        Upload variable data to h5 file
+
+        Parameters
+        ----------
+        var_name : str
+            Variable to upload data for
+        var_data : ndarray
+            Variable data to upload
+        """
+        transfer_size = self._h5_slice.stop - self._h5_slice.start
+        if len(var_data) != transfer_size:
+            msg = ('{} data length {} does not match number of timesteps to be'
+                   ' transfered {}!'.format(var_name, len(var_data),
+                                            transfer_size))
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        with h5py.File(self._h5_path, 'a') as f:
+            f[var_name][self._h5_slice] = var_data
+
+    def _transfer_var(self, var_attr, flatten_order='F', max_workers=None):
         """
         Transfer timesteps in HRRR files with to .h5 file
 
@@ -281,25 +320,48 @@ class HRRRDir(DirToH5):
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
         """
-        var = self._var_attr.name
+        var_name = var_attr.name
         var_data = self._extract_var_data(var_attr,
-                                         flatten_order=flatten_order,
-                                         max_workers=max_workers)
-        transfer_size = self._h5_slice.stop - self._h5_slice.start
-        if len(nc_data) != transfer_size:
-            msg = ('nc data length {} does not match number of timesteps to be'
-                   ' transfered {}!'.format(len(nc_data), transfer_size))
-            logger.error(msg)
-            raise RuntimeError(msg)
+                                          flatten_order=flatten_order,
+                                          max_workers=max_workers)
 
-        with h5py.File(self._h5_path, 'a') as f:
-            var_ts = f[var]
-            var_ts[self._h5_slice] = nc_data
+        heights = var_attr['heights']
+        if heights is not None:
+            self._upload_var(var_name, np.vstack(var_data))
+        else:
+            var_name = var_name.rstrip('_')
+            for h in heights:
+                h_name = "{}_{}m".format(var_name, h)
+                self._upload_var(h_name, np.vstakc(var_data[h]))
+
+    def transfer(self, flatten_order='F', max_workers=None):
+        """
+        Transfer data for all variables to .h5 file
+
+        Parameters
+        ----------
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        """
+        for var_name, var_attr in self._var_attrs.iterrows():
+            ts = time.time()
+            logger.debug("Transfering {} data to {}"
+                         .format(var_name, self._h5_path))
+            self._transfer_var(var_attr, flatten_order=flatten_order,
+                               max_workers=max_workers)
+            tt = (time.time() - ts) / 60
+            logger.debug('\t- {} processed in {:.4f} minutes'
+                         .format(var_name, tt))
+            log_mem(logger)
 
         self._status.iloc[self._h5_slice] = True
 
     @classmethod
-    def run(cls, h5_path, hrrr_dir, var_attrs, status, flatten_order='F',
+    def run(cls, h5_path, hrrr_dir, var_attrs, meta, status, flatten_order='F',
             max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
@@ -326,16 +388,17 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        day_to_h5 = cls(h5_path, hrrr_dir, var_attrs, status)
-        day_to_h5.transfer(flatten_order=flatten_order,
-                           max_workers=max_workers)
+        with cls(h5_path, hrrr_dir, var_attrs, meta, status) as day_to_h5:
+            day_to_h5.transfer(flatten_order=flatten_order,
+                               max_workers=max_workers)
+            status = day_to_h5._status
 
-        return day_to_h5._status
+        return status
 
 
-class ERA5toH5(BaseToH5):
+class HRRRtoH5(BaseToH5):
     """
-    Class to handle the extraction of ERA5 .nc data into time-series .h5 format
+    Class to handle the extraction of HRRR data into time-series .h5 format
     for a single year
     """
     DEFAULT_ATTRS = default_hrrr_attrs
@@ -349,9 +412,9 @@ class ERA5toH5(BaseToH5):
         h5_path : str
             Path to .h5 file
         meta_path : str
-            Path to ERA5 meta data/mask
+            Path to HRRR meta data/mask
         lat_lon_path : str
-            Path to .nc file containing ERA5 lat and lon arrays
+            Path to .nc file containing HRRR lat and lon arrays
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -373,6 +436,7 @@ class ERA5toH5(BaseToH5):
                          var_attr_path=var_attr_path,
                          process_dir=process_dir,
                          flatten_order=flatten_order)
+        self._meta_df = pd.read_csv(meta_path)
 
     @staticmethod
     def extract_lat_lon(lat_lon_path, flatten_order='F'):
@@ -392,18 +456,16 @@ class ERA5toH5(BaseToH5):
             2d array of lat lon coordinates
         """
         # Extract lat, lon from .nc file
-        with WRF(lat_lon_path) as wrf_data:
-            lat, lon = wrf_data.get_lat_lon
+        with HRRR(lat_lon_path) as f:
+            lat, lon = f.get_lat_lon
 
-        lon = np.where(lon > 180, lon - 360, lon)
-        lon, lat = np.meshgrid(lon, lat)
         lat = lat.flatten(flatten_order)
         lon = lon.flatten(flatten_order)
         lat_lon = np.dstack((lat, lon))[0]
 
         return lat_lon
 
-    def process_dir(self, nc_dir, time_format='%Y_%m_%d', max_workers=None):
+    def process_dir(self, hrrr_dir, max_workers=None):
         """
         Extract ERA5 .nc files from directory and load into .h5 file
 
@@ -418,38 +480,25 @@ class ERA5toH5(BaseToH5):
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
         """
-        dir_name = os.path.basename(nc_dir)
-        logger.info('- Processing {}'.format(dir_name))
+        logger.info('- Processing {}'.format(hrrr_dir))
         ts = time.time()
-        for var, var_attrs in self._var_attrs.iterrows():
-            tv = time.time()
-            status = self.status
-            logger.info('\t- Processing {}'.format(var))
-            status = ERA5Dir.run(self._h5_path, nc_dir, var_attrs, status,
-                                 time_format=time_format,
-                                 flatten_order=self._flatten_order,
-                                 max_workers=max_workers)
-            tvt = (time.time() - tv) / 60
-            logger.debug('\t- {} processed in {:.4f} minutes'
-                         .format(var, tvt))
-            log_mem(logger)
+        status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
+                             self._meta_df, self.status,
+                             flatten_order=self._flatten_order,
+                             max_workers=max_workers)
 
         tt = (time.time() - ts) / 3600
-        logger.info('- {}, processed in {:.4f} hours'.format(dir_name, tt))
+        logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
         self.status = status
 
-    def to_h5(self, era5_root, time_format='%Y_%m_%d', max_workers=None,
-              clobber=False):
+    def to_h5(self, hrrr_root, max_workers=None, clobber=False):
         """
         Process ERA5 .nc files into annual .h5
 
         Parameters
         ----------
-        era5_root : str
-            Path to ERA5 root directory containing monthly sub-directories
-        time_format : str, optional
-            Time format in .nc filenames to parse out,
-            by default '%Y-%m-%d_%H_%M_%S'
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -457,26 +506,24 @@ class ERA5toH5(BaseToH5):
             Delete .h5 file if it exists and re-create, by default False
         """
         self.create_h5(version=None, clobber=clobber)
-
-        for m in list(range(1, 13)):
-            month = '{:02d}'.format(m)
-            month_dir = os.path.join(era5_root, month)
+        # pylint: disable=no-member
+        for day in np.unique(self._time_index.date):
+            day = day.strftime('%Y%m%d')
+            day_dir = 'hrrr.{}/conus'.format(day)
+            day_dir = os.path.join(hrrr_root, day_dir)
             try:
-                self.process_dir(month_dir,
-                                 time_format=time_format,
-                                 max_workers=max_workers)
+                self.process_dir(day_dir, max_workers=max_workers)
             except Exception:
                 logger.exception('- Error processing {}'
-                                 .format(month))
+                                 .format(day))
                 raise
 
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path, lat_lon_path, era5_root,
+    def run(cls, h5_path, meta_path, lat_lon_path, hrrr_root,
             year=None, var_attr_path=None, process_dir=None,
-            flatten_order='F', time_format='%Y_%m_%d',
-            max_workers=None, clobber=False):
+            flatten_order='F', max_workers=None, clobber=False):
         """
         Create annual ERA5 .h5 file
 
@@ -488,8 +535,8 @@ class ERA5toH5(BaseToH5):
             Path to ERA5 meta data/mask
         lat_lon_path : str
             Path to .nc file containing ERA5 lat and lon arrays
-        era5_root : str
-            Path to ERA5 root directory containing monthly sub-directories
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -505,9 +552,6 @@ class ERA5toH5(BaseToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
-        time_format : str, optional
-            Time format in .nc filenames to parse out,
-            by default '%Y-%m-%d_%H_%M_%S'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -515,13 +559,12 @@ class ERA5toH5(BaseToH5):
             Delete .h5 file if it exists and re-create, by default False
         """
         logger.info('Processing {} to {}:'
-                    .format(era5_root, h5_path))
+                    .format(hrrr_root, h5_path))
         yeartoH5 = cls(h5_path, meta_path, lat_lon_path, year=year,
                        var_attr_path=var_attr_path, process_dir=process_dir,
                        flatten_order=flatten_order)
 
         ts = time.time()
-        yeartoH5.to_h5(era5_root, time_format=time_format,
-                       max_workers=max_workers, clobber=clobber)
+        yeartoH5.to_h5(hrrr_root, max_workers=max_workers, clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
