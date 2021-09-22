@@ -769,9 +769,20 @@ class WRFHeights(WRF):
 
         Returns
         -------
-        ndarray
+        list
         """
         return self._heights
+
+    @property
+    def interp_heights(self):
+        """
+        Hub-heights at which to interp variables
+
+        Returns
+        -------
+        list
+        """
+        return [h for h in self.heights if h != self.MIN_HEIGHT]
 
     @property
     def sub_heights(self):
@@ -782,8 +793,7 @@ class WRFHeights(WRF):
         -------
         list
         """
-        sub_heights = [h for h in self.heights
-                       if self.MIN_HEIGHT < h < self._min_h]
+        sub_heights = [h for h in self.interp_heights if h < self._min_h]
         if all(h in sub_heights for h in self.heights):
             msg = ('The height above ground level at the lowest pressure '
                    'level ({}) is > all requested heights: {}!'
@@ -1064,7 +1074,7 @@ class Pressure(WRFHeights):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Calculate pressure (Pa)
         P_h = self.pressure
 
@@ -1135,7 +1145,7 @@ class Temperature(WRFHeights):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Calculate temperature (K)
         T_h = self.temperature
 
@@ -1565,7 +1575,7 @@ class WindSpeedDir(WRFHeights):
         """
         Interpolate wind vectors (U and V)to desired hub-heights
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
 
         U_h = self.array_unstagger(self['U'], axis=-1)
         V_h = self.array_unstagger(self['V'], axis=-2)
@@ -1678,7 +1688,7 @@ class VirticalWindSpeed(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Extract W
         W_h = self.array_unstagger(self['W'], axis=-3)
 
@@ -1785,7 +1795,7 @@ class QVAPOR(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Extract QVAPOR
         Q_h = self['QVAPOR']
 
