@@ -187,6 +187,12 @@ def generate_wtk_attrs(var_attrs):
         return pd.Series(val, index=['missing_value', '_FillValue'])
 
     wtk_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
+
+    cols = ['names', 'dimensions', 'dtype', 'long_name', 'units',
+            'range_after_scale_and_offset']
+    msg = f"{cols} keys are needed for each variable in 'var_attrs'"
+    assert set(cols).issubset(wtk_var_attrs.columns), msg
+
     col = 'range_after_scale_and_offset'
     scale_offset = wtk_var_attrs[col].apply(scale_offset)
     wtk_var_attrs[['scale_factor', 'add_offset']] = scale_offset
@@ -212,6 +218,7 @@ def generate_h5_attrs(var_attrs):
     h5_var_attrs : pandas.DataFrame
         DataFrame of h5 variable attributes
     """
+
     h5_var_attrs = pd.DataFrame(columns=['dtype', 'scale', 'units'])
     for v, attrs in deepcopy(var_attrs).items():
         if 'heights' in attrs:
@@ -220,6 +227,10 @@ def generate_h5_attrs(var_attrs):
                 h5_var_attrs.loc[v_name] = attrs
         else:
             h5_var_attrs.loc[v] = attrs
+
+    cols = ['heights', 'dtype', 'scale', 'units']
+    msg = f"{cols} keys are needed for each variable in 'var_attrs'"
+    assert set(cols).issubset(h5_var_attrs.columns), msg
 
     return h5_var_attrs
 
@@ -293,16 +304,29 @@ def default_era5_attrs():
     return generate_h5_attrs(ERA5_VARS)
 
 
-HRRR_VARS = {'relativehumidity': {'heights': [2],
-                                  'dtype': 'uint16',
-                                  'scale': 100.0,
-                                  'units': 'percent'},
-             'pressure': {'heights': [0, 100, 200],
-                          'dtype': 'uint16',
-                          'scale': 0.1,
-                          'units': 'Pa'},
-             'temperature': {'heights': [2, 40, 60, 80, 100, 120,
+HRRR_VARS = {'relativehumidity_2m': {'heights': None,
+                                     'hrrr_name': 'RH_P0_L103_GLC0',
+                                     'dtype': 'uint16',
+                                     'scale': 100.0,
+                                     'units': 'percent'},
+             'specifichumidity_2m': {'heights': None,
+                                     'hrrr_name': 'SPFH_P0_L103_GLC0',
+                                     'dtype': 'uint16',
+                                     'scale': 100.0,
+                                     'units': 'kg kg-1'},
+             'pressure_0m': {'heights': None,
+                             'hrrr_name': 'PRES_P0_L1_GLC0',
+                             'dtype': 'int16',
+                             'scale': 100.0,
+                             'units': 'C'},
+             'temperature_2m': {'heights': None,
+                                'hrrr_name': 'TMP_P0_L103_GLC0',
+                                'dtype': 'uint16',
+                                'scale': 0.1,
+                                'units': 'Pa'},
+             'temperature': {'heights': [40, 60, 80, 100, 120,
                                          140, 160, 180, 200],
+                             'hrrr_name': 'TMP_P0_L100_GLC0',
                              'dtype': 'int16',
                              'scale': 100.0,
                              'units': 'C'},
@@ -318,6 +342,30 @@ HRRR_VARS = {'relativehumidity': {'heights': [2],
                            'units': 'm s-1'}}
 
 
+def generate_hrrr_attrs(var_attrs):
+    """
+    Generate h5 variable attribues table
+
+    Parameters
+    ----------
+    var_attrs : dict
+        Variable attribute dictionary with:
+        heights, dtype, scale, units
+
+    Returns
+    -------
+    h5_var_attrs : pandas.DataFrame
+        DataFrame of h5 variable attributes
+    """
+    cols = ['heights', 'hrrr_name', 'dtype', 'scale', 'units']
+    hrrr_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
+
+    msg = f"{cols} keys are needed for each variable in 'var_attrs'"
+    assert set(cols).issubset(hrrr_var_attrs.columns), msg
+
+    return hrrr_var_attrs
+
+
 def default_hrrr_attrs():
     """
     Generate DataFrame of default HRRR variables to convert to .h5 format and
@@ -327,7 +375,7 @@ def default_hrrr_attrs():
     -------
     'Pandas.DataFrame'
         Timeseries .h5 variable attributes
-        - [variable_names, dtype, scale, units]
+        - [ds_name, heights, hrrr_name, dtype, scale, units]
     """
 
-    return generate_h5_attrs(HRRR_VARS)
+    return generate_hrrr_attrs(HRRR_VARS)
