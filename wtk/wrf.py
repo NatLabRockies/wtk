@@ -1282,7 +1282,15 @@ class WindSpeedDir(WRFHeights):
         else:
             self._height_arr = height_arr
 
-        self._min_h = np.ceil(self.height_arr[0, 0].max())
+        if len(self.height_arr.shape) == 4:
+            self._min_h = np.ceil(self.height_arr[0, 0].max())
+        elif len(self.height_arr.shape) == 3:
+            self._min_h = np.ceil(self.height_arr[0].max())
+        else:
+            msg = ("'height_arr' must have 3 or 4 dimensions but has {} "
+                   "dimensions!".format(len(self.height_arr.shape)))
+            logger.error(msg)
+            raise ValueError(msg)
 
         self._lat_lons = self._get_lat_lon(lat_lon=lat_lon)
 
