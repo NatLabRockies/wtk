@@ -164,9 +164,9 @@ class HRRRDir(DirToH5):
 
         with HRRR(hrrr_file, elevation=elev, order=flatten_order) as f:
             if heights is not None:
-                if 'wind' in var_name:
+                if 'wind' in ds_name:
                     wspd, wdir = f.calc_wspd_dir(heights)
-                    if var_name.startswith('windspeed'):
+                    if ds_name.startswith('windspeed'):
                         var_data = wspd
                     else:
                         var_data = wdir
