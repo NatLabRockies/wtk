@@ -38,6 +38,7 @@ class WRF:
     """
     Class object to investigate WRF output files and extract WTK variables
     """
+
     def __init__(self, path_in, timestep=None):
         """
         Producess new class instance and imports netCDF dataset.
@@ -568,6 +569,7 @@ class WRFLatLons(WRF):
     """
     Extract WRF Lat Lons and other static variables
     """
+
     def __init__(self, path_in, path_out, timestep=None):
         """
         Producess new class instance and imports netCDF dataset.
@@ -714,8 +716,9 @@ class WRFHeights(WRF):
         """
         Parameters
         ----------
-        dataset : netCDF4.Dataset
-            Open .nc Dataset object for WRF .nc file to compute variables from
+        dataset : str | netCDF4.Dataset
+            Path to WRF netCDF file or Open .nc Dataset object for WRF .nc
+            file to compute variables from
         heights : list
             List of hub-heights to compute variables at
         timestep : int, optional
@@ -728,25 +731,34 @@ class WRFHeights(WRF):
             If string, path to .nc file with HGT array else ndarray of HGT
             data, by default None
         """
-        # pylint: disable=no-member
-        self._dataset = dataset
-        self._variables = None
-        self._dimensions = None
+        if isinstance(dataset, str):
+            super().__init__(dataset, timestep=timestep)
+        else:
+            self._dataset = dataset
+            self._variables = None
+            self._dimensions = None
+            if isinstance(timestep, int):
+                timestep = [timestep]
+
+            self._timestep = timestep
+
         self._heights = self._check_heights(heights)
-        if isinstance(timestep, int):
-            timestep = [timestep]
-
-        self._timestep = timestep
-
         if height_arr is None:
             self._height_arr = self.calc_height(hgt_in=hgt_in)
         else:
             self._height_arr = height_arr
 
-        self._min_h = np.ceil(self.height_arr[0, 0].max())
+        if len(self.height_arr.shape) == 4:
+            self._min_h = np.ceil(self.height_arr[0, 0].max())
+        elif len(self.height_arr.shape) == 3:
+            self._min_h = np.ceil(self.height_arr[0].max())
+        else:
+            msg = ("'height_arr' must have 3 or 4 dimensions but has {} "
+                   "dimensions!".format(len(self.height_arr.shape)))
+            logger.error(msg)
+            raise ValueError(msg)
 
         self._arr = None
-        self._calc()
 
     def __repr__(self):
         return '{} for {}' .format(self.__class__.__name__,
@@ -759,9 +771,20 @@ class WRFHeights(WRF):
 
         Returns
         -------
-        ndarray
+        list
         """
         return self._heights
+
+    @property
+    def interp_heights(self):
+        """
+        Hub-heights at which to interp variables
+
+        Returns
+        -------
+        list
+        """
+        return [h for h in self.heights if h != self.MIN_HEIGHT]
 
     @property
     def sub_heights(self):
@@ -772,7 +795,7 @@ class WRFHeights(WRF):
         -------
         list
         """
-        sub_heights = [h for h in self.heights if h < self._min_h]
+        sub_heights = [h for h in self.interp_heights if h < self._min_h]
         if all(h in sub_heights for h in self.heights):
             msg = ('The height above ground level at the lowest pressure '
                    'level ({}) is > all requested heights: {}!'
@@ -995,7 +1018,7 @@ class WRFHeights(WRF):
 
         return self.array_unstagger(array_in, axis)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate variable at desired hub-heights
         """
@@ -1029,6 +1052,7 @@ class WRFHeights(WRF):
         """
         wrf = cls(dataset, heights, timestep=timestep, height_arr=height_arr,
                   hgt_in=hgt_in)
+        wrf.calc()
 
         return wrf.arr
 
@@ -1052,7 +1076,7 @@ class Pressure(WRFHeights):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Calculate pressure (Pa)
         P_h = self.pressure
 
@@ -1087,7 +1111,7 @@ class Pressure(WRFHeights):
         else:
             self.arr = self.interp3D(P_h, self.height_arr, heights)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
@@ -1123,7 +1147,7 @@ class Temperature(WRFHeights):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Calculate temperature (K)
         T_h = self.temperature
 
@@ -1158,7 +1182,7 @@ class Temperature(WRFHeights):
         else:
             self.arr = self.interp3D(T_h, self.height_arr, heights)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
@@ -1247,8 +1271,9 @@ class WindSpeedDir(WRFHeights):
         """
         Parameters
         ----------
-        dataset : netCDF4.Dataset
-            Open .nc Dataset object for WRF .nc file to compute variables from
+        dataset : str | netCDF4.Dataset
+            Path to WRF netCDF file or Open .nc Dataset object for WRF .nc
+            file to compute variables from
         heights : list
             List of hub-heights to compute variables at
         timestep : int, optional
@@ -1261,28 +1286,37 @@ class WindSpeedDir(WRFHeights):
             Path to .nc file with lat, lon and HGT arrays,
             by default None
         """
-        # pylint: disable=no-member
-        self._dataset = dataset
-        self._variables = None
-        self._dimensions = None
-        self._heights = self._check_heights(heights)
-        if timestep is None:
-            self._timestep = None
+        if isinstance(dataset, str):
+            super().__init__(dataset, timestep=timestep)
         else:
-            self._timestep = [timestep]
+            self._dataset = dataset
+            self._variables = None
+            self._dimensions = None
+            if isinstance(timestep, int):
+                timestep = [timestep]
 
+            self._timestep = timestep
+
+        self._heights = self._check_heights(heights)
         if height_arr is None:
             self._height_arr = self.calc_height(hgt_in=lat_lon)
         else:
             self._height_arr = height_arr
 
-        self._min_h = np.ceil(self.height_arr[0, 0].max())
+        if len(self.height_arr.shape) == 4:
+            self._min_h = np.ceil(self.height_arr[0, 0].max())
+        elif len(self.height_arr.shape) == 3:
+            self._min_h = np.ceil(self.height_arr[0].max())
+        else:
+            msg = ("'height_arr' must have 3 or 4 dimensions but has {} "
+                   "dimensions!".format(len(self.height_arr.shape)))
+            logger.error(msg)
+            raise ValueError(msg)
 
         self._lat_lons = self._get_lat_lon(lat_lon=lat_lon)
 
         self._U = None
         self._V = None
-        self._calc()
 
     @property
     def U(self):
@@ -1543,7 +1577,7 @@ class WindSpeedDir(WRFHeights):
         """
         Interpolate wind vectors (U and V)to desired hub-heights
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
 
         U_h = self.array_unstagger(self['U'], axis=-1)
         V_h = self.array_unstagger(self['V'], axis=-2)
@@ -1592,7 +1626,7 @@ class WindSpeedDir(WRFHeights):
             self.U = self.interp3D(U_h, self.height_arr, heights)
             self.V = self.interp3D(V_h, self.height_arr, heights)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate wind vectors (U and V) at desired hub-heights (m)
         """
@@ -1630,6 +1664,7 @@ class WindSpeedDir(WRFHeights):
         """
         wrf = cls(dataset, heights, timestep=timestep, height_arr=height_arr,
                   lat_lon=lat_lon)
+        wrf.calc()
 
         return wrf.wind_speed_dir
 
@@ -1655,7 +1690,7 @@ class VirticalWindSpeed(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Extract W
         W_h = self.array_unstagger(self['W'], axis=-3)
 
@@ -1690,7 +1725,7 @@ class VirticalWindSpeed(WRFHeights):
         else:
             self.arr = self.interp3D(W_h, self.height_arr, heights)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
@@ -1734,7 +1769,7 @@ class TKE(WRFHeights):
         del src
         gc.collect()
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate turbulent kinetic energy at desired hub-heights (m)
         """
@@ -1762,7 +1797,7 @@ class QVAPOR(WRFHeights):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        heights = self.heights.copy()
+        heights = self.interp_heights.copy()
         # Extract QVAPOR
         Q_h = self['QVAPOR']
 
@@ -1797,7 +1832,7 @@ class QVAPOR(WRFHeights):
         else:
             self.arr = self.interp3D(Q_h, self.height_arr, heights)
 
-    def _calc(self):
+    def calc(self):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
