@@ -455,9 +455,10 @@ class HRRRtoH5(BaseToH5):
         lat_lon : ndarray
             2d array of lat lon coordinates
         """
-        # Extract lat, lon from .nc file
-        with HRRR(lat_lon_path) as f:
-            lat, lon = f.get_lat_lon
+        # Extract lat, lon from .h5 file
+        with h5py.File(lat_lon_path, mode='r') as f:
+            lat = f['latitude'][...]
+            lon = f['longitude'][...]
 
         lat = lat.flatten(flatten_order)
         lon = lon.flatten(flatten_order)
