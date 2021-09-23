@@ -11,7 +11,7 @@ import pandas as pd
 import tempfile
 import time
 
-from rex.rechunk_h5.chunk_size import ArrayChunkSize
+from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
 from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import parse_timestamp
@@ -506,13 +506,98 @@ class HRRRtoH5(BaseToH5):
 
         return lat_lon
 
-    def _create_fill_flag(self):
+    @classmethod
+    def _init_var(cls, h5_file, var, shape, var_attrs):
         """
-        Create fill_flag dataset
+        Initialize variable dataset in h5_file
+
+        Parameters
+        ----------
+        h5_file : h5py.File
+            Open h5py File instance, must be writable
+        var : str
+            Name of variable/dataset
+        shape : tuple
+            Variable/dataset shape
+        var_attrs : pandas.Series
+            Variable attributes, dtype, scale, units, etc.
         """
-        fill_flag = np.zeros(len(self.time_index), dtype='uint8')
-        chunks = ArrayChunkSize.compute(fill_flag)
-        with h5py.File(self._h5_path, 'a') as h5_file:
+        fill_value = cls._get_fillvalue(var_attrs['dtype'])
+        if 'chunks' in var_attrs:
+            chunks = var_attrs['chunks']
+        else:
+            chunks = TimeseriesChunkSize.compute(cls.var_shape,
+                                                 var_attrs['dtype'])
+
+        var_set = h5_file.create_dataset(var, shape=shape,
+                                         dtype=var_attrs['dtype'],
+                                         fillvalue=fill_value,
+                                         chunks=chunks)
+
+        var_set.attrs['scale_factor'] = var_attrs['scale']
+        var_set.attrs['units'] = var_attrs['units']
+        var_set.attrs['fill_value'] = fill_value
+        logger.info('- {} initialized'.format(var))
+        logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                     .format(var_set.shape, var_set.dtype, chunks))
+
+    def create_h5(self, version=None, clobber=False):
+        """
+        Initialize .h5 file
+
+        Parameters
+        ----------
+        version : str, optional
+            Global version attribute, by default None
+        """
+        if os.path.exists(self._h5_path):
+            if clobber:
+                self._clobber(self._h5_path)
+            else:
+                msg = ('{} already exists! To re-create set "clobber=True"'
+                       .format(self._h5_path))
+                logger.error(msg)
+                raise FileExistsError(msg)
+
+        with h5py.File(self._h5_path, 'w-') as h5_file:
+            logger.info('- Creating {}:'.format(self._h5_path))
+            if version:
+                h5_file.attrs['version'] = version
+
+            time_index = self.time_index
+            chunks = ArrayChunkSize.compute(time_index)
+            h5_file.create_dataset('time_index',
+                                   shape=time_index.shape,
+                                   dtype=time_index.dtype,
+                                   chunks=chunks,
+                                   data=time_index)
+            logger.info('- time_index created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(time_index.shape, time_index.dtype, chunks))
+
+            chunks = ArrayChunkSize.compute(self.meta)
+            h5_file.create_dataset('meta',
+                                   shape=self.meta.shape,
+                                   dtype=self.meta.dtype,
+                                   chunks=chunks,
+                                   data=self.meta)
+            logger.info('- meta created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(self.meta.shape, self.meta.dtype, chunks))
+
+            coords = self.coordinates
+            chunks = ArrayChunkSize.compute(coords)
+            h5_file.create_dataset('coordinates',
+                                   shape=coords.shape,
+                                   dtype=coords.dtype,
+                                   chunks=chunks,
+                                   data=coords)
+            logger.info('- coordinates created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(coords.shape, coords.dtype, chunks))
+
+            fill_flag = np.zeros(len(self.time_index), dtype='uint8')
+            chunks = ArrayChunkSize.compute(fill_flag)
             h5_file.create_dataset('fill_flag',
                                    shape=fill_flag.shape,
                                    dtype=fill_flag.dtype,
@@ -521,6 +606,17 @@ class HRRRtoH5(BaseToH5):
             logger.info('- fill_flag created')
             logger.debug('\t- shape = {}, dtype={}, chunks={}'
                          .format(fill_flag.shape, fill_flag.dtype, chunks))
+
+            for var, var_attrs in self._var_attrs.iterrows():
+                heights = var_attrs['heights']
+                if heights is None:
+                    self._init_var(h5_file, var, self.var_shape, var_attrs)
+                else:
+                    var_name = var.rstrip('_')
+                    for h in heights:
+                        h_name = "{}_{}m".format(var_name, h)
+                        self._init_var(h5_file, h_name, self.var_shape,
+                                       var_attrs)
 
     def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
                     max_workers=None):
@@ -573,7 +669,6 @@ class HRRRtoH5(BaseToH5):
             Delete .h5 file if it exists and re-create, by default False
         """
         self.create_h5(version=None, clobber=clobber)
-        self._create_fill_flag()
         # pylint: disable=no-member
         for day in np.unique(self._time_index.date):
             day = day.strftime('%Y%m%d')
