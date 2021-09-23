@@ -11,6 +11,7 @@ import pandas as pd
 import tempfile
 import time
 
+from rex.rechunk_h5.chunk_size import ArrayChunkSize
 from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
 from rex.utilities.utilities import parse_timestamp
@@ -61,7 +62,7 @@ class HRRRDir(DirToH5):
         else:
             self._tmp_dir = None
 
-        self._hrrr_files, self._h5_slice = \
+        self._hrrr_files, self._h5_slice, self._fill_flag = \
             self._files_to_process(hrrr_dir, status,
                                    suffix=suffix,
                                    tmp_dir=tmp_dir)
@@ -110,6 +111,8 @@ class HRRRDir(DirToH5):
             List of file paths to transfer to .h5 timeseries
         transfer_slice : slice
             List slice in .h5 timeseries that correspond to transfer_files
+        fill_flag : ndarray
+            Vector of fill_flag values to update
         """
         transfer_files = {}
         for file in FS(day_dir, anon=True).ls():
@@ -131,19 +134,22 @@ class HRRRDir(DirToH5):
         e = s + pd.Timedelta('1d')
         file_times = pd.date_range(s, e, freq='h', closed='left')
 
-        if len(transfer_files) != len(file_times):
-            hrs = np.arange(24)
+        if len(transfer_files) < len(file_times):
+            hrs = np.arange(len(file_times))
             missing = ~np.isin(hrs, list(transfer_files.keys()))
-            missing = hrs[missing]
+            missing_hrs = hrs[missing]
+            fill_flag = missing.astype('uint8')
             msg = ('The following hours were missing from {} and will be '
-                   'filled in: {}'.format(day_dir, missing))
+                   'filled in: {}'.format(day_dir, missing_hrs))
             logger.warning(msg)
-            for hr in missing:
+            for hr in missing_hrs:
                 fill_hr = hr - 1 if hr > 0 else 1
                 src = transfer_files[fill_hr]
                 dst = src.replace(f't{fill_hr:02d}z', f't{hr:02d}z')
                 FS.copy(src, dst)
                 transfer_files[hr] = dst
+        else:
+            fill_flag = np.zeros(len(file_times), dtype='uint8')
 
         transfer_files = [transfer_files[hr] for hr in sorted(transfer_files)]
         time_index = status.index
@@ -151,7 +157,7 @@ class HRRRDir(DirToH5):
         transfer_pos = np.where(np.in1d(time_index, file_times))[0]
         transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
 
-        return transfer_files, transfer_slice
+        return transfer_files, transfer_slice, fill_flag
 
     @staticmethod
     def _compute_var(hrrr_file, var_attr, meta, flatten_order='F'):
@@ -382,6 +388,9 @@ class HRRRDir(DirToH5):
             log_mem(logger)
 
         self._status.iloc[self._h5_slice] = True
+        with h5py.File(self._h5_path, 'a') as f:
+            logger.debug('\t- fill_flag updated')
+            f['fill_flag'][self._h5_slice] = self._fill_flag
 
     @classmethod
     def run(cls, h5_path, hrrr_dir, var_attrs, meta, status,
@@ -497,6 +506,22 @@ class HRRRtoH5(BaseToH5):
 
         return lat_lon
 
+    def _create_fill_flag(self):
+        """
+        Create fill_flag dataset
+        """
+        fill_flag = np.zeros(len(self.time_index), dtype='uint8')
+        chunks = ArrayChunkSize.compute(fill_flag)
+        with h5py.File(self._h5_path, 'a') as h5_file:
+            h5_file.create_dataset('fill_flag',
+                                   shape=fill_flag.shape,
+                                   dtype=fill_flag.dtype,
+                                   chunks=chunks,
+                                   data=fill_flag)
+            logger.info('- fill_flag created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(fill_flag.shape, fill_flag.dtype, chunks))
+
     def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
                     max_workers=None):
         """
@@ -548,6 +573,7 @@ class HRRRtoH5(BaseToH5):
             Delete .h5 file if it exists and re-create, by default False
         """
         self.create_h5(version=None, clobber=clobber)
+        self._create_fill_flag()
         # pylint: disable=no-member
         for day in np.unique(self._time_index.date):
             day = day.strftime('%Y%m%d')
