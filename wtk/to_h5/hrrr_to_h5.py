@@ -526,8 +526,7 @@ class HRRRtoH5(BaseToH5):
         if 'chunks' in var_attrs:
             chunks = var_attrs['chunks']
         else:
-            chunks = TimeseriesChunkSize.compute(cls.var_shape,
-                                                 var_attrs['dtype'])
+            chunks = TimeseriesChunkSize.compute(shape, var_attrs['dtype'])
 
         var_set = h5_file.create_dataset(var, shape=shape,
                                          dtype=var_attrs['dtype'],
