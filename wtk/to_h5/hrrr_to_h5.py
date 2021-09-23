@@ -164,7 +164,7 @@ class HRRRDir(DirToH5):
         var_name = var_attr['hrrr_name']
         ds_name = var_attr.name
         heights = var_attr['heights']
-        scale = var_attr['scale_factor']
+        scale = var_attr['scale']
         dtype = var_attr['dtype']
         if heights is not None:
             elev = meta['elevation'].values
@@ -236,7 +236,7 @@ class HRRRDir(DirToH5):
             Attribures for variable to be transfered, includes:
             - HRRR variable name
             - heights to compute variable at
-            - scale_factor
+            - scale factor
             - dtype
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
@@ -320,7 +320,7 @@ class HRRRDir(DirToH5):
             Attribures for variable to be transfered, includes:
             - HRRR variable name
             - heights to compute variable at
-            - scale_factor
+            - scale factor
             - dtype
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
@@ -438,7 +438,7 @@ class HRRRtoH5(BaseToH5):
             file path, by default None
         var_attr_path : str, optional
             Path to json file with variable attribute data:
-            (name, dtype, scale_factor, units)
+            (name, dtype, scale factor, units)
             This file defines which variables to transfer to .h5 file.
             If none use default attributes in ERA5.variable_attributes,
             by default None
@@ -572,7 +572,7 @@ class HRRRtoH5(BaseToH5):
             file path, by default None
         var_attr_path : str, optional
             Path to json file with variable attribute data:
-            (name, dtype, scale_factor, units)
+            (name, dtype, scale factor, units)
             This file defines which variables to transfer to .h5 file.
             If none use default attributes in ERA5.variable_attributes,
             by default None
