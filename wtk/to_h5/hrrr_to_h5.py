@@ -29,7 +29,7 @@ class HRRRDir(DirToH5):
     """
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta, status,
-                 suffix='.wrfprsf00.grib2', process_dir=None):
+                 suffix='.wrfprsf00.grib2', tmp_dir=None):
         """
         Parameters
         ----------
@@ -39,25 +39,32 @@ class HRRRDir(DirToH5):
             HRRR .grib directory to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta : pandas.DataFrame
+            Site meta data dataframe with mask column
         status : pandas.DateFrame
             Timeseries status
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
         """
         self._h5_path = h5_path
         self._meta = meta
-        if hrrr_dir.startswith('s3:') and process_dir is None:
-            msg = "A 'process_dir' is needed to process files stored on S3!"
+        if hrrr_dir.startswith('s3:') and tmp_dir is None:
+            msg = "A 'tmp_dir' is needed to process files stored on S3!"
             logger.error(msg)
             raise ValueError(msg)
 
-        if process_dir:
-            self._process_dir = tempfile.TemporaryDirectory(dir=process_dir)
+        if tmp_dir:
+            self._tmp_dir = tempfile.TemporaryDirectory(dir=tmp_dir)
         else:
-            self._process_dir = None
+            self._tmp_dir = None
 
         self._hrrr_files, self._h5_slice = \
             self._files_to_process(hrrr_dir, status,
                                    suffix=suffix,
-                                   process_dir=process_dir)
+                                   tmp_dir=tmp_dir)
 
         self._var_attrs = var_attrs
         self._status = status
@@ -73,15 +80,15 @@ class HRRRDir(DirToH5):
         """
         Closes dataset on exiting with
         """
-        if self._process_dir is not None:
-            self._process_dir.cleanup()
+        if self._tmp_dir is not None:
+            self._tmp_dir.cleanup()
 
         if type is not None:
             raise
 
     @staticmethod
     def _files_to_process(day_dir, status, suffix='.wrfprsf00.grib2',
-                          process_dir=None):
+                          tmp_dir=None):
         """
         Find HRRR .grib files in day_dir
 
@@ -91,9 +98,11 @@ class HRRRDir(DirToH5):
             Path to HRRR file directory for a single day
         status : pandas.DataFrame
             DataFrame with timeseries status
-        time_format : str, optional
-            Time format in .nc filenames to parse out,
-            by default '%Y_%m_%d'
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
 
         Returns
         -------
@@ -106,11 +115,11 @@ class HRRRDir(DirToH5):
         for file in FS(day_dir, anon=True).ls():
             if file.endswith(suffix):
                 if file.startswith('s3:'):
-                    msg = 'process_dir is needed to process files on S3!'
-                    assert process_dir, msg
+                    msg = 'tmp_dir is needed to process files on S3!'
+                    assert tmp_dir, msg
                     fname = os.path.basename(file)
                     src = file
-                    file = os.path.join(process_dir, fname)
+                    file = os.path.join(tmp_dir, fname)
                     FS.copy(src, file, anon=True)
 
                 transfer_files.append(file)
@@ -361,7 +370,8 @@ class HRRRDir(DirToH5):
         self._status.iloc[self._h5_slice] = True
 
     @classmethod
-    def run(cls, h5_path, hrrr_dir, var_attrs, meta, status, flatten_order='F',
+    def run(cls, h5_path, hrrr_dir, var_attrs, meta, status,
+            suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
             max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
@@ -374,8 +384,15 @@ class HRRRDir(DirToH5):
             HRRR day directory with .GRIB files to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta : pandas.DataFrame
+            Site meta data dataframe with mask column
         status : pandas.DateFrame
             Timeseries status
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -388,7 +405,8 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        with cls(h5_path, hrrr_dir, var_attrs, meta, status) as day_to_h5:
+        with cls(h5_path, hrrr_dir, var_attrs, meta, status,
+                 suffix=suffix, tmp_dir=tmp_dir) as day_to_h5:
             day_to_h5.transfer(flatten_order=flatten_order,
                                max_workers=max_workers)
             status = day_to_h5._status
@@ -465,17 +483,20 @@ class HRRRtoH5(BaseToH5):
 
         return lat_lon
 
-    def process_dir(self, hrrr_dir, max_workers=None):
+    def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
+                    max_workers=None):
         """
-        Extract ERA5 .nc files from directory and load into .h5 file
+        Extract HRRR .grib2 files from directory and load into .h5 file
 
         Parameters
         ----------
-        nc_dir : str
-            Path to .nc directory to process
-        time_format : str, optional
-            Time format in .nc filenames to parse out,
-            by default '%Y-%m-%d_%H_%M_%S'
+        hrrr_dir : str
+            Path to .grib directory to process
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -484,6 +505,7 @@ class HRRRtoH5(BaseToH5):
         ts = time.time()
         status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
                              self._meta_df, self.status,
+                             suffix=suffix, tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
                              max_workers=max_workers)
 
@@ -491,7 +513,8 @@ class HRRRtoH5(BaseToH5):
         logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
         self.status = status
 
-    def to_h5(self, hrrr_root, max_workers=None, clobber=False):
+    def to_h5(self, hrrr_root, suffix='.wrfprsf00.grib2', tmp_dir=None,
+              max_workers=None, clobber=False):
         """
         Process ERA5 .nc files into annual .h5
 
@@ -499,6 +522,11 @@ class HRRRtoH5(BaseToH5):
         ----------
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -512,7 +540,8 @@ class HRRRtoH5(BaseToH5):
             day_dir = 'hrrr.{}/conus'.format(day)
             day_dir = os.path.join(hrrr_root, day_dir)
             try:
-                self.process_dir(day_dir, max_workers=max_workers)
+                self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
+                                 max_workers=max_workers)
             except Exception:
                 logger.exception('- Error processing {}'
                                  .format(day))
@@ -523,7 +552,8 @@ class HRRRtoH5(BaseToH5):
     @classmethod
     def run(cls, h5_path, meta_path, lat_lon_path, hrrr_root,
             year=None, var_attr_path=None, process_dir=None,
-            flatten_order='F', max_workers=None, clobber=False):
+            flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
+            max_workers=None, clobber=False):
         """
         Create annual ERA5 .h5 file
 
@@ -552,6 +582,11 @@ class HRRRtoH5(BaseToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        suffix : str, optional
+            HRRR HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -565,6 +600,7 @@ class HRRRtoH5(BaseToH5):
                        flatten_order=flatten_order)
 
         ts = time.time()
-        yeartoH5.to_h5(hrrr_root, max_workers=max_workers, clobber=clobber)
+        yeartoH5.to_h5(hrrr_root, suffix=suffix, tmp_dir=tmp_dir,
+                       max_workers=max_workers, clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
