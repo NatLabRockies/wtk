@@ -38,6 +38,7 @@ class WRF:
     """
     Class object to investigate WRF output files and extract WTK variables
     """
+
     def __init__(self, path_in, timestep=None):
         """
         Producess new class instance and imports netCDF dataset.
@@ -568,6 +569,7 @@ class WRFLatLons(WRF):
     """
     Extract WRF Lat Lons and other static variables
     """
+
     def __init__(self, path_in, path_out, timestep=None):
         """
         Producess new class instance and imports netCDF dataset.
