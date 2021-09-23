@@ -349,7 +349,7 @@ class HRRRDir(DirToH5):
                                           max_workers=max_workers)
 
         heights = var_attr['heights']
-        if heights is not None:
+        if heights is None:
             self._upload_var(var_name, np.vstack(var_data))
         else:
             var_name = var_name.rstrip('_')

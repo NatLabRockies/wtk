@@ -304,12 +304,7 @@ def default_era5_attrs():
     return generate_h5_attrs(ERA5_VARS)
 
 
-HRRR_VARS = {'relativehumidity_2m': {'heights': None,
-                                     'hrrr_name': 'RH_P0_L103_GLC0',
-                                     'dtype': 'uint16',
-                                     'scale': 100.0,
-                                     'units': 'percent'},
-             'specifichumidity_2m': {'heights': None,
+HRRR_VARS = {'specifichumidity_2m': {'heights': None,
                                      'hrrr_name': 'SPFH_P0_L103_GLC0',
                                      'dtype': 'uint16',
                                      'scale': 100.0,
