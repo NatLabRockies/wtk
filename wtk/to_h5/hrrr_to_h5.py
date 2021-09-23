@@ -361,7 +361,7 @@ class HRRRDir(DirToH5):
             var_name = var_name.rstrip('_')
             for h in heights:
                 h_name = "{}_{}m".format(var_name, h)
-                self._upload_var(h_name, np.vstakc(var_data[h]))
+                self._upload_var(h_name, np.vstack(var_data[h]))
 
     def transfer(self, flatten_order='F', max_workers=None):
         """
