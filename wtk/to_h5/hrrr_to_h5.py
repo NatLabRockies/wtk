@@ -87,8 +87,31 @@ class HRRRDir(DirToH5):
         if type is not None:
             raise
 
-    @staticmethod
-    def _files_to_process(day_dir, status, suffix='.wrfprsf00.grib2',
+    @classmethod
+    def _get_fill_hr(cls, hr, missing_hrs):
+        """
+        Get fill_hr by depricating hr by 1, ensure fill_hr isn't missing_hrs
+
+        Parameters
+        ----------
+        hr : int
+            missing hr value
+        missing_hrs : ndarray
+            Vector of missing hours
+
+        Returns
+        -------
+        fill_hr : int
+            Hour to fill data with
+        """
+        fill_hr = hr - 1 if hr > 0 else 23
+        if fill_hr in missing_hrs:
+            fill_hr = cls._get_fill_hr(fill_hr, missing_hrs)
+
+        return fill_hr
+
+    @classmethod
+    def _files_to_process(cls, day_dir, status, suffix='.wrfprsf00.grib2',
                           tmp_dir=None):
         """
         Find HRRR .grib files in day_dir
@@ -143,7 +166,7 @@ class HRRRDir(DirToH5):
                    'filled in: {}'.format(day_dir, missing_hrs))
             logger.warning(msg)
             for hr in missing_hrs:
-                fill_hr = hr - 1 if hr > 0 else 1
+                fill_hr = cls._get_fill_hr(hr, missing_hrs)
                 src = transfer_files[fill_hr]
                 dst = src.replace(f't{fill_hr:02d}z', f't{hr:02d}z')
                 FS.copy(src, dst)
