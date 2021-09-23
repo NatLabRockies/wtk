@@ -671,7 +671,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
 
 
 @convert_to_h5.command()
-@click.option('--hrrr_root', '-hrrr', type=click.Path(exists=True),
+@click.option('--hrrr_root', '-hrrr', type=click.Path(),
               required=True, help="Path to HRRR root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
