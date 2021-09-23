@@ -675,6 +675,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
               required=True, help="Path to HRRR root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
+@click.pass_context
 def hrrr_to_h5(ctx, hrrr_root, year):
     """
     Create annual HRRR .h5 timeseries file from HRRR .GRIB files
