@@ -111,27 +111,41 @@ class HRRRDir(DirToH5):
         transfer_slice : slice
             List slice in .h5 timeseries that correspond to transfer_files
         """
-        transfer_files = []
+        transfer_files = {}
         for file in FS(day_dir, anon=True).ls():
             if file.endswith(suffix):
-                if file.startswith('s3:'):
+                fname = file
+                if day_dir.startswith('s3:'):
                     msg = 'tmp_dir is needed to process files on S3!'
                     assert tmp_dir, msg
-                    fname = os.path.basename(file)
-                    src = file
-                    file = os.path.join(tmp_dir, fname)
+                    src = os.path.join(day_dir, file)
+                    file = os.path.join(tmp_dir, file)
                     FS.copy(src, file, anon=True)
+                else:
+                    file = os.path.join(day_dir, file)
 
-                transfer_files.append(file)
+                hr = int(fname.split('.')[1].strip('tz'))
+                transfer_files[hr] = file
 
         s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
         e = s + pd.Timedelta('1d')
         file_times = pd.date_range(s, e, freq='h', closed='left')
 
-        msg = ('Could only find {} of {} HRRR files expected in {}'
-               .format(len(transfer_files), len(file_times), s))
-        assert len(transfer_files) == len(file_times), msg
+        if len(transfer_files) != len(file_times):
+            hrs = np.arange(24)
+            missing = ~np.isin(hrs, list(transfer_files.keys()))
+            missing = hrs[missing]
+            msg = ('The following hours were missing from {} and will be '
+                   'filled in: {}'.format(day_dir, missing))
+            logger.warning(msg)
+            for hr in missing:
+                fill_hr = hr - 1 if hr > 0 else 1
+                src = transfer_files[fill_hr]
+                dst = src.replace(f't{fill_hr:02d}z', f't{hr:02d}z')
+                FS.copy(src, dst)
+                transfer_files[hr] = dst
 
+        transfer_files = [transfer_files[hr] for hr in sorted(transfer_files)]
         time_index = status.index
 
         transfer_pos = np.where(np.in1d(time_index, file_times))[0]
