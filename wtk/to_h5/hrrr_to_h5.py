@@ -13,7 +13,7 @@ import time
 
 from rex.utilities.loggers import log_mem
 from rex.utilities.execution import SpawnProcessPool
-from rex.utilities.utilities import filename_timestamp
+from rex.utilities.utilities import parse_timestamp
 
 from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
@@ -124,7 +124,7 @@ class HRRRDir(DirToH5):
 
                 transfer_files.append(file)
 
-        s = pd.to_datetime(filename_timestamp(day_dir, '%Y%m%d'))
+        s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
         e = s + pd.Timedelta('1d')
         file_times = pd.date_range(s, e, freq='h', closed='left')
 
