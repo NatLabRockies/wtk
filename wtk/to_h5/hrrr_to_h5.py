@@ -1,0 +1,759 @@
+# -*- coding: utf-8 -*-
+"""
+Module to convert ERA5 .nc files to timeseries .h5 files
+"""
+from cloud_fs import FileSystem as FS
+import h5py
+import logging
+import numpy as np
+import os
+import pandas as pd
+import tempfile
+import time
+
+from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
+from rex.utilities.loggers import log_mem
+from rex.utilities.execution import SpawnProcessPool
+from rex.utilities.utilities import parse_timestamp
+
+from wtk.hrrr import HRRR
+from wtk.to_h5.to_h5 import BaseToH5, DirToH5
+from wtk.utilities import change_dtype, temp_K_to_C
+from wtk.variable_attributes import default_hrrr_attrs
+
+logger = logging.getLogger(__name__)
+
+
+class HRRRDir(DirToH5):
+    """
+    Class to processes of a single (day) ERA5 directory
+    """
+
+    def __init__(self, h5_path, hrrr_dir, var_attrs, mask, status,
+                 suffix='.wrfprsf00.grib2', tmp_dir=None):
+        """
+        Parameters
+        ----------
+        h5_path : str
+            h5 file to write into
+        hrrr_dir : str
+            HRRR .grib directory to process
+        var_attrs : pandas.Series
+            Series of variable attributes
+        mask: ndarray
+            Boolean mask
+        status : pandas.DateFrame
+            Timeseries status
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+        """
+        self._h5_path = h5_path
+        self._mask = mask
+        if hrrr_dir.startswith('s3:') and tmp_dir is None:
+            msg = "A 'tmp_dir' is needed to process files stored on S3!"
+            logger.error(msg)
+            raise ValueError(msg)
+
+        if tmp_dir:
+            self._tmp_dir = tempfile.TemporaryDirectory(dir=tmp_dir)
+        else:
+            self._tmp_dir = None
+
+        self._hrrr_files, self._h5_slice, self._fill_flag = \
+            self._files_to_process(hrrr_dir, status,
+                                   suffix=suffix,
+                                   tmp_dir=tmp_dir)
+
+        self._var_attrs = var_attrs
+        self._status = status
+        logger.debug('\t - Processing {}'.format(hrrr_dir))
+
+    def __enter__(self):
+        """
+        Enter method to allow use of with
+        """
+        return self
+
+    def __exit__(self, type, value, traceback):
+        """
+        Closes dataset on exiting with
+        """
+        if self._tmp_dir is not None:
+            self._tmp_dir.cleanup()
+
+        if type is not None:
+            raise
+
+    @classmethod
+    def _get_fill_hr(cls, hr, missing_hrs):
+        """
+        Get fill_hr by depricating hr by 1, ensure fill_hr isn't missing_hrs
+
+        Parameters
+        ----------
+        hr : int
+            missing hr value
+        missing_hrs : ndarray
+            Vector of missing hours
+
+        Returns
+        -------
+        fill_hr : int
+            Hour to fill data with
+        """
+        fill_hr = hr - 1 if hr > 0 else 23
+        if fill_hr in missing_hrs:
+            fill_hr = cls._get_fill_hr(fill_hr, missing_hrs)
+
+        return fill_hr
+
+    @classmethod
+    def _files_to_process(cls, day_dir, status, suffix='.wrfprsf00.grib2',
+                          tmp_dir=None):
+        """
+        Find HRRR .grib files in day_dir
+
+        Parameters
+        ----------
+        day_dir : str
+            Path to HRRR file directory for a single day
+        status : pandas.DataFrame
+            DataFrame with timeseries status
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+
+        Returns
+        -------
+        transfer_files : list
+            List of file paths to transfer to .h5 timeseries
+        transfer_slice : slice
+            List slice in .h5 timeseries that correspond to transfer_files
+        fill_flag : ndarray
+            Vector of fill_flag values to update
+        """
+        transfer_files = {}
+        for file in FS(day_dir, anon=True).ls():
+            if file.endswith(suffix):
+                fname = file
+                if day_dir.startswith('s3:'):
+                    msg = 'tmp_dir is needed to process files on S3!'
+                    assert tmp_dir, msg
+                    src = os.path.join(day_dir, file)
+                    file = os.path.join(tmp_dir, file)
+                    FS.copy(src, file, anon=True)
+                else:
+                    file = os.path.join(day_dir, file)
+
+                hr = int(fname.split('.')[1].strip('tz'))
+                transfer_files[hr] = file
+
+        s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
+        e = s + pd.Timedelta('1d')
+        file_times = pd.date_range(s, e, freq='h', closed='left')
+
+        if len(transfer_files) < len(file_times):
+            hrs = np.arange(len(file_times))
+            missing = ~np.isin(hrs, list(transfer_files.keys()))
+            missing_hrs = hrs[missing]
+            fill_flag = missing.astype('uint8')
+            msg = ('The following hours were missing from {} and will be '
+                   'filled in: {}'.format(day_dir, missing_hrs))
+            logger.warning(msg)
+            for hr in missing_hrs:
+                fill_hr = cls._get_fill_hr(hr, missing_hrs)
+                src = transfer_files[fill_hr]
+                dst = src.replace(f't{fill_hr:02d}z', f't{hr:02d}z')
+                FS.copy(src, dst)
+                transfer_files[hr] = dst
+        else:
+            fill_flag = np.zeros(len(file_times), dtype='uint8')
+
+        transfer_files = [transfer_files[hr] for hr in sorted(transfer_files)]
+        time_index = status.index
+
+        transfer_pos = np.where(np.in1d(time_index, file_times))[0]
+        transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
+
+        return transfer_files, transfer_slice, fill_flag
+
+    @staticmethod
+    def _compute_var(hrrr_file, var_attr, mask, flatten_order='F'):
+        """
+        Compute variable from HRRR file
+
+        Parameters
+        ----------
+        hrrr_file : str
+            Path to HRRR .GRIB file to compute variables for
+        var_attr : pandas.Series
+            Attributes for variable to compute: e.g. dtype, scale, heights,
+            name
+        mask: ndarray
+            Boolean mask
+        flatten_order : str, optional
+            Order to flatten arrays too, by default 'F'
+
+        Returns
+        -------
+        var_data : ndarray | dict
+            computed variable data, if heights is None var_data is a vector,
+            else a dict with vectors for each height
+        """
+        var_name = var_attr['hrrr_name']
+        ds_name = var_attr.name
+        heights = var_attr['heights']
+        scale = var_attr['scale']
+        dtype = var_attr['dtype']
+
+        with HRRR(hrrr_file) as f:
+            if heights is not None:
+                if 'wind' in ds_name:
+                    wspd, wdir = f.calc_wspd_dir(heights)
+                    if ds_name.startswith('windspeed'):
+                        var_data = wspd
+                    else:
+                        var_data = wdir
+                else:
+                    var_data = f.interp_var(var_name, heights)
+
+                if 'temperature' in ds_name:
+                    var_data = temp_K_to_C(var_data)
+
+                var_data *= scale
+                var_data = change_dtype(var_data, dtype)
+                var_data = {h: l.flatten(order=flatten_order)[mask]
+                            for h, l in zip(heights, var_data)}
+            else:
+                var_data = f[var_name].flatten(order=flatten_order)[mask]
+                if 'temperature' in ds_name:
+                    var_data = temp_K_to_C(var_data)
+
+                var_data *= scale
+                var_data = change_dtype(var_data, dtype)
+
+        return var_data
+
+    @staticmethod
+    def _update_var_data(var_data, data):
+        """
+        Add new data to var_data. If data is a dict append each value to the
+        associated key in var_data, else append to var_data
+
+        Parameters
+        ----------
+        var_data : list | dict
+            List of timestep values or dictionary of lists for each hub-height
+        data : ndarray | dict
+            Vector of variable data for a single time-step or dictionary
+            of vectors at each hub-height
+
+        Returns
+        -------
+        var_data : list | dict
+            Updated var_data with data added
+        """
+        if isinstance(data, dict):
+            for h, d in data.items():
+                var_data[h].append(d)
+        else:
+            var_data.append(data)
+
+        return var_data
+
+    def _extract_var_data(self, var_attr, flatten_order='F', max_workers=None):
+        """
+        Extract timeseries variable data from ERA5 .nc files
+
+        Parameters
+        ----------
+        var_attr : pandas.Series
+            Attribures for variable to be transfered, includes:
+            - HRRR variable name
+            - heights to compute variable at
+            - scale factor
+            - dtype
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+
+        Returns
+        -------
+        var_data : ndarray | dict
+            variable data in timeseries format or dictionary of time-series
+            formatted data for each hub-height
+        """
+        if max_workers is None:
+            max_workers = os.cpu_count()
+
+        heights = var_attr['heights']
+        if heights is not None:
+            var_data = {h: [] for h in heights}
+        else:
+            var_data = []
+
+        try:
+            ts = time.time()
+            if max_workers > 1:
+                with SpawnProcessPool(max_workers=max_workers) as exe:
+                    futures = [exe.submit(self._compute_var, hrrr_file,
+                                          var_attr, self._mask,
+                                          flatten_order=flatten_order)
+                               for hrrr_file in self._hrrr_files]
+
+                    for future in futures:
+                        data = future.result()
+                        var_data = self._update_var_data(var_data, data)
+            else:
+                for hrrr_file in self._hrrr_files:
+                    data = self._compute_var(hrrr_file, var_attr, self._mask,
+                                             flatten_order=flatten_order)
+                    var_data = self._update_var_data(var_data, data)
+
+            tt = (time.time() - ts) / 60
+            logger.debug('\t - Data for {} extracted in {:.4f} minutes'
+                         .format(var_attr.name, tt))
+
+            return var_data
+        except Exception:
+            logger.exception('Error extracting nc data for {}'
+                             .format(var_attr.name))
+            raise
+
+    def _upload_var(self, var_name, var_data):
+        """
+        Upload variable data to h5 file
+
+        Parameters
+        ----------
+        var_name : str
+            Variable to upload data for
+        var_data : ndarray
+            Variable data to upload
+        """
+        transfer_size = self._h5_slice.stop - self._h5_slice.start
+        if len(var_data) != transfer_size:
+            msg = ('{} data length {} does not match number of timesteps to be'
+                   ' transfered {}!'.format(var_name, len(var_data),
+                                            transfer_size))
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        with h5py.File(self._h5_path, 'a') as f:
+            f[var_name][self._h5_slice] = var_data
+
+    def _transfer_var(self, var_attr, flatten_order='F', max_workers=None):
+        """
+        Transfer timesteps in HRRR files with to .h5 file
+
+        Parameters
+        ----------
+        var_attr : pandas.Series
+            Attribures for variable to be transfered, includes:
+            - HRRR variable name
+            - heights to compute variable at
+            - scale factor
+            - dtype
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        """
+        var_name = var_attr.name
+        var_data = self._extract_var_data(var_attr,
+                                          flatten_order=flatten_order,
+                                          max_workers=max_workers)
+
+        heights = var_attr['heights']
+        if heights is None:
+            self._upload_var(var_name, np.vstack(var_data))
+        else:
+            var_name = var_name.rstrip('_')
+            for h in heights:
+                h_name = "{}_{}m".format(var_name, h)
+                self._upload_var(h_name, np.vstack(var_data[h]))
+
+    def transfer(self, flatten_order='F', max_workers=None):
+        """
+        Transfer data for all variables to .h5 file
+
+        Parameters
+        ----------
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        """
+        for var_name, var_attr in self._var_attrs.iterrows():
+            ts = time.time()
+            logger.debug("Transfering {} data to {}"
+                         .format(var_name, self._h5_path))
+            self._transfer_var(var_attr, flatten_order=flatten_order,
+                               max_workers=max_workers)
+            tt = (time.time() - ts) / 60
+            logger.debug('\t- {} processed in {:.4f} minutes'
+                         .format(var_name, tt))
+            log_mem(logger)
+
+        self._status.iloc[self._h5_slice] = True
+        with h5py.File(self._h5_path, 'a') as f:
+            logger.debug('\t- fill_flag updated')
+            f['fill_flag'][self._h5_slice] = self._fill_flag
+
+    @classmethod
+    def run(cls, h5_path, hrrr_dir, var_attrs, mask, status,
+            suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
+            max_workers=None):
+        """
+        Process .nc files in ERA5 directory and add to .h5
+
+        Parameters
+        ----------
+        h5_path : str
+            h5 file to write into
+        hrrr_dir : str
+            HRRR day directory with .GRIB files to process
+        var_attrs : pandas.Series
+            Series of variable attributes
+        mask: ndarray
+            Boolean mask
+        status : pandas.DateFrame
+            Timeseries status
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+
+        Returns
+        -------
+        status : pandas.DataFrame
+            Updated Timeseries status dataframe
+        """
+        with cls(h5_path, hrrr_dir, var_attrs, mask, status,
+                 suffix=suffix, tmp_dir=tmp_dir) as day_to_h5:
+            day_to_h5.transfer(flatten_order=flatten_order,
+                               max_workers=max_workers)
+            status = day_to_h5._status
+
+        return status
+
+
+class HRRRtoH5(BaseToH5):
+    """
+    Class to handle the extraction of HRRR data into time-series .h5 format
+    for a single year
+    """
+    DEFAULT_ATTRS = default_hrrr_attrs
+
+    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
+                 var_attr_path=None, process_dir=None,
+                 flatten_order='F'):
+        """
+        Parameters
+        ----------
+        h5_path : str
+            Path to .h5 file
+        meta_path : str
+            Path to HRRR meta data/mask
+        lat_lon_path : str
+            Path to .nc file containing HRRR lat and lon arrays
+        year : int, optional
+            Year to process, needed if the year cannot be parsed from the h5
+            file path, by default None
+        var_attr_path : str, optional
+            Path to json file with variable attribute data:
+            (name, dtype, scale factor, units)
+            This file defines which variables to transfer to .h5 file.
+            If none use default attributes in ERA5.variable_attributes,
+            by default None
+        process_dir : str, optional
+            Temporary directory to process .h5 file into before moving to
+            h5_path, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        """
+        super().__init__(h5_path, meta_path, lat_lon_path,
+                         year=year, dt='h',
+                         var_attr_path=var_attr_path,
+                         process_dir=process_dir,
+                         flatten_order=flatten_order)
+
+    @staticmethod
+    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to .nc file containing lat and lon arrays
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .GRIB file
+        with HRRR(lat_lon_path) as f:
+            lat, lon = f.get_lat_lon
+
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
+
+    @classmethod
+    def _init_var(cls, h5_file, var, shape, var_attrs):
+        """
+        Initialize variable dataset in h5_file
+
+        Parameters
+        ----------
+        h5_file : h5py.File
+            Open h5py File instance, must be writable
+        var : str
+            Name of variable/dataset
+        shape : tuple
+            Variable/dataset shape
+        var_attrs : pandas.Series
+            Variable attributes, dtype, scale, units, etc.
+        """
+        fill_value = cls._get_fillvalue(var_attrs['dtype'])
+        if 'chunks' in var_attrs:
+            chunks = var_attrs['chunks']
+        else:
+            chunks = TimeseriesChunkSize.compute(shape, var_attrs['dtype'])
+
+        var_set = h5_file.create_dataset(var, shape=shape,
+                                         dtype=var_attrs['dtype'],
+                                         fillvalue=fill_value,
+                                         chunks=chunks)
+
+        var_set.attrs['scale_factor'] = var_attrs['scale']
+        var_set.attrs['units'] = var_attrs['units']
+        var_set.attrs['fill_value'] = fill_value
+        logger.info('- {} initialized'.format(var))
+        logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                     .format(var_set.shape, var_set.dtype, chunks))
+
+    def create_h5(self, version=None, clobber=False):
+        """
+        Initialize .h5 file
+
+        Parameters
+        ----------
+        version : str, optional
+            Global version attribute, by default None
+        """
+        if os.path.exists(self._h5_path):
+            if clobber:
+                self._clobber(self._h5_path)
+            else:
+                msg = ('{} already exists! To re-create set "clobber=True"'
+                       .format(self._h5_path))
+                logger.error(msg)
+                raise FileExistsError(msg)
+
+        with h5py.File(self._h5_path, 'w-') as h5_file:
+            logger.info('- Creating {}:'.format(self._h5_path))
+            if version:
+                h5_file.attrs['version'] = version
+
+            time_index = self.time_index
+            chunks = ArrayChunkSize.compute(time_index)
+            h5_file.create_dataset('time_index',
+                                   shape=time_index.shape,
+                                   dtype=time_index.dtype,
+                                   chunks=chunks,
+                                   data=time_index)
+            logger.info('- time_index created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(time_index.shape, time_index.dtype, chunks))
+
+            chunks = ArrayChunkSize.compute(self.meta)
+            h5_file.create_dataset('meta',
+                                   shape=self.meta.shape,
+                                   dtype=self.meta.dtype,
+                                   chunks=chunks,
+                                   data=self.meta)
+            logger.info('- meta created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(self.meta.shape, self.meta.dtype, chunks))
+
+            coords = self.coordinates
+            chunks = ArrayChunkSize.compute(coords)
+            h5_file.create_dataset('coordinates',
+                                   shape=coords.shape,
+                                   dtype=coords.dtype,
+                                   chunks=chunks,
+                                   data=coords)
+            logger.info('- coordinates created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(coords.shape, coords.dtype, chunks))
+
+            fill_flag = np.zeros(len(self.time_index), dtype='uint8')
+            chunks = ArrayChunkSize.compute(fill_flag)
+            h5_file.create_dataset('fill_flag',
+                                   shape=fill_flag.shape,
+                                   dtype=fill_flag.dtype,
+                                   chunks=chunks,
+                                   data=fill_flag)
+            logger.info('- fill_flag created')
+            logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                         .format(fill_flag.shape, fill_flag.dtype, chunks))
+
+            for var, var_attrs in self._var_attrs.iterrows():
+                heights = var_attrs['heights']
+                if heights is None:
+                    self._init_var(h5_file, var, self.var_shape, var_attrs)
+                else:
+                    var_name = var.rstrip('_')
+                    for h in heights:
+                        h_name = "{}_{}m".format(var_name, h)
+                        self._init_var(h5_file, h_name, self.var_shape,
+                                       var_attrs)
+
+    def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
+                    max_workers=None):
+        """
+        Extract HRRR .grib2 files from directory and load into .h5 file
+
+        Parameters
+        ----------
+        hrrr_dir : str
+            Path to .grib directory to process
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        """
+        logger.info('- Processing {}'.format(hrrr_dir))
+        ts = time.time()
+        status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
+                             self._mask, self.status,
+                             suffix=suffix, tmp_dir=tmp_dir,
+                             flatten_order=self._flatten_order,
+                             max_workers=max_workers)
+
+        tt = (time.time() - ts) / 3600
+        logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
+        self.status = status
+
+    def to_h5(self, hrrr_root, suffix='.wrfprsf00.grib2', tmp_dir=None,
+              max_workers=None, clobber=False):
+        """
+        Process ERA5 .nc files into annual .h5
+
+        Parameters
+        ----------
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
+        suffix : str, optional
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        clobber : bool, optional
+            Delete .h5 file if it exists and re-create, by default False
+        """
+        self.create_h5(version=None, clobber=clobber)
+        # pylint: disable=no-member
+        for day in np.unique(self._time_index.date):
+            day = day.strftime('%Y%m%d')
+            day_dir = 'hrrr.{}/conus'.format(day)
+            day_dir = os.path.join(hrrr_root, day_dir)
+            try:
+                self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
+                                 max_workers=max_workers)
+            except Exception:
+                logger.exception('- Error processing {}'
+                                 .format(day))
+                raise
+
+        self._clean_up()
+
+    @classmethod
+    def run(cls, h5_path, meta_path, lat_lon_path, hrrr_root,
+            year=None, var_attr_path=None, process_dir=None,
+            flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
+            max_workers=None, clobber=False):
+        """
+        Create annual ERA5 .h5 file
+
+        Parameters
+        ----------
+        h5_path : str
+            Path to .h5 file
+        meta_path : str
+            Path to ERA5 meta data/mask
+        lat_lon_path : str
+            Path to .nc file containing ERA5 lat and lon arrays
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
+        year : int, optional
+            Year to process, needed if the year cannot be parsed from the h5
+            file path, by default None
+        var_attr_path : str, optional
+            Path to json file with variable attribute data:
+            (name, dtype, scale factor, units)
+            This file defines which variables to transfer to .h5 file.
+            If none use default attributes in ERA5.variable_attributes,
+            by default None
+        process_dir : str, optional
+            Temporary directory to process .h5 file into before moving to
+            h5_path, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        suffix : str, optional
+            HRRR HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+        tmp_dir : str, optional
+            Temporarly directory root to save S3 files into, required if
+            hrrr_dir is a s3 path, by default None
+        max_workers : int, optional
+            Number of workers to run in parallel, if None use number of
+            available cores, if one run in serial, by default None
+        clobber : bool, optional
+            Delete .h5 file if it exists and re-create, by default False
+        """
+        logger.info('Processing {} to {}:'
+                    .format(hrrr_root, h5_path))
+        yeartoH5 = cls(h5_path, meta_path, lat_lon_path, year=year,
+                       var_attr_path=var_attr_path, process_dir=process_dir,
+                       flatten_order=flatten_order)
+
+        ts = time.time()
+        yeartoH5.to_h5(hrrr_root, suffix=suffix, tmp_dir=tmp_dir,
+                       max_workers=max_workers, clobber=clobber)
+        tt = (time.time() - ts) / 3600
+        logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))

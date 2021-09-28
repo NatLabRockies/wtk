@@ -73,7 +73,7 @@ class BaseToH5(ABC):
             self._h5_path = h5_path
 
         self._process_dir = process_dir
-        self._year = self._parse_year(os.path.basename(h5_path), year=year)
+        year = self._parse_year(os.path.basename(h5_path), year=year)
         self._time_index = self._create_time_index(year, dt=dt)
         self._var_attrs = self._load_var_attrs(var_attr_path)
         self._flatten_order = flatten_order
