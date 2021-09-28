@@ -111,7 +111,7 @@ class HRRR:
         """
         if self._h_arr is None:
             self._h_arr = self['HGT_P0_L100_GLC0']
-            self._h_arr += self['HGT_P0_L1_GLC0']
+            self._h_arr -= self['HGT_P0_L1_GLC0']
 
         return self._h_arr
 
