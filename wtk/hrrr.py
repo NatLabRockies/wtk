@@ -132,10 +132,6 @@ class HRRR:
         var_array : ndarray
             3D array (height, lat, lon) of desired variable
         """
-        msg = ('Elevation must be supplied to HRRR to interpolate variables '
-               'to desired heights!')
-        assert self._h_arr is not None, msg
-
         var_array = self[var_name]
         var_array = WRFHeights.interp3D(var_array, self.height_arr, heights)
 
