@@ -29,7 +29,7 @@ class HRRRDir(DirToH5):
     Class to processes of a single (day) ERA5 directory
     """
 
-    def __init__(self, h5_path, hrrr_dir, var_attrs, meta, status,
+    def __init__(self, h5_path, hrrr_dir, var_attrs, mask, status,
                  suffix='.wrfprsf00.grib2', tmp_dir=None):
         """
         Parameters
@@ -40,8 +40,8 @@ class HRRRDir(DirToH5):
             HRRR .grib directory to process
         var_attrs : pandas.Series
             Series of variable attributes
-        meta : pandas.DataFrame
-            Site meta data dataframe with mask column
+        mask: ndarray
+            Boolean mask
         status : pandas.DateFrame
             Timeseries status
         suffix : str, optional
@@ -51,7 +51,7 @@ class HRRRDir(DirToH5):
             hrrr_dir is a s3 path, by default None
         """
         self._h5_path = h5_path
-        self._meta = meta
+        self._mask = mask
         if hrrr_dir.startswith('s3:') and tmp_dir is None:
             msg = "A 'tmp_dir' is needed to process files stored on S3!"
             logger.error(msg)
@@ -183,7 +183,7 @@ class HRRRDir(DirToH5):
         return transfer_files, transfer_slice, fill_flag
 
     @staticmethod
-    def _compute_var(hrrr_file, var_attr, meta, flatten_order='F'):
+    def _compute_var(hrrr_file, var_attr, mask, flatten_order='F'):
         """
         Compute variable from HRRR file
 
@@ -194,6 +194,8 @@ class HRRRDir(DirToH5):
         var_attr : pandas.Series
             Attributes for variable to compute: e.g. dtype, scale, heights,
             name
+        mask: ndarray
+            Boolean mask
         flatten_order : str, optional
             Order to flatten arrays too, by default 'F'
 
@@ -203,18 +205,13 @@ class HRRRDir(DirToH5):
             computed variable data, if heights is None var_data is a vector,
             else a dict with vectors for each height
         """
-        mask = meta['mask'].values
         var_name = var_attr['hrrr_name']
         ds_name = var_attr.name
         heights = var_attr['heights']
         scale = var_attr['scale']
         dtype = var_attr['dtype']
-        if heights is not None:
-            elev = meta['elevation'].values
-        else:
-            elev = None
 
-        with HRRR(hrrr_file, elevation=elev, order=flatten_order) as f:
+        with HRRR(hrrr_file) as f:
             if heights is not None:
                 if 'wind' in ds_name:
                     wspd, wdir = f.calc_wspd_dir(heights)
@@ -308,7 +305,7 @@ class HRRRDir(DirToH5):
             if max_workers > 1:
                 with SpawnProcessPool(max_workers=max_workers) as exe:
                     futures = [exe.submit(self._compute_var, hrrr_file,
-                                          var_attr, self._meta,
+                                          var_attr, self._mask,
                                           flatten_order=flatten_order)
                                for hrrr_file in self._hrrr_files]
 
@@ -317,7 +314,7 @@ class HRRRDir(DirToH5):
                         var_data = self._update_var_data(var_data, data)
             else:
                 for hrrr_file in self._hrrr_files:
-                    data = self._compute_var(hrrr_file, var_attr, self._meta,
+                    data = self._compute_var(hrrr_file, var_attr, self._mask,
                                              flatten_order=flatten_order)
                     var_data = self._update_var_data(var_data, data)
 
@@ -416,7 +413,7 @@ class HRRRDir(DirToH5):
             f['fill_flag'][self._h5_slice] = self._fill_flag
 
     @classmethod
-    def run(cls, h5_path, hrrr_dir, var_attrs, meta, status,
+    def run(cls, h5_path, hrrr_dir, var_attrs, mask, status,
             suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
             max_workers=None):
         """
@@ -430,8 +427,8 @@ class HRRRDir(DirToH5):
             HRRR day directory with .GRIB files to process
         var_attrs : pandas.Series
             Series of variable attributes
-        meta : pandas.DataFrame
-            Site meta data dataframe with mask column
+        mask: ndarray
+            Boolean mask
         status : pandas.DateFrame
             Timeseries status
         suffix : str, optional
@@ -451,7 +448,7 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        with cls(h5_path, hrrr_dir, var_attrs, meta, status,
+        with cls(h5_path, hrrr_dir, var_attrs, mask, status,
                  suffix=suffix, tmp_dir=tmp_dir) as day_to_h5:
             day_to_h5.transfer(flatten_order=flatten_order,
                                max_workers=max_workers)
@@ -500,7 +497,6 @@ class HRRRtoH5(BaseToH5):
                          var_attr_path=var_attr_path,
                          process_dir=process_dir,
                          flatten_order=flatten_order)
-        self._meta_df = pd.read_csv(meta_path)
 
     @staticmethod
     def extract_lat_lon(lat_lon_path, flatten_order='F'):
@@ -661,7 +657,7 @@ class HRRRtoH5(BaseToH5):
         logger.info('- Processing {}'.format(hrrr_dir))
         ts = time.time()
         status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
-                             self._meta_df, self.status,
+                             self._mask, self.status,
                              suffix=suffix, tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
                              max_workers=max_workers)

@@ -14,25 +14,17 @@ class HRRR:
     """
     HRRR data extration and interpolate class
     """
-    def __init__(self, path_in, elevation=None, order='F'):
+    def __init__(self, path_in):
         """
         Parameters
         ----------
         path_in : str
             Path to HRRR .GRIB file
-        elevation : ndarray
-            Site specific elevation in m, can be a vector or a 2d array
-            of shape (lat, lon)
-        order : str, optional
-            Reshape order, used if elevation is a vector, by default 'F'
         """
         self._dataset = xr.open_dataset(path_in, engine="pynio")
         self._variables = None
         self._file_name = os.path.basename(path_in)
-        if elevation is not None:
-            self._h_arr = self._calc_height(elevation, order=order)
-        else:
-            self._h_arr = None
+        self._h_arr = None
 
     def __repr__(self):
         return '{} for {}' .format(self.__class__.__name__,
@@ -107,38 +99,21 @@ class HRRR:
 
         return lat, lon
 
-    def _calc_height(self, elev, order='F'):
+    @property
+    def height_arr(self):
         """
-        Calculate array of WRF height values
-
-        Parameters
-        ----------
-        phb : ndarray
-            Array of base-state geopotentials (m^2/s^2)
-        hgt : ndarray
-            Array of terrain heights (m)
-        ph : ndarray
-            Array of perturbation geopotentials (m^2/s^2)
+        Calculate array of height values for each pressure level
 
         Returns
         -------
         ndarray
             Array of height values in meters
         """
+        if self._h_arr is None:
+            self._h_arr = self['HGT_P0_L100_GLC0']
+            self._h_arr += self['HGT_P0_L1_GLC0']
 
-        hgt = self['HGT_P0_L100_GLC0']
-
-        if len(elev.shape) == 1:
-            msg = ('The number of elevation values does not match the number '
-                   'of sites in {}: {}'.format(self, hgt[0].size))
-            assert hgt[0].size == elev.size, msg
-            elev = elev.reshape(hgt.shape[1:], order=order)
-        else:
-            msg = ('The elevation array does not have the proper shape: {}'
-                   .format(hgt.shape[1:]))
-            assert hgt.shape[1:] == elev.shape, msg
-
-        return hgt + elev
+        return self._h_arr
 
     def interp_var(self, var_name, heights):
         """
@@ -162,7 +137,7 @@ class HRRR:
         assert self._h_arr is not None, msg
 
         var_array = self[var_name]
-        var_array = WRFHeights.interp3D(var_array, self._h_arr, heights)
+        var_array = WRFHeights.interp3D(var_array, self.height_arr, heights)
 
         return var_array
 
@@ -206,13 +181,9 @@ class HRRR:
         wdir : ndarray
             3D array (height, lat, lon) of wind direction
         """
-        msg = ('Elevation must be supplied to HRRR to interpolate variables '
-               'to desired heights!')
-        assert self._h_arr is not None, msg
-
         u, v = self.rotate_uv()
-        u = WRFHeights.interp3D(u, self._h_arr, heights)
-        v = WRFHeights.interp3D(v, self._h_arr, heights)
+        u = WRFHeights.interp3D(u, self.height_arr, heights)
+        v = WRFHeights.interp3D(v, self.height_arr, heights)
 
         wspd, wdir = calc_wind_spd_dir(u, v)
 
