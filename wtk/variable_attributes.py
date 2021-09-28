@@ -228,7 +228,7 @@ def generate_h5_attrs(var_attrs):
         else:
             h5_var_attrs.loc[v] = attrs
 
-    cols = ['heights', 'dtype', 'scale', 'units']
+    cols = ['dtype', 'scale', 'units']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(h5_var_attrs.columns), msg
 
