@@ -19,7 +19,7 @@ from rex.utilities.utilities import parse_timestamp
 from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import change_dtype, temp_K_to_C
-from wtk.variable_attributes import default_hrrr_attrs
+from wtk.variable_attributes import HRRR_VARS, generate_hrrr_attrs
 
 logger = logging.getLogger(__name__)
 
@@ -462,7 +462,8 @@ class HRRRtoH5(BaseToH5):
     Class to handle the extraction of HRRR data into time-series .h5 format
     for a single year
     """
-    DEFAULT_ATTRS = default_hrrr_attrs
+    DEFAULT_ATTRS = HRRR_VARS
+    DEFAULT_GENERATOR = generate_hrrr_attrs
 
     def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
                  var_attr_path=None, process_dir=None,
@@ -569,13 +570,13 @@ class HRRRtoH5(BaseToH5):
             Global version attribute, by default None
         """
         if os.path.exists(self._h5_path):
-            if clobber:
-                self._clobber(self._h5_path)
-            else:
+            if not clobber:
                 msg = ('{} already exists! To re-create set "clobber=True"'
                        .format(self._h5_path))
                 logger.error(msg)
                 raise FileExistsError(msg)
+            else:
+                self._clobber(self._h5_path)
 
         with h5py.File(self._h5_path, 'w-') as h5_file:
             logger.info('- Creating {}:'.format(self._h5_path))

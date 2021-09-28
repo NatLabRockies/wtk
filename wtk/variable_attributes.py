@@ -5,22 +5,24 @@ WTK and H5 default Variables and Attributes
 from copy import deepcopy
 import numpy as np
 import pandas as pd
+from rex import safe_json_load
+from warnings import warn
 
 
-WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
+WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                      'dimensions': ['time', 'south_north', 'west_east'],
                      'dtype': 'int16',
                      'long_name': 'inverse monin obukhov length',
                      'units': 'm-1',
                      'range_after_scale_and_offset': [-10.0, 10.0]},
-            'pressure': {'names': 'pressure_',
+            'pressure': {'name': 'pressure_',
                          'dimensions': ['time', 'south_north', 'west_east'],
                          'dtype': 'int16',
                          'long_name': 'pressure at',
                          'units': 'Pa',
                          'range_after_scale_and_offset': [50000.0, 110000.0],
                          'heights': [0, 100, 200]},
-            'temperature': {'names': 'temperature_',
+            'temperature': {'name': 'temperature_',
                             'dimensions': ['time', 'south_north', 'west_east'],
                             'dtype': 'int16',
                             'long_name': 'temperature at',
@@ -28,13 +30,13 @@ WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
                             'range_after_scale_and_offset': [150.0, 350.0],
                             'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
                                         160, 180, 200]},
-            'times': {'names': 'times',
+            'times': {'name': 'times',
                       'dimensions': ['time', 'datelength'],
                       'dtype': 'S1',
                       'long_name': 'Date-Time stamp',
                       'units': 'none',
                       'range_after_scale_and_offset': None},
-            'wind_dir': {'names': 'winddirection_',
+            'wind_dir': {'name': 'winddirection_',
                          'dimensions': ['time', 'south_north', 'west_east'],
                          'dtype': 'int16',
                          'long_name': 'wind direction at',
@@ -42,7 +44,7 @@ WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
                          'range_after_scale_and_offset': [0, 360.0],
                          'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
                                      180, 200]},
-            'wind_speed': {'names': 'windspeed_',
+            'wind_speed': {'name': 'windspeed_',
                            'dimensions': ['time', 'south_north', 'west_east'],
                            'dtype': 'int16',
                            'long_name': 'wind speed at',
@@ -50,7 +52,7 @@ WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
                            'range_after_scale_and_offset': [0, 200.0],
                            'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
                                        180, 200]},
-            'rh': {'names': 'relativehumidity_2m',
+            'rh': {'name': 'relativehumidity_2m',
                    'dimensions': ['time', 'south_north', 'west_east'],
                    'dtype': 'int16',
                    'long_name': 'relative humidity',
@@ -58,31 +60,31 @@ WTK_VARS = {'RMOL': {'names': 'inversemoninobukhovlength_2m',
                    'range_after_scale_and_offset': [0.0, 100.0]}}
 
 LEGACY_WTK_VARS = WTK_VARS.copy().update(
-    {'DIF': {'names': 'DIF',
+    {'DIF': {'name': 'DIF',
              'dimensions': ['time', 'south_north', 'west_east'],
              'dtype': 'int16',
              'long_name': 'diffuse irradiance',
              'units': 'W m-2',
              'range_after_scale_and_offset': [0.0, 1500.0]},
-     'DNI': {'names': 'DNI',
+     'DNI': {'name': 'DNI',
              'dimensions': ['time', 'south_north', 'west_east'],
              'dtype': 'int16',
              'long_name': 'direct normal irradiance',
              'units': 'W m-2',
              'range_after_scale_and_offset': [0.0, 1500.0]},
-     'GHI': {'names': 'GHI',
+     'GHI': {'name': 'GHI',
              'dimensions': ['time', 'south_north', 'west_east'],
              'dtype': 'int16',
              'long_name': 'global horizonal irradiance',
              'units': 'W m-2',
              'range_after_scale_and_offset': [0.0, 1500.0]},
-     'precip': {'names': 'precipitation_0m',
+     'precip': {'name': 'precipitation_0m',
                 'dimensions': ['time', 'south_north', 'west_east'],
                 'dtype': 'int16',
                 'long_name': 'cumulative surface precipitation',
                 'units': 'mm',
                 'range_after_scale_and_offset': [0.0, 1.0]},
-     'precip_rate': {'names': 'precipitationrate_0m',
+     'precip_rate': {'name': 'precipitationrate_0m',
                      'dimensions': ['time', 'south_north', 'west_east'],
                      'dtype': 'int16',
                      'long_name': 'precipitation rate at the surface',
@@ -188,7 +190,7 @@ def generate_wtk_attrs(var_attrs):
 
     wtk_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
 
-    cols = ['names', 'dimensions', 'dtype', 'long_name', 'units',
+    cols = ['name', 'dimensions', 'dtype', 'long_name', 'units',
             'range_after_scale_and_offset']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(wtk_var_attrs.columns), msg
@@ -374,3 +376,78 @@ def default_hrrr_attrs():
     """
 
     return generate_hrrr_attrs(HRRR_VARS)
+
+
+# pylint: disable=dangerous-default-value
+def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
+    """
+    Load WTK variable attributes from given .json file
+
+    Parameters
+    ----------
+    json_path : str, optional
+        Path to .json file containing either pre-converted wtk variable
+        attribute data or raw (input to generate_wtk_attrs) variable attribute
+        data, if None use the given default data, by default None
+    defaults : dict, optional
+        Dictionary of default variables and their attributes,
+        by default WTK_VARS
+
+    Returns
+    -------
+    wtk_attrs : pandas.DataFrame
+        DataFrame of variables to post-process to wtk .nc and the needed
+        attributes
+    """
+    if json_path is None:
+        wtk_attrs = generate_wtk_attrs(defaults)
+    else:
+        msg = ('WTK variable attributes must be provided as a .json file, '
+               f'you provided: {json_path}')
+        assert json_path.endswith('.json'), msg
+        wtk_attrs = pd.read_json(json_path)
+        if 'dtype' not in wtk_attrs:
+            wtk_attrs = generate_wtk_attrs(safe_json_load(json_path))
+        elif 'names' in wtk_attrs:
+            warn("'names' has been renamed 'name' please update future wtk "
+                 "variable attribute files", DeprecationWarning)
+            wtk_attrs = wtk_attrs.rename(columns={'names': 'name'})
+
+    return wtk_attrs
+
+
+# pylint: disable=dangerous-default-value
+def load_h5_attrs(json_path=None, defaults=H5_VARS,
+                  generator=generate_h5_attrs):
+    """
+    Load H5 variable attributes from given .json file
+
+    Parameters
+    ----------
+    json_path : str, optional
+        Path to .json file containing either pre-converted h5 variable
+        attribute data or raw (input to generator) variable attribute
+        data, if None use the given default data, by default None
+    defaults : dict, optional
+        Dictionary of default variables and their attributes,
+        by default H5_VARS
+    generator : func, optional
+        Generator function to use to convert input dictionary to DataFrame
+        of h5 variables and their attributes, by default generate_h5_attrs
+
+    Returns
+    -------
+    h5_attrs : pandas.DataFrame
+        DataFrame of variables to post-process to .h5 and the needed attributes
+    """
+    if json_path is None:
+        h5_attrs = generator(defaults)
+    else:
+        msg = ('H5 variable attributes must be provided as a .json file, '
+               f'you provided: {json_path}')
+        assert json_path.endswith('.json'), msg
+        h5_attrs = pd.read_json(json_path)
+        if 'dtype' not in h5_attrs:
+            h5_attrs = generator(safe_json_load(json_path))
+
+    return h5_attrs

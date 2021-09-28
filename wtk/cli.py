@@ -144,7 +144,8 @@ def run_wrf_to_wtk(ctx, wrf_dir, wtk_dir, wrf_file_size, file_prefix,
                          log_level=ctx.obj['LOG_LEVEL'])
     try:
         ProcessWRFtoWTK.run(wrf_dir, wtk_dir, file_prefix,
-                            wrf_file_size, freq=freq, attr_path=var_attr_path,
+                            wrf_file_size, freq=freq,
+                            var_attrs_path=var_attr_path,
                             max_workers=max_workers,
                             timesteps=timesteps, dims=dims,
                             time_format=time_format, lat_lon=lat_lon,
@@ -441,7 +442,7 @@ def precip_rate(ctx, wtk_dir, out_root, var_attr_path, process_dir):
                              log_level=ctx.obj['LOG_LEVEL'])
         try:
             calc_precip_rate(wtk_dir, out_root,
-                             attr_path=var_attr_path,
+                             var_attrs_path=var_attr_path,
                              process_dir=process_dir,
                              log=log_nc)
         except Exception:
@@ -472,7 +473,7 @@ def run_batch_precip_rate(ctx, models, max_workers):
                           models=models,
                           max_workers=max_workers,
                           log=log_nc,
-                          attr_path=ctx.obj['VAR_ATTR_PATH'],
+                          var_attrs_path=ctx.obj['VAR_ATTR_PATH'],
                           process_dir=ctx.obj['PROCESS_DIR'])
     except Exception:
         raise

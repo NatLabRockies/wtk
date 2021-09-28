@@ -21,7 +21,7 @@ from rex.utilities.utilities import filename_timestamp
 from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
                      VirticalWindSpeed, PotentialTemperature,
                      VirtualPotentialTemperature, TKE, QVAPOR)
-from wtk.variable_attributes import compute_scale_offset, default_wtk_attrs
+from wtk.variable_attributes import compute_scale_offset, load_wtk_attrs
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
                            get_new_files, get_file_dirs, get_file_times)
 
@@ -32,7 +32,7 @@ class WRFtoWTK:
     """
     Class method to convert WRF .nc to WTK like .nc
     """
-    def __init__(self, wrf_file, out_dir, timestep=None, attr_path=None,
+    def __init__(self, wrf_file, out_dir, timestep=None, var_attrs_path=None,
                  log=True, time_format='%Y-%m-%d_%H_%M_%S', process_dir=None,
                  lat_lon=None):
         """
@@ -44,7 +44,7 @@ class WRFtoWTK:
             Path to output directory to save WTK .nc file
         timestep : str
             Specific timestep to process if WRF file contains more than one
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -83,7 +83,7 @@ class WRFtoWTK:
         else:
             self.fileHandler = None
 
-        self._var_attrs = self.get_var_attrs(attr_path=attr_path)
+        self._var_attrs = load_wtk_attrs(json_path=var_attrs_path)
         self._h = None
         self._lat_lon = lat_lon
 
@@ -271,34 +271,6 @@ class WRFtoWTK:
                           for k in var_in.ncattrs()})
         # Copy variable data
         outVar[...] = var_in[...]
-
-    @staticmethod
-    def get_var_attrs(attr_path=None):
-        """
-        Load variable attributes
-
-        Parameters
-        ----------
-        attrs_path : str
-            Path to variable attribute .json
-
-        Returns
-        -------
-        wtk_var_attrs : pandas.DataFrame
-            DataFrame of variables to process and their attributes
-        """
-        try:
-            if attr_path is None:
-                wtk_var_attrs = default_wtk_attrs()
-            else:
-                wtk_var_attrs = pd.read_json(attr_path)
-
-            return wtk_var_attrs
-        except Exception as ex:
-            msg = ('Error loading default WTK variable attributes from {:}'
-                   .format(attr_path))
-            logger.error(msg)
-            raise IOError(msg) from ex
 
     @staticmethod
     def nc_attrs(attrs, height=None):
@@ -518,7 +490,7 @@ class WRFtoWTK:
 
         if heights is not None:
             # Process variables for all heights
-            v_name = [attrs.loc['names'] + '{:d}m'.format(h)
+            v_name = [attrs.loc['name'] + '{:d}m'.format(h)
                       for h in heights]
             for i, name in enumerate(v_name):
                 outVar = self._out_nc.createVariable(name, dtype, dims,
@@ -529,7 +501,7 @@ class WRFtoWTK:
                 outVar[:] = np.expand_dims(data[i], axis=0)
         else:
             # Process variable
-            v_name = attrs.loc['names']
+            v_name = attrs.loc['name']
             outVar = self._out_nc.createVariable(v_name, dtype, dims,
                                                  zlib=True)
             # Add attributes
@@ -975,9 +947,10 @@ class WRFtoWTK:
             raise
 
     @classmethod
-    def run_wrf_to_wtk(cls, wrf_file, out_dir, timestep=None, attr_path=None,
-                       log=True, time_format='%Y-%m-%d_%H_%M_%S',
-                       process_dir=None, dims=None, lat_lon=None):
+    def run_wrf_to_wtk(cls, wrf_file, out_dir, timestep=None,
+                       var_attrs_path=None, log=True,
+                       time_format='%Y-%m-%d_%H_%M_%S', process_dir=None,
+                       dims=None, lat_lon=None):
         """
         Process WRF output from wrf_file to WTK .nc in out_dir
 
@@ -989,7 +962,7 @@ class WRFtoWTK:
             Path to output directory to save WTK .nc file
         timestep : str
             Specific timestep to process if WRF file contains more than one
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -1003,7 +976,7 @@ class WRFtoWTK:
             If string, path to .nc file with lat and lon arrays
             Else list or ndarray of lat and lon arrays
         """
-        cls_kwargs = {'timestep': timestep, 'attr_path': attr_path,
+        cls_kwargs = {'timestep': timestep, 'var_attrs_path': var_attrs_path,
                       'log': log, 'time_format': time_format,
                       'process_dir': process_dir,
                       'lat_lon': lat_lon}
@@ -1011,9 +984,9 @@ class WRFtoWTK:
             wtk.wrf_to_wtk(dims=dims)
 
     @classmethod
-    def run_precip_rate(cls, wtk_file, out_dir, precip_rate, attr_path=None,
-                        log=True, time_format='%Y-%m-%d_%H_%M_%S',
-                        process_dir=None):
+    def run_precip_rate(cls, wtk_file, out_dir, precip_rate,
+                        var_attrs_path=None, log=True,
+                        time_format='%Y-%m-%d_%H_%M_%S', process_dir=None):
         """
         Convert precipitation to precipitation rate for WTK .nc file
 
@@ -1025,7 +998,7 @@ class WRFtoWTK:
             Path to output directory to save WTK .nc file w/ precip-rate
         precip_rate : ndarray
             Precipiation rate to add to WTK .nc file
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -1034,7 +1007,7 @@ class WRFtoWTK:
         process_dir : str
             Path to directory to temporarily process file into
         """
-        cls_kwargs = {'attr_path': attr_path,
+        cls_kwargs = {'var_attrs_path': var_attrs_path,
                       'log': log, 'time_format': time_format,
                       'process_dir': process_dir}
         with cls(wtk_file, out_dir, **cls_kwargs) as wtk:
@@ -1149,7 +1122,7 @@ class ProcessWRFtoWTK:
 
     @classmethod
     def process_wrf_file(cls, wrf_file, wtk_dir, timesteps=None,
-                         attr_path=None, log=True,
+                         var_attrs_path=None, log=True,
                          time_format='%Y-%m-%d_%H_%M_%S', process_dir=None,
                          dims=None, lat_lon=None):
         """
@@ -1163,7 +1136,7 @@ class ProcessWRFtoWTK:
             Directory into which WTK file will be saved
         timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -1182,7 +1155,7 @@ class ProcessWRFtoWTK:
         create_dirs(wtk_dir)
 
         try:
-            kwargs = {"attr_path": attr_path,
+            kwargs = {"var_attrs_path": var_attrs_path,
                       "log": log,
                       "time_format": time_format,
                       "process_dir": process_dir,
@@ -1230,7 +1203,7 @@ class ProcessWRFtoWTK:
             logger.exception(msg)
             raise RuntimeError(msg) from ex
 
-    def process_model(self, max_workers=1, timesteps=None, attr_path=None,
+    def process_model(self, max_workers=1, timesteps=None, var_attrs_path=None,
                       log=True, time_format='%Y-%m-%d_%H_%M_%S',
                       process_dir=None, dims=None, lat_lon=None):
         """
@@ -1243,7 +1216,7 @@ class ProcessWRFtoWTK:
             available cores, if one run in serial
         timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -1259,7 +1232,7 @@ class ProcessWRFtoWTK:
         """
         try:
             kwargs = {"timesteps": timesteps,
-                      "attr_path": attr_path,
+                      "var_attrs_path": var_attrs_path,
                       "log": log,
                       "time_format": time_format,
                       "process_dir": process_dir,
@@ -1298,7 +1271,7 @@ class ProcessWRFtoWTK:
 
     @classmethod
     def run(cls, wrf_dir, wtk_dir, file_prefix, wrf_file_size, freq=None,
-            max_workers=1, timesteps=None, attr_path=None, log=True,
+            max_workers=1, timesteps=None, var_attrs_path=None, log=True,
             time_format='%Y-%m-%d_%H_%M_%S', process_dir=None, dims=None,
             lat_lon=None):
         """
@@ -1321,7 +1294,7 @@ class ProcessWRFtoWTK:
             available cores, if one run in serial
         timesteps : list
             Timesteps to extract. If None infer from file
-        attr_path : str
+        var_attrs_path : str
             Path to WTK variable attribute path, if None use defaults
         log : bool
             Flag as to whether a log file should be saved during processing
@@ -1338,7 +1311,7 @@ class ProcessWRFtoWTK:
         process = cls(wrf_dir, wtk_dir, file_prefix, wrf_file_size,
                       freq=freq, time_format=time_format)
         process.process_model(max_workers=max_workers, timesteps=timesteps,
-                              attr_path=attr_path, log=log,
+                              var_attrs_path=var_attrs_path, log=log,
                               time_format=time_format, process_dir=process_dir,
                               dims=dims, lat_lon=lat_lon)
 
@@ -1374,7 +1347,7 @@ def get_precip_info(wtk_file):
     return precip, timestamp
 
 
-def calc_precip_rate(wtk_dir, out_root, attr_path=None,
+def calc_precip_rate(wtk_dir, out_root, var_attrs_path=None,
                      log=True, time_format='%Y-%m-%d_%H_%M_%S',
                      process_dir=None):
     """
@@ -1387,7 +1360,7 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
         Path to directory of WTK files with precipitation
     out_root : str
         Output path to directory for WTK files with precipitation rate
-    attr_path : str
+    var_attrs_path : str
         Path to WTK variable attribute path, if None use defaults
     log : bool
         Flag as to whether a log file should be saved during processing
@@ -1448,7 +1421,8 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
 
                 create_dirs(out_dir)
                 WRFtoWTK.run_precip_rate(file, out_dir, precip_rate,
-                                         attr_path=attr_path, log=log,
+                                         var_attrs_path=var_attrs_path,
+                                         log=log,
                                          time_format=time_format,
                                          process_dir=process_dir)
 
@@ -1468,7 +1442,7 @@ def calc_precip_rate(wtk_dir, out_root, attr_path=None,
 
 
 def batch_precip_rate(wtk_root, out_root, models=None,
-                      max_workers=None, attr_path=None,
+                      max_workers=None, var_attrs_path=None,
                       log=True, time_format='%Y-%m-%d_%H_%M_%S',
                       process_dir=None):
     """
@@ -1486,7 +1460,7 @@ def batch_precip_rate(wtk_root, out_root, models=None,
     max_workers : int | NoneType
         Number of workers to run in parallel, if None use number of
         available cores, if one run in serial
-    attr_path : str
+    var_attrs_path : str
         Path to WTK variable attribute path, if None use defaults
     log : bool
         Flag as to whether a log file should be saved during processing
@@ -1495,7 +1469,7 @@ def batch_precip_rate(wtk_root, out_root, models=None,
     process_dir : str
         Path to directory to temporarily process file into
     """
-    kwargs = {"attr_path": attr_path,
+    kwargs = {"var_attrs_path": var_attrs_path,
               "log": log,
               "time_format": time_format,
               "process_dir": process_dir}

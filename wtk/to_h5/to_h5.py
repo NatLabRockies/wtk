@@ -18,7 +18,7 @@ from rex.utilities.loggers import log_mem
 from rex.utilities.utilities import parse_year, to_records_array
 
 from wtk.wrf import WRF
-from wtk.variable_attributes import default_h5_attrs
+from wtk.variable_attributes import load_h5_attrs, H5_VARS, generate_h5_attrs
 from wtk.utilities import (get_wtk_files, get_file_times, temp_K_to_C,
                            change_dtype)
 
@@ -30,7 +30,8 @@ class BaseToH5(ABC):
     Base class to handle the extraction of .nc data into time-series .h5 format
     for a single year
     """
-    DEFAULT_ATTRS = default_h5_attrs
+    DEFAULT_ATTRS = H5_VARS
+    DEFAULT_GENERATOR = generate_h5_attrs
 
     def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
                  var_attr_path=None, dt='h', process_dir=None,
@@ -75,7 +76,9 @@ class BaseToH5(ABC):
         self._process_dir = process_dir
         year = self._parse_year(os.path.basename(h5_path), year=year)
         self._time_index = self._create_time_index(year, dt=dt)
-        self._var_attrs = self._load_var_attrs(var_attr_path)
+        self._var_attrs = load_h5_attrs(json_path=var_attr_path,
+                                        defaults=self.DEFAULT_ATTRS,
+                                        generator=self.DEFAULT_GENERATOR)
         self._flatten_order = flatten_order
 
     @property
@@ -311,33 +314,6 @@ class BaseToH5(ABC):
         end = '{:}'.format(year + 1)
 
         return pd.date_range(start, end, freq=dt, closed='left')
-
-    @classmethod
-    def _load_var_attrs(cls, var_attr_path):
-        """
-        Load variable attributes from .json file
-
-        Parameters
-        ----------
-        var_attr_path : str
-            Path to .json containing variable attributes.
-            If None, extract from defaults in ../Default_Variable_Attributes
-
-        Returns
-        -------
-        var_attrs : pandas.DataFrame
-            DataFrame of variable attributes:
-            - dtype
-            - scale_factor
-            - units
-        """
-        if var_attr_path is None:
-            # Generate
-            var_attrs = cls.DEFAULT_ATTRS()
-        else:
-            var_attrs = pd.read_json(var_attr_path)
-
-        return var_attrs
 
     @staticmethod
     def _get_fillvalue(dtype):

@@ -16,7 +16,7 @@ from rex.utilities.execution import SpawnProcessPool
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import (get_wtk_files, get_file_times, temp_K_to_C,
                            change_dtype, calc_wind_spd_dir)
-from wtk.variable_attributes import default_era5_attrs
+from wtk.variable_attributes import ERA5_VARS
 from wtk.wrf import WRF
 
 logger = logging.getLogger(__name__)
@@ -407,7 +407,7 @@ class ERA5toH5(BaseToH5):
     Class to handle the extraction of ERA5 .nc data into time-series .h5 format
     for a single year
     """
-    DEFAULT_ATTRS = default_era5_attrs
+    DEFAULT_ATTRS = ERA5_VARS
 
     def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
                  var_attr_path=None, process_dir=None,
