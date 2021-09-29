@@ -1,26 +1,20 @@
+.. toctree::
+   :hidden:
+
+   Home page <self>
+   Installation and Usage <misc/installation_usage>
+   Examples <misc/examples>
+   API reference <_autosummary/wtk>
+   CLI reference <_cli/cli>
+
 wtk documentation
 *******************
 
 What is wtk?
 =============
-wtk contains a set of tools to convert Weather Research and Forecasting (WRF)
-model outputs into WIND Toolkit variables. Outputs can be saved as .nc files
-by time-step or as time-series in `reV <github.com/nrel/reV>`_ compliant .h5
-files.
+`wtk` is short for the WIND Toolkit and is a post-processing pipeline for the
+Weather Research and Forecasting (WRF) and other wind resource datasets
+(e.g. ERA5 and HRRR).
 
 .. include:: ../../README.rst
    :start-after: inclusion-intro
-
-.. toctree::
-   :maxdepth: 3
-   :caption: Contents:
-
-   misc/misc
-   wtk/wtk
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`

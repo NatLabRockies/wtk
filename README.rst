@@ -37,20 +37,58 @@ Welcome to the WIND Toolkit post-processing (wtk) tool!
 wtk is a post-processing toolset used to convert WRF outputs into
 WIND Toolkit .nc and `reV <github.com/nrel/reV>`_ compliant .h5 files.
 
-wtk command line tools
-======================
+Installing wtk
+==============
 
-- `wtk <https://nrel.github.io/wtk/cli.html#wtk>`_
+.. IF Repo is open-sourced...
+.. Option 1: Install from PIP or Conda (recommended for analysts):
+.. ---------------------------------------------------------------
 
-Running wtk
------------
+.. 1. Create a new environment:
+..     ``conda create --name wtk``
 
-`wtk` is a 2-3 step process depending on which output variables you want:
+.. 2. Activate directory:
+..     ``conda activate wtk``
 
-1. `wtk run-wrf-to-wtk`: Convert WRF ouptut to wtk .nc files
-2. `wtk precip-rate`: Optional step to compute precipitation rate from
-   precipitation
-3. `wtk convert-to-h5`: Combine wtk .nc files into a time-series .h5 file
+.. 3. Install wtk:
+..     1) ``pip install NREL-wtk`` or
+..     2) ``conda install nrel-wtk --channel=nrel``
+
+..        - NOTE: If you install using conda and want to use `HSDS <https://github.com/NREL/hsds-examples>`_
+..          you will also need to install h5pyd manually: ``pip install h5pyd``
+
+Option 1: Install from PIP:
+---------------------------
+1. Create a new environment:
+    ``conda create --name wtk``
+
+2. Activate directory:
+    ``conda activate wtk``
+
+3. Install wtk:
+    1) ``pip install git+ssh://git@github.com/NREL/wtk.git``
+
+Option 2: Clone repo (recommended for developers)
+-------------------------------------------------
+
+1. from home dir, ``git clone git@github.com:NREL/wtk.git``
+
+2. Create ``wtk`` environment and install package
+    1) Create a conda env: ``conda create -n wtk``
+    2) Run the command: ``conda activate wtk``
+    3) cd into the repo cloned in 1.
+    4) prior to running ``pip`` below, make sure the branch is correct (install
+       from main!)
+    5) Install ``wtk`` and its dependencies by running:
+       ``pip install .`` (or ``pip install -e .`` if running a dev branch
+       or working on the source code)
+
+3. Check that ``wtk`` was installed successfully
+    1) From any directory, run the following commands. This should return the
+       help pages for the CLI's.
+
+        - ``wtk``
+
 
 Using Eagle Env
 ===============
@@ -68,53 +106,38 @@ or
 
     source activate /shared-projects/wtk_5min/modulefiles/conda_env
 
-or module:
 
-.. code-block:: bash
+wtk command line tools
+======================
 
-    module use /shared-projects/wtk_5min/modulefiles
-    module load wtk
+- `wtk <https://nrel.github.io/wtk/cli.html#wtk>`_
 
-**NOTE: Loading the wtk module can take several minutes**
+Running wtk
+-----------
 
-Installing wtk
-==============
+Post-processing WRF
+^^^^^^^^^^^^^^^^^^^
 
-Option 1: Install from PIP or Conda (recommended for analysts):
----------------------------------------------------------------
+Using `wtk` to post-process WRF runs is a 2 step process:
 
-1. Create a new environment:
-    ``conda create --name wtk``
+1. Convert WRF ouputs to wtk .nc files
+  - `wtk run-wrf-to-wtk`
 
-2. Activate directory:
-    ``conda activate wtk``
+2. Combine wtk .nc files into a `reV` compliant time-series .h5 file
+  - `wtk convert-to-h5 <options> wtk_to_h5`
 
-3. Install wtk:
-    1) ``pip install NREL-wtk`` or
-    2) ``conda install nrel-wtk --channel=nrel``
+Post-processing ERA5
+^^^^^^^^^^^^^^^^^^^^
 
-       - NOTE: If you install using conda and want to use `HSDS <https://github.com/NREL/hsds-examples>`_
-         you will also need to install h5pyd manually: ``pip install h5pyd``
+Using `wtk` to post-process ERA5 reanalysis data:
 
-Option 2: Clone repo (recommended for developers)
--------------------------------------------------
+1. Combine ERA5 .nc files into a `reV` compliant time-series .h5 file
+  - `wtk convert-to-h5 <options> era5_to_h5`
 
-1. from home dir, ``git clone https://github.com/NREL/wtk.git``
-    1) enter github username
-    2) enter github password
+Post-processing HRRR
+^^^^^^^^^^^^^^^^^^^^
 
-2. Create ``wtk`` environment and install package
-    1) Create a conda env: ``conda create -n wtk``
-    2) Run the command: ``conda activate wtk``
-    3) cd into the repo cloned in 1.
-    4) prior to running ``pip`` below, make sure the branch is correct (install
-       from master!)
-    5) Install ``wtk`` and its dependencies by running:
-       ``pip install .`` (or ``pip install -e .`` if running a dev branch
-       or working on the source code)
+Using `wtk` to post-process HRRR data:
 
-3. Check that ``wtk`` was installed successfully
-    1) From any directory, run the following commands. This should return the
-       help pages for the CLI's.
-
-        - ``wtk``
+1. Combine HRRR .grib2 files into a `reV` compliant time-series .h5 file
+  - `wtk convert-to-h5 <options> hrrr_to_h5`
