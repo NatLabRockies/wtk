@@ -490,7 +490,7 @@ class WRFtoWTK:
 
         if heights is not None:
             # Process variables for all heights
-            v_name = [attrs.loc['name'] + '{:d}m'.format(h)
+            v_name = [attrs.loc['name'].rstrip('_') + '_{:d}m'.format(h)
                       for h in heights]
             for i, name in enumerate(v_name):
                 outVar = self._out_nc.createVariable(name, dtype, dims,
@@ -1203,9 +1203,10 @@ class ProcessWRFtoWTK:
             logger.exception(msg)
             raise RuntimeError(msg) from ex
 
-    def process_model(self, max_workers=1, timesteps=None, var_attrs_path=None,
-                      log=True, time_format='%Y-%m-%d_%H_%M_%S',
-                      process_dir=None, dims=None, lat_lon=None):
+    def process_model(self, max_workers=None, timesteps=None,
+                      var_attrs_path=None, log=True,
+                      time_format='%Y-%m-%d_%H_%M_%S', process_dir=None,
+                      dims=None, lat_lon=None):
         """
         Process WRF files
 
@@ -1271,7 +1272,7 @@ class ProcessWRFtoWTK:
 
     @classmethod
     def run(cls, wrf_dir, wtk_dir, file_prefix, wrf_file_size, freq=None,
-            max_workers=1, timesteps=None, var_attrs_path=None, log=True,
+            max_workers=None, timesteps=None, var_attrs_path=None, log=True,
             time_format='%Y-%m-%d_%H_%M_%S', process_dir=None, dims=None,
             lat_lon=None):
         """

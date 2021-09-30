@@ -107,7 +107,7 @@ def summarize_wrf(ctx, wrf_root, wtk_root, wrf_file_size, log_file,
 @click.option('--freq', '-freq', default=None, type=str,
               show_default=True,
               help='Optional frequency at which to post-process files')
-@click.option('--max_workers', '-w', default=1, type=int, show_default=True,
+@click.option('--max_workers', '-w', default=None, type=int, show_default=True,
               help='Number of workers use')
 @click.option('--timesteps', '-ts', default=None, type=INTLIST,
               show_default=True,

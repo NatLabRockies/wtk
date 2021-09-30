@@ -68,6 +68,8 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+*_build/
+*_autosummary/
 
 # PyBuilder
 target/
