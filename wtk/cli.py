@@ -512,7 +512,7 @@ def run_batch_precip_rate(ctx, models, max_workers):
 def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
                   process_dir, flatten_order, max_workers, clobber):
     """
-    Create .h5 timeseries file from WTK .nc files
+    Create .h5 time-series file from WTK .nc files
     """
     ctx.obj['H5_PATH'] = h5_path
     dir_path = os.path.dirname(h5_path)
@@ -544,7 +544,7 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
 @click.pass_context
 def wtk_to_h5(ctx, time_format, spinup_time, version):
     """
-    Create annual WTK .h5 timeseries file from WTK .nc files
+    Create WTK .h5 time-series file from WTK .nc files.
     """
     ctx.obj['TIME_FORMAT'] = time_format
     if spinup_time == 0:
@@ -568,7 +568,7 @@ def wtk_to_h5(ctx, time_format, spinup_time, version):
 @click.pass_context
 def year_to_h5(ctx, wtk_root, year, dt, merge, hub_height):
     """
-    Create annual WTK .h5 timeseries file from WTK .nc files
+    Create annual WTK .h5 time-series file from WTK .nc files
     """
     try:
         if hub_height is not None:
@@ -619,7 +619,9 @@ def year_to_h5(ctx, wtk_root, year, dt, merge, hub_height):
 @click.pass_context
 def nc_to_h5(ctx, nc_dir, t_extent, month):
     """
-    Create .h5 timeseries file from WTK .nc files
+    Create .h5 time-series file from WTK .nc files, time-series length can
+    cover the extent of all files in 'nc_dir', the given 't_extent', or for the
+    given 'month'
     """
     try:
         if not t_extent:
@@ -653,7 +655,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month):
 @click.pass_context
 def era5_to_h5(ctx, era5_root, year, time_format):
     """
-    Create annual ERA5 .h5 timeseries file from ERA5 .nc files
+    Create annual ERA5 .h5 time-series file from ERA5 .nc files
     """
     try:
         ERA5toH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
@@ -684,7 +686,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
 @click.pass_context
 def hrrr_to_h5(ctx, hrrr_root, year, suffix, tmp_dir):
     """
-    Create annual HRRR .h5 timeseries file from HRRR .GRIB files
+    Create annual HRRR .h5 time-series file from HRRR .GRIB files
     """
     try:
         HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
