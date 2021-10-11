@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk.hrrr &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/wtk.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf.html">wtk.wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.PotentialTemperature.html">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_cli/cli.html">CLI reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_cli/wtk.html">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+      <li>wtk.hrrr</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for wtk.hrrr</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Module to process WRF output files</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">xarray</span> <span class="k">as</span> <span class="nn">xr</span>
+
+<span class="kn">from</span> <span class="nn">wtk.wrf</span> <span class="kn">import</span> <span class="n">WRFHeights</span>
+<span class="kn">from</span> <span class="nn">wtk.utilities</span> <span class="kn">import</span> <span class="n">calc_wind_spd_dir</span>
+
+
+<div class="viewcode-block" id="HRRR"><a class="viewcode-back" href="../../_autosummary/wtk.hrrr.HRRR.html#wtk.hrrr.HRRR">[docs]</a><span class="k">class</span> <span class="nc">HRRR</span><span class="p">:</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    HRRR data extration and interpolate class</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path_in</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        path_in : str</span>
+<span class="sd">            Path to HRRR .GRIB file</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="n">path_in</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">&quot;pynio&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_file_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path_in</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_h_arr</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s1">&#39;</span><span class="si">{}</span><span class="s1"> for </span><span class="si">{}</span><span class="s1">&#39;</span> <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+                                   <span class="bp">self</span><span class="o">.</span><span class="n">_file_name</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Enter method to allow use of with</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span> <span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">type</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Closes dataset on exiting with</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="nb">type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span>
+
+    <span class="k">def</span> <span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var_name</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Exract variable &#39;var_name&#39; from dataset.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        var_name : str</span>
+<span class="sd">            Variable key</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : ndarray</span>
+<span class="sd">            2D array of variables values for a single time-step</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">var_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">{:}</span><span class="s1"> is not a valid variable, but be one of:</span><span class="se">\n</span><span class="si">{}</span><span class="s1">&#39;</span>
+                           <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">var_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variables</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+
+    <span class="k">def</span> <span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var_name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">variables</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">variables</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        List of variables available in WRF file</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">get_lat_lon</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Extract lat and lon arrays</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        lat : ndarray</span>
+<span class="sd">            Array of latitudes</span>
+<span class="sd">        lon : ndarray</span>
+<span class="sd">            Array of longitudes</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">lat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span><span class="o">.</span><span class="n">coords</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;gridlat_0&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+        <span class="n">lon</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dataset</span><span class="o">.</span><span class="n">coords</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;gridlon_0&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+
+        <span class="k">return</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">height_arr</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Calculate array of height values for each pressure level</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ndarray</span>
+<span class="sd">            Array of height values in meters</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_h_arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_h_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="s1">&#39;HGT_P0_L100_GLC0&#39;</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_h_arr</span> <span class="o">-=</span> <span class="bp">self</span><span class="p">[</span><span class="s1">&#39;HGT_P0_L1_GLC0&#39;</span><span class="p">]</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_h_arr</span>
+
+<div class="viewcode-block" id="HRRR.interp_var"><a class="viewcode-back" href="../../_autosummary/wtk.hrrr.HRRR.html#wtk.hrrr.HRRR.interp_var">[docs]</a>    <span class="k">def</span> <span class="nf">interp_var</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var_name</span><span class="p">,</span> <span class="n">heights</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Interpolate variables from pressure levels to height above ground</span>
+<span class="sd">        level (hub-heights)</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        var_name : str</span>
+<span class="sd">            HRRR variable name to extract</span>
+<span class="sd">        heights : list | ndarray</span>
+<span class="sd">            list or vector of height to interpolate too (in m)</span>
+
+<span class="sd">        Return</span>
+<span class="sd">        ------</span>
+<span class="sd">        var_array : ndarray</span>
+<span class="sd">            3D array (height, lat, lon) of desired variable</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">var_array</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span>
+        <span class="n">var_array</span> <span class="o">=</span> <span class="n">WRFHeights</span><span class="o">.</span><span class="n">interp3D</span><span class="p">(</span><span class="n">var_array</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height_arr</span><span class="p">,</span> <span class="n">heights</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">var_array</span></div>
+
+<div class="viewcode-block" id="HRRR.rotate_uv"><a class="viewcode-back" href="../../_autosummary/wtk.hrrr.HRRR.html#wtk.hrrr.HRRR.rotate_uv">[docs]</a>    <span class="k">def</span> <span class="nf">rotate_uv</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Rotate U and V vectors from HRRR grid to lat, lon grid</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        u_rot : ndarray</span>
+<span class="sd">            Array of rotated U values</span>
+<span class="sd">        v_rot : ndarray</span>
+<span class="sd">            Array of rotated V values</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="s1">&#39;UGRD_P0_L100_GLC0&#39;</span><span class="p">]</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="s1">&#39;VGRD_P0_L100_GLC0&#39;</span><span class="p">]</span>
+        <span class="n">angle2</span> <span class="o">=</span> <span class="bp">self</span><span class="p">[</span><span class="s1">&#39;gridrot_0&#39;</span><span class="p">]</span>
+
+        <span class="n">sin2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle2</span><span class="p">)</span>
+        <span class="n">cos2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle2</span><span class="p">)</span>
+
+        <span class="n">u_rot</span> <span class="o">=</span> <span class="n">v</span> <span class="o">*</span> <span class="n">sin2</span> <span class="o">+</span> <span class="n">u</span> <span class="o">*</span> <span class="n">cos2</span>
+        <span class="n">v_rot</span> <span class="o">=</span> <span class="n">v</span> <span class="o">*</span> <span class="n">cos2</span> <span class="o">-</span> <span class="n">u</span> <span class="o">*</span> <span class="n">sin2</span>
+
+        <span class="k">return</span> <span class="n">u_rot</span><span class="p">,</span> <span class="n">v_rot</span></div>
+
+<div class="viewcode-block" id="HRRR.calc_wspd_dir"><a class="viewcode-back" href="../../_autosummary/wtk.hrrr.HRRR.html#wtk.hrrr.HRRR.calc_wspd_dir">[docs]</a>    <span class="k">def</span> <span class="nf">calc_wspd_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">heights</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Compute wind speed and direction</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        heights : list | ndarray</span>
+<span class="sd">            List or vector of height to interpolate wind speed / direction too</span>
+<span class="sd">            (in m)</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        wspd : ndarray</span>
+<span class="sd">            3D array (height, lat, lon) of wind speed</span>
+<span class="sd">        wdir : ndarray</span>
+<span class="sd">            3D array (height, lat, lon) of wind direction</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotate_uv</span><span class="p">()</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">WRFHeights</span><span class="o">.</span><span class="n">interp3D</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height_arr</span><span class="p">,</span> <span class="n">heights</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">WRFHeights</span><span class="o">.</span><span class="n">interp3D</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height_arr</span><span class="p">,</span> <span class="n">heights</span><span class="p">)</span>
+
+        <span class="n">wspd</span><span class="p">,</span> <span class="n">wdir</span> <span class="o">=</span> <span class="n">calc_wind_spd_dir</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">wspd</span><span class="p">,</span> <span class="n">wdir</span></div></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+wtk.fill\_wtk.FillWTK
+=====================
+
+.. currentmodule:: wtk.fill_wtk
+
+.. autoclass:: FillWTK
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~FillWTK.fill
+      ~FillWTK.missing
+      ~FillWTK.run
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FillWTK.fill_map
+      ~FillWTK.missing_files
+   
+   

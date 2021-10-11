@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk.wrf.PotentialTemperature &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="wtk.wrf.Pressure" href="wtk.wrf.Pressure.html" />
+    <link rel="prev" title="wtk.wrf.forward_average" href="wtk.wrf.forward_average.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="wtk.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="wtk.wrf.html">wtk.wrf</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../_cli/cli.html">CLI reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../_cli/wtk.html">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_cli/wtk.html#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_cli/wtk.html#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="wtk.html">wtk</a> &raquo;</li>
+          <li><a href="wtk.wrf.html">wtk.wrf</a> &raquo;</li>
+      <li>wtk.wrf.PotentialTemperature</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/nrel/wtk/blob/main/docs/source/_autosummary/wtk.wrf.PotentialTemperature.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wtk-wrf-potentialtemperature">
+<h1>wtk.wrf.PotentialTemperature<a class="headerlink" href="#wtk-wrf-potentialtemperature" title="Permalink to this headline"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature">
+<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">PotentialTemperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height_arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hgt_in</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/wtk/wrf.html#PotentialTemperature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#wtk.wrf.PotentialTemperature" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="wtk.wrf.Temperature.html#wtk.wrf.Temperature" title="wtk.wrf.Temperature"><code class="xref py py-class docutils literal notranslate"><span class="pre">wtk.wrf.Temperature</span></code></a></p>
+<p>Compute Potential Temperature in K at desired hub-heights</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataset</strong> (<em>str | netCDF4.Dataset</em>) – Path to WRF netCDF file or Open .nc Dataset object for WRF .nc
+file to compute variables from</p></li>
+<li><p><strong>heights</strong> (<em>list</em>) – List of hub-heights to compute variables at</p></li>
+<li><p><strong>timestep</strong> (<em>int, optional</em>) – Timestep to extract, if None assumes a single timestep exists in
+the .nc file, by default None</p></li>
+<li><p><strong>height_arr</strong> (<em>ndarray, optional</em>) – 4D array mapping pressure levels to height above ground level,
+if None compute it, by default None</p></li>
+<li><p><strong>hgt_in</strong> (<em>str | ndarray, optional</em>) – If string, path to .nc file with HGT array else ndarray of HGT
+data, by default None</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Methods</p>
+<table class="longtable docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 90%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.array_unstagger" title="wtk.wrf.PotentialTemperature.array_unstagger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_unstagger</span></code></a>(array_in, axis)</p></td>
+<td><p>Vectorized function to average neighboring values in an array along a given axis.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.calc" title="wtk.wrf.PotentialTemperature.calc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc</span></code></a>()</p></td>
+<td><p>Calculate temperature in K at desired hub-heights (m)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.calc_height" title="wtk.wrf.PotentialTemperature.calc_height"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_height</span></code></a>([hgt_in])</p></td>
+<td><p>Calculate height from the ground</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.calculate" title="wtk.wrf.PotentialTemperature.calculate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calculate</span></code></a>(dataset, heights[, timestep, ...])</p></td>
+<td><p>Calculate variable at desired hub-heights</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.check_variables" title="wtk.wrf.PotentialTemperature.check_variables"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_variables</span></code></a>([check_vars, hgt_in])</p></td>
+<td><p>Check variables against check_vars</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.close" title="wtk.wrf.PotentialTemperature.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a>()</p></td>
+<td><p>Close netCDF Dataset</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.combine_levels" title="wtk.wrf.PotentialTemperature.combine_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_levels</span></code></a>(base_array, *levels)</p></td>
+<td><p>Add levels arrays to base_array.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.get_dim_attrs" title="wtk.wrf.PotentialTemperature.get_dim_attrs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_dim_attrs</span></code></a>([dims])</p></td>
+<td><p>Extract dimension attributes from WRF output.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.get_time" title="wtk.wrf.PotentialTemperature.get_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_time</span></code></a>([time_format])</p></td>
+<td><p>Extract time stamp string</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.interp3D" title="wtk.wrf.PotentialTemperature.interp3D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interp3D</span></code></a>(var_array, h_array, heights)</p></td>
+<td><p>Interpolate var_array to given level(s) based on h_array.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.relative_humid" title="wtk.wrf.PotentialTemperature.relative_humid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">relative_humid</span></code></a>(Q2, T2, Psfc)</p></td>
+<td><p>Calculate the relative humidity at the surface in percent Fitting parameters taken from NCL WRF_RH/DCOMPUTERH subroutine</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.two_point_interp" title="wtk.wrf.PotentialTemperature.two_point_interp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">two_point_interp</span></code></a>(var_points, h_points, heights)</p></td>
+<td><p>Linearly interpolate between two height levels</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.unstagger_var" title="wtk.wrf.PotentialTemperature.unstagger_var"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unstagger_var</span></code></a>(var)</p></td>
+<td><p>Extract and unstagger WRF variable values</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Attributes</p>
+<table class="longtable docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 90%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_HEIGHT</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.arr" title="wtk.wrf.PotentialTemperature.arr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arr</span></code></a></p></td>
+<td><p>3D array of desired variable and desired hub-heights.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.dimensions" title="wtk.wrf.PotentialTemperature.dimensions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dimensions</span></code></a></p></td>
+<td><p>List of dimensions available in WRF file</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.get_lat_lon" title="wtk.wrf.PotentialTemperature.get_lat_lon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_lat_lon</span></code></a></p></td>
+<td><p>Extract lat and lon arrays</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.height_arr" title="wtk.wrf.PotentialTemperature.height_arr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">height_arr</span></code></a></p></td>
+<td><p>4D array mapping pressure levels to height above ground level</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.heights" title="wtk.wrf.PotentialTemperature.heights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heights</span></code></a></p></td>
+<td><p>Hub-heights at which to compute desired variable</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.interp_heights" title="wtk.wrf.PotentialTemperature.interp_heights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interp_heights</span></code></a></p></td>
+<td><p>Hub-heights at which to interp variables</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.irradiance" title="wtk.wrf.PotentialTemperature.irradiance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irradiance</span></code></a></p></td>
+<td><p>Extract irradiance variables</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.potential_temperature" title="wtk.wrf.PotentialTemperature.potential_temperature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">potential_temperature</span></code></a></p></td>
+<td><p>Extract potential temperature</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.power" title="wtk.wrf.PotentialTemperature.power"><code class="xref py py-obj docutils literal notranslate"><span class="pre">power</span></code></a></p></td>
+<td><p>Extract and convert POWER from W to MW</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.precip" title="wtk.wrf.PotentialTemperature.precip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">precip</span></code></a></p></td>
+<td><p>Calculate the surface precipitation rate</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.pressure" title="wtk.wrf.PotentialTemperature.pressure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pressure</span></code></a></p></td>
+<td><p>Extract Pressure</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.rh" title="wtk.wrf.PotentialTemperature.rh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rh</span></code></a></p></td>
+<td><p>Calculate the relative humidity at the surface in percent Fitting parameters taken from NCL WRF_RH/DCOMPUTERH subroutine</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.sub_heights" title="wtk.wrf.PotentialTemperature.sub_heights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sub_heights</span></code></a></p></td>
+<td><p>Hub-heights below the minimum pressure level height above ground level</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.temperature" title="wtk.wrf.PotentialTemperature.temperature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temperature</span></code></a></p></td>
+<td><p>Compute Temperature Array in K at all pressure levels</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.temperature_2m" title="wtk.wrf.PotentialTemperature.temperature_2m"><code class="xref py py-obj docutils literal notranslate"><span class="pre">temperature_2m</span></code></a></p></td>
+<td><p>Compute 2m tempearture</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wtk.wrf.PotentialTemperature.variables" title="wtk.wrf.PotentialTemperature.variables"><code class="xref py py-obj docutils literal notranslate"><span class="pre">variables</span></code></a></p></td>
+<td><p>List of variables available in WRF file</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.temperature">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">temperature</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.temperature" title="Permalink to this definition"></a></dt>
+<dd><p>Compute Temperature Array in K at all pressure levels</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.arr">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">arr</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.arr" title="Permalink to this definition"></a></dt>
+<dd><p>3D array of desired variable and desired hub-heights. Format should be:
+(height, lat, lon)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.array_unstagger">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">array_unstagger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">array_in</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.array_unstagger" title="Permalink to this definition"></a></dt>
+<dd><p>Vectorized function to average neighboring values in an array along a
+given axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>array_in</strong> (<em>ndarray</em>) – input array</p></li>
+<li><p><strong>axis</strong> (<em>int</em>) – axis along which unstaggering (averaging) will be performed</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><em>ndarray</em> – Array of unstaggered values. Length along axis will be 1 less than
+array_in.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.calc">
+<span class="sig-name descname"><span class="pre">calc</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.calc" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate temperature in K at desired hub-heights (m)</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.calc_height">
+<span class="sig-name descname"><span class="pre">calc_height</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hgt_in</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.calc_height" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate height from the ground</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>hgt_in</strong> (<em>str | ndarray, optional</em>) – If string, path to .nc file with HGT array else ndarray of HGT
+data, by default None</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>height_arr</strong> (<em>ndarray</em>) – 4D array of heights above ground</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.calculate">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">calculate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height_arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hgt_in</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.calculate" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate variable at desired hub-heights</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataset</strong> (<em>netCDF4.Dataset</em>) – Open .nc Dataset object for WRF .nc file to compute variables from</p></li>
+<li><p><strong>heights</strong> (<em>list</em>) – List of hub-heights to compute variables at</p></li>
+<li><p><strong>timestep</strong> (<em>int, optional</em>) – Timestep to extract, if None assumes a single timestep exists in
+the .nc file, by default None</p></li>
+<li><p><strong>height_arr</strong> (<em>ndarray, optional</em>) – 4D array mapping pressure levels to height above ground level,
+if None compute it, by default None</p></li>
+<li><p><strong>hgt_in</strong> (<em>str | ndarray, optional</em>) – If string, path to .nc file with HGT array else ndarray of HGT
+data, by default None</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><em>ndarray</em> – 3D array of shape (height, lat, lon)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.check_variables">
+<span class="sig-name descname"><span class="pre">check_variables</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">check_vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hgt_in</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.check_variables" title="Permalink to this definition"></a></dt>
+<dd><p>Check variables against check_vars</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>check_vars</strong> (<em>list</em>) – List of expected variables.
+Default is variables needed for wrf_to_wtk</p></li>
+<li><p><strong>hgt_in</strong> (<em>str</em>) – If string, path to .nc file with HGT array</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>missing_vars</strong> (<em>list | NoneType</em>) – List of missing variable names.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.close" title="Permalink to this definition"></a></dt>
+<dd><p>Close netCDF Dataset</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.combine_levels">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">combine_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_array</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">levels</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.combine_levels" title="Permalink to this definition"></a></dt>
+<dd><p>Add levels arrays to base_array.  All arrays must be (l, lat, lon)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>base_array</strong> (<em>ndarray</em>) – Array to which levels should be added.
+base_array is an (l, lat, lon) array.
+If base_array is none, base_array is initialized from levels.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>base_array</strong> (<em>ndarray</em>) – Updated array of dimensions (j, lat, lon) after adding levels
+to base_array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.dimensions">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">dimensions</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.dimensions" title="Permalink to this definition"></a></dt>
+<dd><p>List of dimensions available in WRF file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>list</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.get_dim_attrs">
+<span class="sig-name descname"><span class="pre">get_dim_attrs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.get_dim_attrs" title="Permalink to this definition"></a></dt>
+<dd><p>Extract dimension attributes from WRF output.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>dims</strong> (<em>list</em>) – List of dimension names to extract that will produce:
+[‘time’, ‘south_north’, ‘west_east’, ‘datelength’]</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>dim_attrs</strong> (<em>pandas.DataFrame</em>) – Pandas dataframe of dimension attributes {name, size, isunlimited}</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.get_lat_lon">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">get_lat_lon</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.get_lat_lon" title="Permalink to this definition"></a></dt>
+<dd><p>Extract lat and lon arrays</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>lat</strong> (<em>ndarray</em>) – Array of latitudes</p></li>
+<li><p><strong>lon</strong> (<em>ndarray</em>) – Array of longitudes</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.get_time">
+<span class="sig-name descname"><span class="pre">get_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'%Y-%m-%d_%H_%M_%S'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.get_time" title="Permalink to this definition"></a></dt>
+<dd><p>Extract time stamp string</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>time_format</strong> (<em>str</em>) – datetime timestamp format</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>times</strong> (<em>ndarray</em>) – Array of date time string entries</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.height_arr">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">height_arr</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.height_arr" title="Permalink to this definition"></a></dt>
+<dd><p>4D array mapping pressure levels to height above ground level</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.heights">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">heights</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.heights" title="Permalink to this definition"></a></dt>
+<dd><p>Hub-heights at which to compute desired variable</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>list</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.interp3D">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">interp3D</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var_array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.interp3D" title="Permalink to this definition"></a></dt>
+<dd><p>Interpolate var_array to given level(s) based on h_array.
+Interpolation is linear and done for every ‘z’ column of [var, h] data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>var_array</strong> (<em>ndarray</em>) – Array of variable values</p></li>
+<li><p><strong>h_array</strong> (<em>ndarray</em>) – Array of heigh values</p></li>
+<li><p><strong>heights</strong> (<em>float | list</em>) – level or levels at which to interpolate</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>out_array</strong> (<em>ndarray</em>) – Array of interpolated values.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.interp_heights">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">interp_heights</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.interp_heights" title="Permalink to this definition"></a></dt>
+<dd><p>Hub-heights at which to interp variables</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>list</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.irradiance">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">irradiance</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.irradiance" title="Permalink to this definition"></a></dt>
+<dd><p>Extract irradiance variables</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>DNI</strong> (<em>ndarray</em>) – Array of Direct Normal Irradiance (W/m^2)</p></li>
+<li><p><strong>DIF</strong> (<em>ndarray</em>) – Array of Diffuse Irradiance (W/m^2)</p></li>
+<li><p><strong>GHI</strong> (<em>ndarray</em>) – Array of Global horizontal Irradiance, shortwave only (W/m^2)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.potential_temperature">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">potential_temperature</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.potential_temperature" title="Permalink to this definition"></a></dt>
+<dd><p>Extract potential temperature</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.power">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">power</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.power" title="Permalink to this definition"></a></dt>
+<dd><p>Extract and convert POWER from W to MW</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.precip">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">precip</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.precip" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate the surface precipitation rate</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>dt</strong> (<em>float</em>) – length of time step between wrf outputs in minutes</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>precip_rate</strong> (<em>ndarray</em>) – Array  of precipitation rates  in (mm/hr)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.pressure">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">pressure</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.pressure" title="Permalink to this definition"></a></dt>
+<dd><p>Extract Pressure</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.relative_humid">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">relative_humid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Q2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Psfc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.relative_humid" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate the relative humidity at the surface in percent
+Fitting parameters taken from NCL WRF_RH/DCOMPUTERH subroutine</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Q2</strong> (<em>ndarray</em>) – Array of vapor pressue (QVAPOR) at 2m in kg/kg</p></li>
+<li><p><strong>T2</strong> (<em>ndarray</em>) – Array of temperature at 2m in K</p></li>
+<li><p><strong>Psfc</strong> (<em>ndarray</em>) – Array of surface pressure in Pa</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>rh</strong> (<em>ndarray</em>) – Array of relative humidity at the surface in percent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.rh">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">rh</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.rh" title="Permalink to this definition"></a></dt>
+<dd><p>Calculate the relative humidity at the surface in percent
+Fitting parameters taken from NCL WRF_RH/DCOMPUTERH subroutine</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Q2</strong> (<em>ndarray</em>) – Array of vapor pressue (QVAPOR) at 2m in kg/kg</p></li>
+<li><p><strong>T2</strong> (<em>ndarray</em>) – Array of temperature at 2m in K</p></li>
+<li><p><strong>Psfc</strong> (<em>ndarray</em>) – Array of surface pressure in Pa</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><strong>rh</strong> (<em>ndarray</em>) – Array of relative humidity at the surface in percent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.sub_heights">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">sub_heights</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.sub_heights" title="Permalink to this definition"></a></dt>
+<dd><p>Hub-heights below the minimum pressure level height above ground level</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>list</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.temperature_2m">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">temperature_2m</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.temperature_2m" title="Permalink to this definition"></a></dt>
+<dd><p>Compute 2m tempearture</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.two_point_interp">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">two_point_interp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var_points</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_points</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.two_point_interp" title="Permalink to this definition"></a></dt>
+<dd><p>Linearly interpolate between two height levels</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>var_points</strong> (<em>list</em>) – List of variable arrays at h1 and h2</p></li>
+<li><p><strong>h_points</strong> (<em>list</em>) – List of two height levels. Height levels can be floats or ndarrays</p></li>
+<li><p><strong>heights</strong> (<em>list</em>) – List of height values at which to interpolate</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><em>ndarray</em> – Array of interpolated variable values</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.unstagger_var">
+<span class="sig-name descname"><span class="pre">unstagger_var</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.unstagger_var" title="Permalink to this definition"></a></dt>
+<dd><p>Extract and unstagger WRF variable values</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>var</strong> (<em>str</em>) – Name of variable to be unstaggered</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><em>ndarray</em> – Unstaggered array of variable values.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wtk.wrf.PotentialTemperature.variables">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">variables</span></span><a class="headerlink" href="#wtk.wrf.PotentialTemperature.variables" title="Permalink to this definition"></a></dt>
+<dd><p>List of variables available in WRF file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p><em>list</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="wtk.wrf.forward_average.html" class="btn btn-neutral float-left" title="wtk.wrf.forward_average" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="wtk.wrf.Pressure.html" class="btn btn-neutral float-right" title="wtk.wrf.Pressure" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

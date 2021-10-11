@@ -1,0 +1,6 @@
+wtk.utilities.change\_dtype
+===========================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: change_dtype

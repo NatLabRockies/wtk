@@ -1,0 +1,6 @@
+wtk.variable\_attributes.generate\_h5\_attrs
+============================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: generate_h5_attrs

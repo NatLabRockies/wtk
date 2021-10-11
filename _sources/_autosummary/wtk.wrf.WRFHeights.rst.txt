@@ -1,0 +1,57 @@
+wtk.wrf.WRFHeights
+==================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: WRFHeights
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~WRFHeights.array_unstagger
+      ~WRFHeights.calc
+      ~WRFHeights.calc_height
+      ~WRFHeights.calculate
+      ~WRFHeights.check_variables
+      ~WRFHeights.close
+      ~WRFHeights.combine_levels
+      ~WRFHeights.get_dim_attrs
+      ~WRFHeights.get_time
+      ~WRFHeights.interp3D
+      ~WRFHeights.relative_humid
+      ~WRFHeights.two_point_interp
+      ~WRFHeights.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~WRFHeights.MIN_HEIGHT
+      ~WRFHeights.arr
+      ~WRFHeights.dimensions
+      ~WRFHeights.get_lat_lon
+      ~WRFHeights.height_arr
+      ~WRFHeights.heights
+      ~WRFHeights.interp_heights
+      ~WRFHeights.irradiance
+      ~WRFHeights.potential_temperature
+      ~WRFHeights.power
+      ~WRFHeights.precip
+      ~WRFHeights.pressure
+      ~WRFHeights.rh
+      ~WRFHeights.sub_heights
+      ~WRFHeights.temperature
+      ~WRFHeights.variables
+   
+   

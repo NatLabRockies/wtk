@@ -1,0 +1,6 @@
+wtk.wrf\_to\_wtk.batch\_precip\_rate
+====================================
+
+.. currentmodule:: wtk.wrf_to_wtk
+
+.. autofunction:: batch_precip_rate

@@ -1,0 +1,34 @@
+wtk.hrrr.HRRR
+=============
+
+.. currentmodule:: wtk.hrrr
+
+.. autoclass:: HRRR
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~HRRR.calc_wspd_dir
+      ~HRRR.interp_var
+      ~HRRR.rotate_uv
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~HRRR.get_lat_lon
+      ~HRRR.height_arr
+      ~HRRR.variables
+   
+   

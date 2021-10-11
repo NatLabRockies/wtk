@@ -1,0 +1,6 @@
+wtk.variable\_attributes.compute\_scale\_offset
+===============================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: compute_scale_offset

@@ -1,0 +1,6 @@
+wtk.utilities.summarize\_wrf\_dirs
+==================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: summarize_wrf_dirs

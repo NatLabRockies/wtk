@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk.check_wrf &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/wtk.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf.html">wtk.wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.PotentialTemperature.html">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_cli/cli.html">CLI reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_cli/wtk.html">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+      <li>wtk.check_wrf</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for wtk.check_wrf</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Module to check WRF files</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">traceback</span>
+
+<span class="kn">from</span> <span class="nn">rex.utilities.loggers</span> <span class="kn">import</span> <span class="n">create_dirs</span>
+
+<span class="kn">from</span> <span class="nn">wtk.check_wtk</span> <span class="kn">import</span> <span class="n">CheckWTK</span>
+<span class="kn">from</span> <span class="nn">wtk.wrf</span> <span class="kn">import</span> <span class="n">WRF</span>
+<span class="kn">from</span> <span class="nn">wtk.utilities</span> <span class="kn">import</span> <span class="n">get_dir_name</span><span class="p">,</span> <span class="n">get_wrf_files</span>
+
+<span class="n">c_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span> <span class="o">+</span> <span class="s1">&#39;.checked&#39;</span><span class="p">)</span>
+<span class="n">f_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span> <span class="o">+</span> <span class="s1">&#39;.failed&#39;</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="CheckWRF"><a class="viewcode-back" href="../../_autosummary/wtk.check_wrf.CheckWRF.html#wtk.check_wrf.CheckWRF">[docs]</a><span class="k">class</span> <span class="nc">CheckWRF</span><span class="p">(</span><span class="n">CheckWTK</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Class to check WRF .nc files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wrf_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wrf_dir : str</span>
+<span class="sd">            Directory containing WRF .nc files to check</span>
+<span class="sd">        check_dir : str</span>
+<span class="sd">            Directory to save check log and .json files in</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF .nc file prefix of files in wrf_dir to check</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">create_dirs</span><span class="p">(</span><span class="n">check_dir</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">check_dir</span><span class="p">,</span> <span class="n">get_dir_name</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">))</span>
+
+        <span class="n">nc_files</span> <span class="o">=</span> <span class="n">get_wrf_files</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span>
+                                 <span class="n">wrf_file_size</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_nc_files</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_files_to_check</span><span class="p">(</span><span class="n">nc_files</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_check_file</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Checks file for all variables needed to post-process WRF file</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file : str</span>
+<span class="sd">            Path to WRF file</span>
+<span class="sd">        wrf_file_size : float</span>
+<span class="sd">                Minimum size of WRF auxhist files in GB</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        error : str | list | NoneType</span>
+<span class="sd">            Error from file check</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Open WRF NetCDF file</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">file_size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**-</span><span class="mi">9</span>
+        <span class="k">if</span> <span class="n">file_size</span> <span class="o">&gt;</span> <span class="n">wrf_file_size</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">with</span> <span class="n">WRF</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">as</span> <span class="n">wrf</span><span class="p">:</span>
+                    <span class="c1"># Check variables</span>
+                    <span class="n">error</span> <span class="o">=</span> <span class="n">wrf</span><span class="o">.</span><span class="n">check_variables</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">error</span> <span class="o">=</span> <span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;is incomplete as it is </span><span class="si">{:.4f}</span><span class="s1"> GB instead of </span><span class="si">{:.4f}</span><span class="s1"> GB&#39;</span>
+                     <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_size</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">error</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_log_file_error</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">error</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        log and file warnings</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_name : str</span>
+<span class="sd">            Name of file</span>
+<span class="sd">        error : list | str</span>
+<span class="sd">            Dictionary containing any warnings</span>
+<span class="sd">            String containing error message if file could not be checked</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Log specific warnign or error</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">f_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{}</span><span class="s2"> is missing input variables:</span><span class="se">\n</span><span class="si">{}</span><span class="s2">&quot;</span>
+                           <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">error</span><span class="p">))</span>
+
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">f_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">{f}</span><span class="s1"> </span><span class="si">{e}</span><span class="s1">&#39;</span>
+                           <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">f</span><span class="o">=</span><span class="n">file_name</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="n">error</span><span class="p">))</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">_run_check</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">nc_file</span><span class="p">,</span> <span class="n">check_path</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Check the attributes, range, and for masked data array of WTK file</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nc_file : str</span>
+<span class="sd">            file path for .nc file to be checked</span>
+<span class="sd">        check_path : str</span>
+<span class="sd">            Root path for check files</span>
+<span class="sd">        wrf_file_size : float</span>
+<span class="sd">                Minimum size of WRF auxhist files in GB</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">wrf_file_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">wrf_file_size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">nc_file</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**-</span><span class="mi">9</span>
+
+            <span class="n">error</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_check_file</span><span class="p">(</span><span class="n">nc_file</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">)</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_document_check_results</span><span class="p">(</span><span class="n">nc_file</span><span class="p">,</span> <span class="n">check_path</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span>
+                                        <span class="bp">cls</span><span class="o">.</span><span class="n">_log_file_error</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">file_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">nc_file</span><span class="p">)</span>
+            <span class="n">c_logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error checking </span><span class="si">{}</span><span class="s1">!&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_name</span><span class="p">))</span>
+
+<div class="viewcode-block" id="CheckWRF.run"><a class="viewcode-back" href="../../_autosummary/wtk.check_wrf.CheckWRF.html#wtk.check_wrf.CheckWRF.run">[docs]</a>    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">wrf_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+            <span class="n">max_workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Check WTK .nc files and save results</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wrf_dir : str</span>
+<span class="sd">            Directory containing WRF .nc files to check</span>
+<span class="sd">        check_dir : str</span>
+<span class="sd">            Directory to save check log and .json files in</span>
+<span class="sd">        wrf_file_size : float</span>
+<span class="sd">                Minimum size of WRF auxhist files in GB</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WTK .nc file prefix of files in wtk_dir to check</span>
+<span class="sd">        max_workers : int | NoneType</span>
+<span class="sd">            Number of workers to run in parallel, if None use number of</span>
+<span class="sd">            available cores, if one run in serial</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">c_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Checking WRF .nc files in </span><span class="si">{}</span><span class="s1"> and saving results to </span><span class="si">{}</span><span class="s1">&#39;</span>
+                      <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="p">))</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">check</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">)</span>
+            <span class="n">check</span><span class="o">.</span><span class="n">check_files</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+                              <span class="n">wrf_file_size</span><span class="o">=</span><span class="n">wrf_file_size</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">c_logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error while checking .nc files in </span><span class="si">{}</span><span class="s1">!&#39;</span>
+                               <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">))</span>
+            <span class="k">raise</span></div></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

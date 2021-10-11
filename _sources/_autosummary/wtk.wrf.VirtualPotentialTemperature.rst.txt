@@ -1,0 +1,59 @@
+wtk.wrf.VirtualPotentialTemperature
+===================================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: VirtualPotentialTemperature
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~VirtualPotentialTemperature.array_unstagger
+      ~VirtualPotentialTemperature.calc
+      ~VirtualPotentialTemperature.calc_height
+      ~VirtualPotentialTemperature.calculate
+      ~VirtualPotentialTemperature.check_variables
+      ~VirtualPotentialTemperature.close
+      ~VirtualPotentialTemperature.combine_levels
+      ~VirtualPotentialTemperature.get_dim_attrs
+      ~VirtualPotentialTemperature.get_time
+      ~VirtualPotentialTemperature.interp3D
+      ~VirtualPotentialTemperature.relative_humid
+      ~VirtualPotentialTemperature.two_point_interp
+      ~VirtualPotentialTemperature.unstagger_var
+      ~VirtualPotentialTemperature.virtual_potential_temperature
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~VirtualPotentialTemperature.MIN_HEIGHT
+      ~VirtualPotentialTemperature.arr
+      ~VirtualPotentialTemperature.dimensions
+      ~VirtualPotentialTemperature.get_lat_lon
+      ~VirtualPotentialTemperature.height_arr
+      ~VirtualPotentialTemperature.heights
+      ~VirtualPotentialTemperature.interp_heights
+      ~VirtualPotentialTemperature.irradiance
+      ~VirtualPotentialTemperature.potential_temperature
+      ~VirtualPotentialTemperature.power
+      ~VirtualPotentialTemperature.precip
+      ~VirtualPotentialTemperature.pressure
+      ~VirtualPotentialTemperature.rh
+      ~VirtualPotentialTemperature.sub_heights
+      ~VirtualPotentialTemperature.temperature
+      ~VirtualPotentialTemperature.temperature_2m
+      ~VirtualPotentialTemperature.variables
+   
+   

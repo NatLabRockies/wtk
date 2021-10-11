@@ -1,0 +1,6 @@
+wtk.utilities.calc\_wind\_spd\_dir
+==================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: calc_wind_spd_dir

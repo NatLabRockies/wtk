@@ -1,0 +1,6 @@
+wtk.utilities.get\_wtk\_files
+=============================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: get_wtk_files

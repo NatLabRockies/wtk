@@ -1,0 +1,6 @@
+wtk.wrf.forward\_average
+========================
+
+.. currentmodule:: wtk.wrf
+
+.. autofunction:: forward_average

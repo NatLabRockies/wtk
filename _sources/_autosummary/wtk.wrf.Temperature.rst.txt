@@ -1,0 +1,58 @@
+wtk.wrf.Temperature
+===================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: Temperature
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Temperature.array_unstagger
+      ~Temperature.calc
+      ~Temperature.calc_height
+      ~Temperature.calculate
+      ~Temperature.check_variables
+      ~Temperature.close
+      ~Temperature.combine_levels
+      ~Temperature.get_dim_attrs
+      ~Temperature.get_time
+      ~Temperature.interp3D
+      ~Temperature.relative_humid
+      ~Temperature.two_point_interp
+      ~Temperature.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Temperature.MIN_HEIGHT
+      ~Temperature.arr
+      ~Temperature.dimensions
+      ~Temperature.get_lat_lon
+      ~Temperature.height_arr
+      ~Temperature.heights
+      ~Temperature.interp_heights
+      ~Temperature.irradiance
+      ~Temperature.potential_temperature
+      ~Temperature.power
+      ~Temperature.precip
+      ~Temperature.pressure
+      ~Temperature.rh
+      ~Temperature.sub_heights
+      ~Temperature.temperature
+      ~Temperature.temperature_2m
+      ~Temperature.variables
+   
+   

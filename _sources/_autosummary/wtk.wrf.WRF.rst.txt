@@ -1,0 +1,45 @@
+wtk.wrf.WRF
+===========
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: WRF
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~WRF.array_unstagger
+      ~WRF.calc_height
+      ~WRF.check_variables
+      ~WRF.close
+      ~WRF.get_dim_attrs
+      ~WRF.get_time
+      ~WRF.relative_humid
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~WRF.dimensions
+      ~WRF.get_lat_lon
+      ~WRF.irradiance
+      ~WRF.potential_temperature
+      ~WRF.power
+      ~WRF.precip
+      ~WRF.pressure
+      ~WRF.rh
+      ~WRF.temperature
+      ~WRF.variables
+   
+   

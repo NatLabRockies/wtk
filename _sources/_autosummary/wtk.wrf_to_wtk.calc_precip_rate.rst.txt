@@ -1,0 +1,6 @@
+wtk.wrf\_to\_wtk.calc\_precip\_rate
+===================================
+
+.. currentmodule:: wtk.wrf_to_wtk
+
+.. autofunction:: calc_precip_rate

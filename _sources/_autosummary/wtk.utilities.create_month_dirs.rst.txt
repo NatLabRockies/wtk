@@ -1,0 +1,6 @@
+wtk.utilities.create\_month\_dirs
+=================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: create_month_dirs

@@ -1,0 +1,25 @@
+wtk.check\_wtk.CheckWTK
+=======================
+
+.. currentmodule:: wtk.check_wtk
+
+.. autoclass:: CheckWTK
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CheckWTK.check_files
+      ~CheckWTK.run
+   
+   
+
+   
+   
+   

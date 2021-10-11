@@ -1,0 +1,6 @@
+wtk.wrf\_to\_wtk.get\_precip\_info
+==================================
+
+.. currentmodule:: wtk.wrf_to_wtk
+
+.. autofunction:: get_precip_info

@@ -1,0 +1,6 @@
+wtk.utilities.get\_dir\_name
+============================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: get_dir_name

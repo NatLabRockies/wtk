@@ -1,0 +1,6 @@
+wtk.utilities.get\_new\_files
+=============================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: get_new_files

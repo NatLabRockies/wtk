@@ -1,0 +1,57 @@
+wtk.wrf.QVAPOR
+==============
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: QVAPOR
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~QVAPOR.array_unstagger
+      ~QVAPOR.calc
+      ~QVAPOR.calc_height
+      ~QVAPOR.calculate
+      ~QVAPOR.check_variables
+      ~QVAPOR.close
+      ~QVAPOR.combine_levels
+      ~QVAPOR.get_dim_attrs
+      ~QVAPOR.get_time
+      ~QVAPOR.interp3D
+      ~QVAPOR.relative_humid
+      ~QVAPOR.two_point_interp
+      ~QVAPOR.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~QVAPOR.MIN_HEIGHT
+      ~QVAPOR.arr
+      ~QVAPOR.dimensions
+      ~QVAPOR.get_lat_lon
+      ~QVAPOR.height_arr
+      ~QVAPOR.heights
+      ~QVAPOR.interp_heights
+      ~QVAPOR.irradiance
+      ~QVAPOR.potential_temperature
+      ~QVAPOR.power
+      ~QVAPOR.precip
+      ~QVAPOR.pressure
+      ~QVAPOR.rh
+      ~QVAPOR.sub_heights
+      ~QVAPOR.temperature
+      ~QVAPOR.variables
+   
+   

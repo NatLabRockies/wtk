@@ -1,0 +1,6 @@
+wtk.variable\_attributes.generate\_wtk\_attrs
+=============================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: generate_wtk_attrs

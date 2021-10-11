@@ -1,0 +1,41 @@
+wtk.wrf\_to\_wtk.WRFtoWTK
+=========================
+
+.. currentmodule:: wtk.wrf_to_wtk
+
+.. autoclass:: WRFtoWTK
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~WRFtoWTK.check_range
+      ~WRFtoWTK.check_variables
+      ~WRFtoWTK.create_variable
+      ~WRFtoWTK.get_filename
+      ~WRFtoWTK.nc_attrs
+      ~WRFtoWTK.precip_to_precip_rate
+      ~WRFtoWTK.run_precip_rate
+      ~WRFtoWTK.run_wrf_to_wtk
+      ~WRFtoWTK.wrf_to_wtk
+      ~WRFtoWTK.wrf_variables
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~WRFtoWTK.wrf_heights
+      ~WRFtoWTK.wtk_var_attrs
+      ~WRFtoWTK.wtk_vars
+   
+   

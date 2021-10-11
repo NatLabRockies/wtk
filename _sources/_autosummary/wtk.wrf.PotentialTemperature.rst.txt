@@ -1,0 +1,58 @@
+wtk.wrf.PotentialTemperature
+============================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: PotentialTemperature
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PotentialTemperature.array_unstagger
+      ~PotentialTemperature.calc
+      ~PotentialTemperature.calc_height
+      ~PotentialTemperature.calculate
+      ~PotentialTemperature.check_variables
+      ~PotentialTemperature.close
+      ~PotentialTemperature.combine_levels
+      ~PotentialTemperature.get_dim_attrs
+      ~PotentialTemperature.get_time
+      ~PotentialTemperature.interp3D
+      ~PotentialTemperature.relative_humid
+      ~PotentialTemperature.two_point_interp
+      ~PotentialTemperature.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PotentialTemperature.MIN_HEIGHT
+      ~PotentialTemperature.arr
+      ~PotentialTemperature.dimensions
+      ~PotentialTemperature.get_lat_lon
+      ~PotentialTemperature.height_arr
+      ~PotentialTemperature.heights
+      ~PotentialTemperature.interp_heights
+      ~PotentialTemperature.irradiance
+      ~PotentialTemperature.potential_temperature
+      ~PotentialTemperature.power
+      ~PotentialTemperature.precip
+      ~PotentialTemperature.pressure
+      ~PotentialTemperature.rh
+      ~PotentialTemperature.sub_heights
+      ~PotentialTemperature.temperature
+      ~PotentialTemperature.temperature_2m
+      ~PotentialTemperature.variables
+   
+   

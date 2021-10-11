@@ -1,0 +1,6 @@
+wtk.variable\_attributes.default\_h5\_attrs
+===========================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: default_h5_attrs

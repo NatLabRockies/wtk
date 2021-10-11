@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk.utilities &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/wtk.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf.html">wtk.wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.PotentialTemperature.html">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_cli/cli.html">CLI reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_cli/wtk.html">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+      <li>wtk.utilities</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for wtk.utilities</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">WRF and WTK utility functions</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">from</span> <span class="nn">datetime</span> <span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="kn">import</span> <span class="nn">shlex</span>
+<span class="kn">import</span> <span class="nn">shutil</span>
+<span class="kn">import</span> <span class="nn">subprocess</span>
+<span class="kn">import</span> <span class="nn">tarfile</span>
+
+<span class="kn">from</span> <span class="nn">rex.utilities.loggers</span> <span class="kn">import</span> <span class="n">create_dirs</span>
+<span class="kn">from</span> <span class="nn">rex.utilities.utilities</span> <span class="kn">import</span> <span class="n">filename_timestamp</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="get_wrf_files"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_wrf_files.html#wtk.utilities.get_wrf_files">[docs]</a><span class="k">def</span> <span class="nf">get_wrf_files</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Check for wrf files ready for post-processing in wrf_dir</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wrf_dir : str</span>
+<span class="sd">        Path to diretory of wrf files</span>
+<span class="sd">    file_prefix : str</span>
+<span class="sd">        WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">    wrf_file_size : float | NoneType</span>
+<span class="sd">            Minimum size of WRF auxhist files in GB if None don&#39;t use</span>
+<span class="sd">            to fine WRF .nc files</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    wrf_files : list</span>
+<span class="sd">        List of paths for wrf .nc files ready for post-processing</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Extact files form wrf_dir</span>
+    <span class="n">wrf_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">)</span>
+    <span class="n">wrf_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">)</span>
+                 <span class="k">if</span> <span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">file_prefix</span><span class="p">)</span>
+                     <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;.nc&#39;</span><span class="p">])]</span>
+
+    <span class="k">if</span> <span class="n">wrf_file_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Check WRF files by size</span>
+        <span class="n">wrf_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">wrf_files</span>
+                     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**-</span><span class="mi">9</span> <span class="o">&gt;</span> <span class="n">wrf_file_size</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wrf_files</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="get_dir_name"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_dir_name.html#wtk.utilities.get_dir_name">[docs]</a><span class="k">def</span> <span class="nf">get_dir_name</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">combine</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Extract the directory basename from path</span>
+<span class="sd">    combined last two levels if basename is wrf</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str</span>
+<span class="sd">        Directory path</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dir_name : str</span>
+<span class="sd">        directory name</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Extract Directory Name</span>
+    <span class="n">dir_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">dir_name</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;wrf&#39;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">combine</span><span class="p">:</span>
+            <span class="n">dir_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">dir_name</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="s1">&#39;-&#39;</span> <span class="o">+</span> <span class="n">dir_name</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dir_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">dir_name</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="s1">&#39;/&#39;</span> <span class="o">+</span> <span class="n">dir_name</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">dir_name</span> <span class="o">=</span> <span class="n">dir_name</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">dir_name</span></div>
+
+
+<div class="viewcode-block" id="get_wtk_files"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_wtk_files.html#wtk.utilities.get_wtk_files">[docs]</a><span class="k">def</span> <span class="nf">get_wtk_files</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Check for completed WTK files in wtk_dir</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wtk_root : str</span>
+<span class="sd">        Root directory storing WTK files</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    wtk_files : list</span>
+<span class="sd">        List of paths for complete wtk files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Extact files form wtk_dir</span>
+    <span class="n">nc_files</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">progress_files</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">wtk_root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">f_name</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">f_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.nc&#39;</span><span class="p">):</span>
+                <span class="n">nc_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">f_name</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">f_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.txt&#39;</span><span class="p">):</span>
+                <span class="n">progress_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">f_name</span><span class="p">))</span>
+
+    <span class="n">wtk_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">nc_files</span>
+                 <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="s1">&#39;.txt&#39;</span>
+                 <span class="ow">not</span> <span class="ow">in</span> <span class="n">progress_files</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wtk_files</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="get_new_files"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_new_files.html#wtk.utilities.get_new_files">[docs]</a><span class="k">def</span> <span class="nf">get_new_files</span><span class="p">(</span><span class="n">wrf_files</span><span class="p">,</span> <span class="n">wtk_files</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Check for new files to post-process</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wrf_files : list</span>
+<span class="sd">        List of paths of WRF files</span>
+<span class="sd">    wtk_files : list</span>
+<span class="sd">        List of path of WTK files</span>
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    new_files : list</span>
+<span class="sd">        List of paths for new WRF files to be post-processed</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Extract file names from wtk_files</span>
+    <span class="n">wtk_names</span> <span class="o">=</span> <span class="p">[</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">wtk_files</span><span class="p">]</span>
+
+    <span class="c1"># Check for files in wrf_dir that are not in wtk_dir</span>
+    <span class="n">new_files</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">wrf_files</span><span class="p">:</span>
+        <span class="c1"># If .nc file extension doesn&#39;t exist for WRF files add it</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.nc&#39;</span><span class="p">):</span>
+            <span class="n">file_nc</span> <span class="o">=</span> <span class="n">file</span> <span class="o">+</span> <span class="s1">&#39;.nc&#39;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">file_nc</span> <span class="o">=</span> <span class="n">file</span>
+
+        <span class="c1"># Check to see if WRF file exists in WTK file list</span>
+        <span class="n">wrf_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">file_nc</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;:&#39;</span><span class="p">,</span> <span class="s1">&#39;_&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">wrf_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">wtk_names</span><span class="p">:</span>
+            <span class="n">new_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">new_files</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="get_file_times"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_file_times.html#wtk.utilities.get_file_times">[docs]</a><span class="k">def</span> <span class="nf">get_file_times</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">spinup_time</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                   <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get file timestamps throw out files that are dt from the first time_stamp</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    files : list</span>
+<span class="sd">        List of files to get times for</span>
+<span class="sd">    spinup_time : int</span>
+<span class="sd">        hours of spin up time</span>
+<span class="sd">    time_format : str</span>
+<span class="sd">        Time format in .nc filenames to parse out</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    files : ndarray</span>
+<span class="sd">        array of file paths for files dt from t0</span>
+<span class="sd">    file_times : pandas.DatetimeIndex</span>
+<span class="sd">        list of time_stamps corresponding to each file in files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+
+    <span class="n">file_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">filename_timestamp</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+                  <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">file_times</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Could not find any files with timestamps of the format &quot;</span>
+               <span class="s2">&quot;</span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">time_format</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="n">file_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">file_times</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">spinup_time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">t0</span> <span class="o">=</span> <span class="n">file_times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">spinup_time</span><span class="p">)</span>
+        <span class="n">t24</span> <span class="o">=</span> <span class="n">t0</span> <span class="o">+</span> <span class="n">dt</span>
+
+        <span class="n">files</span> <span class="o">=</span> <span class="n">files</span><span class="p">[</span><span class="n">file_times</span> <span class="o">&gt;=</span> <span class="n">t24</span><span class="p">]</span>
+        <span class="n">file_times</span> <span class="o">=</span> <span class="n">file_times</span><span class="p">[</span><span class="n">file_times</span> <span class="o">&gt;=</span> <span class="n">t24</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">file_times</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s1">&#39;files and file_times are not the same length&#39;</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">files</span><span class="p">,</span> <span class="n">file_times</span></div>
+
+
+<div class="viewcode-block" id="summarize_wrf_dir"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.summarize_wrf_dir.html#wtk.utilities.summarize_wrf_dir">[docs]</a><span class="k">def</span> <span class="nf">summarize_wrf_dir</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Scan WRF and WTK directories to determine how many files need to be</span>
+<span class="sd">    processed</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wrf_root : str</span>
+<span class="sd">        Path to WRF root directory</span>
+<span class="sd">    wtk_root : str</span>
+<span class="sd">        Path to WTK root directory</span>
+<span class="sd">    file_prefix : str</span>
+<span class="sd">        WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">    wrf_file_size : str</span>
+<span class="sd">        Minimum WRF file size in GB</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">dir_name</span> <span class="o">=</span> <span class="n">get_dir_name</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">combine</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="c1"># Extract all WRF Files</span>
+        <span class="n">wrf_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+                     <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">)</span>
+                     <span class="k">if</span> <span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">file_prefix</span><span class="p">)</span>
+                         <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;.nc&#39;</span><span class="p">])]</span>
+        <span class="k">if</span> <span class="n">wrf_files</span><span class="p">:</span>
+            <span class="c1"># Extract good WRF Files</span>
+            <span class="n">wrf_good</span> <span class="o">=</span> <span class="n">get_wrf_files</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span>
+                                     <span class="n">wrf_file_size</span><span class="o">=</span><span class="n">wrf_file_size</span><span class="p">)</span>
+            <span class="c1"># Extract bad WRF Files</span>
+            <span class="n">wrf_bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">wrf_files</span>
+                       <span class="k">if</span> <span class="n">file</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">wrf_good</span><span class="p">]</span>
+
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;</span><span class="si">{fp}</span><span class="s1"> WRF files in </span><span class="si">{d}</span><span class="s1">:&#39;</span>
+                        <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="n">dir_name</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="n">wrf_good</span><span class="p">:</span>
+                <span class="c1"># Extract WTK Files</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">):</span>
+                    <span class="n">wtk_files</span> <span class="o">=</span> <span class="n">get_wtk_files</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+                    <span class="c1"># Check for New Files</span>
+                    <span class="n">new_files</span> <span class="o">=</span> <span class="n">get_new_files</span><span class="p">(</span><span class="n">wrf_good</span><span class="p">,</span> <span class="n">wtk_files</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">new_files</span> <span class="o">=</span> <span class="n">wrf_good</span>
+
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- </span><span class="si">{n}</span><span class="s1"> of </span><span class="si">{t}</span><span class="s1"> files need to be processed&#39;</span>
+                            <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">new_files</span><span class="p">),</span> <span class="n">t</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">wrf_good</span><span class="p">)))</span>
+
+            <span class="k">if</span> <span class="n">wrf_bad</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39;- Warning: </span><span class="si">{b}</span><span class="s1"> files cannot be processed&#39;</span>
+                               <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">wrf_bad</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">ex</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error summarizing WRF files!&#39;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="summarize_wrf_dirs"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.summarize_wrf_dirs.html#wtk.utilities.summarize_wrf_dirs">[docs]</a><span class="k">def</span> <span class="nf">summarize_wrf_dirs</span><span class="p">(</span><span class="n">wrf_root</span><span class="p">,</span> <span class="n">wtk_root</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">,</span>
+                       <span class="n">months</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">append_wrf</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Scan WRF and WTK directories to determine how many files need to be</span>
+<span class="sd">    processed</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wrf_root : str</span>
+<span class="sd">        Path to WRF root directory</span>
+<span class="sd">    wtk_root : str</span>
+<span class="sd">        Path to WTK root directory</span>
+<span class="sd">    file_prefix : str</span>
+<span class="sd">        WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">    wrf_file_size : str</span>
+<span class="sd">        Minimum WRF file size in GB</span>
+<span class="sd">    months : list</span>
+<span class="sd">        Specific months to check</span>
+<span class="sd">    append_wrf : bool</span>
+<span class="sd">        Append wrf to month dirs</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;At </span><span class="si">{:}</span><span class="s1">:&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">today</span><span class="p">))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Checking for </span><span class="si">{fp}</span><span class="s1"> WRF files in </span><span class="si">{d}</span><span class="s1">:&#39;</span>
+                <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="n">wrf_root</span><span class="p">))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">months</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Find all sub directorys in wrf_dir</span>
+            <span class="n">wrf_dirs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">wrf_root</span><span class="p">)])</span>
+            <span class="n">wtk_dirs</span> <span class="o">=</span> <span class="p">[</span><span class="n">sub_dir</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">wrf_root</span><span class="p">,</span> <span class="n">wtk_root</span><span class="p">)</span>
+                        <span class="k">for</span> <span class="n">sub_dir</span> <span class="ow">in</span> <span class="n">wrf_dirs</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">wrf_dirs</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">wtk_dirs</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">month</span> <span class="ow">in</span> <span class="n">months</span><span class="p">:</span>
+                <span class="n">month</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">month</span><span class="p">)</span>
+                <span class="n">wrf_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wrf_root</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{:02d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">month</span><span class="p">))</span>
+                <span class="n">wtk_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{:02d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">month</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">append_wrf</span><span class="p">:</span>
+                    <span class="n">wrf_dir</span> <span class="o">+=</span> <span class="s1">&#39;/wrf&#39;</span>
+                    <span class="n">wtk_dir</span> <span class="o">+=</span> <span class="s1">&#39;-wrf&#39;</span>
+
+                <span class="n">wrf_dirs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">)</span>
+                <span class="n">wtk_dirs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">wrf_dir</span><span class="p">,</span> <span class="n">wtk_dir</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">wrf_dirs</span><span class="p">,</span> <span class="n">wtk_dirs</span><span class="p">):</span>
+            <span class="n">summarize_wrf_dir</span><span class="p">(</span><span class="n">wrf_dir</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="p">,</span> <span class="n">wrf_file_size</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error summarizing WRF files!&#39;</span><span class="p">)</span>
+        <span class="k">raise</span></div>
+
+
+<div class="viewcode-block" id="get_check_files"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_check_files.html#wtk.utilities.get_check_files">[docs]</a><span class="k">def</span> <span class="nf">get_check_files</span><span class="p">(</span><span class="n">check_root</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get all .json files in check directory</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    check_root : str</span>
+<span class="sd">        Path to root WTK check directory</span>
+
+<span class="sd">    Results</span>
+<span class="sd">    -------</span>
+<span class="sd">    json_files : list</span>
+<span class="sd">        List of .json files created during WTK checking</span>
+<span class="sd">    json_names : list</span>
+<span class="sd">        List of file basenames in json_files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">json_files</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">json_names</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">check_root</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.json&#39;</span><span class="p">):</span>
+                <span class="n">json_names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+                <span class="n">json_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">json_files</span><span class="p">,</span> <span class="n">json_names</span></div>
+
+
+<div class="viewcode-block" id="summarize_wtk_dir"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.summarize_wtk_dir.html#wtk.utilities.summarize_wtk_dir">[docs]</a><span class="k">def</span> <span class="nf">summarize_wtk_dir</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Summarize WTK files in wtk_root:</span>
+<span class="sd">    - Number of complete files</span>
+<span class="sd">    - Number of files that failed check if applicable</span>
+<span class="sd">    - Number of incomplete files</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wtk_root : str</span>
+<span class="sd">        Path to WTK root directory</span>
+<span class="sd">    check_dir : str</span>
+<span class="sd">        Path to directory with check files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;At </span><span class="si">{:}</span><span class="s1">:&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">today</span><span class="p">))</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Search for any .nc files in Sub_dir</span>
+        <span class="n">wtk_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+                     <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+                     <span class="k">if</span> <span class="n">file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.nc&#39;</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">wtk_files</span><span class="p">:</span>
+            <span class="n">dir_name</span> <span class="o">=</span> <span class="n">get_dir_name</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;WTK files in </span><span class="si">{}</span><span class="s1">:&#39;</span> <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dir_name</span><span class="p">))</span>
+            <span class="c1"># Find completed WTK files</span>
+            <span class="n">wtk_complete</span> <span class="o">=</span> <span class="n">get_wtk_files</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- </span><span class="si">{:}</span><span class="s1"> files are complete&#39;</span>
+                        <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">wtk_complete</span><span class="p">)))</span>
+            <span class="k">if</span> <span class="n">check_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">json_files</span><span class="p">,</span> <span class="n">json_names</span> <span class="o">=</span> <span class="n">get_check_files</span><span class="p">(</span><span class="n">check_dir</span><span class="p">)</span>
+
+                <span class="n">json_file</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">{:}</span><span class="s1">_failed_check.json&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dir_name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">json_file</span> <span class="ow">in</span> <span class="n">json_names</span><span class="p">:</span>
+                    <span class="n">check_path</span> <span class="o">=</span> <span class="n">json_files</span><span class="p">[</span><span class="n">json_names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">json_file</span><span class="p">)]</span>
+                    <span class="n">wtk_checked</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">check_path</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="n">wtk_checked</span><span class="p">:</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- Warning: </span><span class="si">{:}</span><span class="s1"> files failed check!&#39;</span>
+                                    <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">wtk_checked</span><span class="p">)))</span>
+
+            <span class="c1"># Find any incomplete WTK files</span>
+            <span class="n">wtk_incomplete</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wtk_files</span><span class="p">)</span>
+                              <span class="k">if</span> <span class="n">file</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">wtk_complete</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">wtk_incomplete</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39;- Warning: </span><span class="si">{:}</span><span class="s1"> files are incomplete!&#39;</span>
+                               <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">wtk_incomplete</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error summarizing WTK files!&#39;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="summarize_wtk_dirs"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.summarize_wtk_dirs.html#wtk.utilities.summarize_wtk_dirs">[docs]</a><span class="k">def</span> <span class="nf">summarize_wtk_dirs</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">,</span> <span class="n">check_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Summarize WTK files in wtk_root:</span>
+<span class="sd">    - Number of complete files</span>
+<span class="sd">    - Number of files that failed check if applicable</span>
+<span class="sd">    - Number of incomplete files</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wtk_root : str</span>
+<span class="sd">        Path to WTK root directory</span>
+<span class="sd">    file_prefix : str</span>
+<span class="sd">        WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">    check_dir : str</span>
+<span class="sd">        Path to directory with check files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;At </span><span class="si">{:}</span><span class="s1">:&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">today</span><span class="p">))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Checking for WTK .nc files in </span><span class="si">{}</span><span class="s1">&#39;</span>
+                <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Find all sub directorys in wrf_dir</span>
+        <span class="n">sub_dirs</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">wtk_root</span><span class="p">)]</span>
+
+        <span class="k">for</span> <span class="n">sub_dir</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">sub_dirs</span><span class="p">):</span>
+            <span class="n">summarize_wtk_dir</span><span class="p">(</span><span class="n">sub_dir</span><span class="p">,</span> <span class="n">check_dir</span><span class="o">=</span><span class="n">check_dir</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error summarizing WTK files!&#39;</span><span class="p">)</span>
+        <span class="k">raise</span></div>
+
+
+<div class="viewcode-block" id="to_wtk_dir_format"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.to_wtk_dir_format.html#wtk.utilities.to_wtk_dir_format">[docs]</a><span class="k">def</span> <span class="nf">to_wtk_dir_format</span><span class="p">(</span><span class="n">wtk_model_dir</span><span class="p">,</span> <span class="n">year_month_dir</span><span class="p">,</span>
+                      <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Copy files into y-m/y-m-d directory format</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    wtk_model_dir : str</span>
+<span class="sd">        WTK model directorycontaining WTK .nc files</span>
+<span class="sd">    year_month_dir : str</span>
+<span class="sd">        Destination year-month directory to format y-m-d directories</span>
+<span class="sd">    time_format : str</span>
+<span class="sd">        Format of datetime stamp to use in filename</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Copying files from </span><span class="si">{}</span><span class="s2"> into </span><span class="si">{}</span><span class="s2"> with year-month-day &quot;</span>
+                <span class="s2">&quot;sub-directories&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wtk_model_dir</span><span class="p">,</span> <span class="n">year_month_dir</span><span class="p">))</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">get_wtk_files</span><span class="p">(</span><span class="n">wtk_model_dir</span><span class="p">))</span>
+    <span class="n">file_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">filename_timestamp</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+                  <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">]</span>
+    <span class="n">file_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">file_times</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Copying </span><span class="si">{}</span><span class="s2"> files&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">)))</span>
+
+    <span class="k">for</span> <span class="n">file</span><span class="p">,</span> <span class="n">t_stamp</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">file_times</span><span class="p">):</span>
+        <span class="n">y_m_d_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">year_month_dir</span><span class="p">,</span> <span class="n">t_stamp</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">&#39;</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">y_m_d_dir</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">y_m_d_dir</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Copying files in </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">y_m_d_dir</span><span class="p">))</span>
+
+        <span class="n">dst_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">y_m_d_dir</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">file</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">dst_path</span><span class="p">):</span>
+            <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">dst_path</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;Copying </span><span class="si">{}</span><span class="s1"> to </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">dst_path</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="get_file_dirs"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_file_dirs.html#wtk.utilities.get_file_dirs">[docs]</a><span class="k">def</span> <span class="nf">get_file_dirs</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get all sub directories in the root directory that contain files</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    root : str</span>
+<span class="sd">        Root directory</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    file_dirs : list</span>
+<span class="sd">        list of sub_dir paths that contain files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">file_dirs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">root</span><span class="p">:</span>
+            <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">x</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="n">files</span><span class="p">:</span>
+                <span class="n">file_dirs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">file_dirs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="create_month_dirs"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.create_month_dirs.html#wtk.utilities.create_month_dirs">[docs]</a><span class="k">def</span> <span class="nf">create_month_dirs</span><span class="p">(</span><span class="n">root_path</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Group Year-Month-Day directories into Year-Month directories</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    root_path : str</span>
+<span class="sd">        Root path to directory with year-month-day directories</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">day_dirs</span> <span class="o">=</span> <span class="n">get_file_dirs</span><span class="p">(</span><span class="n">root_path</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">day_dirs</span><span class="p">:</span>
+        <span class="n">root</span><span class="p">,</span> <span class="n">day</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+        <span class="n">month</span> <span class="o">=</span> <span class="s1">&#39;-&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;-&#39;</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">dst</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dst</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="compress_wtk_dir"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.compress_wtk_dir.html#wtk.utilities.compress_wtk_dir">[docs]</a><span class="k">def</span> <span class="nf">compress_wtk_dir</span><span class="p">(</span><span class="n">tar_file</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Compress WTK directory into a .tar.gz file</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    tar_file : str</span>
+<span class="sd">        File path for tar file</span>
+<span class="sd">    wtk_dir : str</span>
+<span class="sd">        WTK directory to be compressed</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">get_wtk_files</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tar_file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.tar.gz&#39;</span><span class="p">):</span>
+        <span class="n">tar_file</span> <span class="o">=</span> <span class="n">tar_file</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="s1">&#39;.tar.gz&#39;</span>
+
+    <span class="n">tar_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">tar_file</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">create_dirs</span><span class="p">(</span><span class="n">tar_dir</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">tar_file</span><span class="p">,</span> <span class="s1">&#39;x:gz&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">tar</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+            <span class="n">tar</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">arcname</span><span class="o">=</span><span class="n">file</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="get_sub_dirs"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.get_sub_dirs.html#wtk.utilities.get_sub_dirs">[docs]</a><span class="k">def</span> <span class="nf">get_sub_dirs</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get all sub directories in the root directory</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    root : str</span>
+<span class="sd">        Root directory</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    sub_dirs : list</span>
+<span class="sd">        list of sub diretory paths</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">sub_dirs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+        <span class="n">sub_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">sub_dir</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">d</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">):</span>
+            <span class="n">sub_dirs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sub_dir</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">sub_dirs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="archive_day"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.archive_day.html#wtk.utilities.archive_day">[docs]</a><span class="k">def</span> <span class="nf">archive_day</span><span class="p">(</span><span class="n">day_dir</span><span class="p">,</span> <span class="n">tar_dir</span><span class="p">,</span> <span class="n">archive_dir</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="s1">&#39;windtoolkit&#39;</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Compress WTK .nc files in day_dir to .tar.gz and archive to archive dir</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    day_dir : str</span>
+<span class="sd">        Path of directory to be compressed and archived</span>
+<span class="sd">    tar_dir : str</span>
+<span class="sd">        Directory in which to create .tar.gz file</span>
+<span class="sd">    archive_dir : str</span>
+<span class="sd">        Directory in which to save .tar.gz file</span>
+<span class="sd">    group : str</span>
+<span class="sd">        Group name to assign .tar.gz file before copying</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">dir_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">day_dir</span><span class="p">)</span>
+    <span class="n">tar_file</span> <span class="o">=</span> <span class="n">dir_name</span> <span class="o">+</span> <span class="s1">&#39;.tar.gz&#39;</span>
+    <span class="n">tar_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tar_dir</span><span class="p">,</span> <span class="n">tar_file</span><span class="p">)</span>
+
+    <span class="n">archive_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">archive_dir</span><span class="p">,</span> <span class="n">tar_file</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">archive_path</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">compress_wtk_dir</span><span class="p">(</span><span class="n">tar_path</span><span class="p">,</span> <span class="n">day_dir</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">tar_path</span> <span class="o">!=</span> <span class="n">archive_dir</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">group</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">shutil</span><span class="o">.</span><span class="n">chown</span><span class="p">(</span><span class="n">tar_path</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="n">group</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1"> - group changed to </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">group</span><span class="p">))</span>
+
+                <span class="n">command</span> <span class="o">=</span> <span class="s1">&#39;rsync -a </span><span class="si">{s}</span><span class="s1"> </span><span class="si">{d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">s</span><span class="o">=</span><span class="n">tar_path</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="n">archive_path</span><span class="p">)</span>
+                <span class="n">process</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span><span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">command</span><span class="p">))</span>
+                <span class="n">process</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tar_path</span><span class="p">)</span>
+
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1"> - </span><span class="si">{:}</span><span class="s1"> compressed and archived&#39;</span>
+                        <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dir_name</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error archiving </span><span class="si">{:}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dir_name</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="calc_wind_spd_dir"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.calc_wind_spd_dir.html#wtk.utilities.calc_wind_spd_dir">[docs]</a><span class="k">def</span> <span class="nf">calc_wind_spd_dir</span><span class="p">(</span><span class="n">u_array</span><span class="p">,</span> <span class="n">v_array</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Calculate wind speed and direction from U and V wind components</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u_array : ndarray</span>
+<span class="sd">        Array of U wind components</span>
+<span class="sd">    v_array : ndarray</span>
+<span class="sd">        Array of V wind components</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    wspd : ndarray</span>
+<span class="sd">        Array of wind speed values</span>
+<span class="sd">    wdir : ndarray</span>
+<span class="sd">        Array of wind direction values</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Calculate wind speed from U and V components</span>
+    <span class="n">wspd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">u_array</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">v_array</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="c1"># ArcTan2 gives the properly signed direction of the wind</span>
+    <span class="c1"># 180 degrees is added to shift the output to 1 - 360 degrees</span>
+    <span class="n">wdir</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">u_array</span><span class="p">,</span> <span class="n">v_array</span><span class="p">))</span> <span class="o">+</span> <span class="mi">180</span>
+    <span class="c1"># 0 == 360 degrees, 0 is used in the Wind ToolKit</span>
+    <span class="n">wdir</span><span class="p">[</span><span class="n">wdir</span> <span class="o">==</span> <span class="mi">360</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">return</span> <span class="n">wspd</span><span class="p">,</span> <span class="n">wdir</span></div>
+
+
+<div class="viewcode-block" id="temp_K_to_C"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.temp_K_to_C.html#wtk.utilities.temp_K_to_C">[docs]</a><span class="k">def</span> <span class="nf">temp_K_to_C</span><span class="p">(</span><span class="n">temp</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Convert temperature from K to C</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    temp : ndarray</span>
+<span class="sd">        Array of temperature data in K</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray</span>
+<span class="sd">        Temperature array converted to C</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">temp</span> <span class="o">-</span> <span class="mf">273.15</span></div>
+
+
+<div class="viewcode-block" id="change_dtype"><a class="viewcode-back" href="../../_autosummary/wtk.utilities.change_dtype.html#wtk.utilities.change_dtype">[docs]</a><span class="k">def</span> <span class="nf">change_dtype</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Safely convert data to integer dtype by:</span>
+<span class="sd">    - rounding</span>
+<span class="sd">    - truncating values outside the byte range</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : ndarray</span>
+<span class="sd">        Data array to be converted to integers (already scaled)</span>
+<span class="sd">    dtype : str</span>
+<span class="sd">        Integer dtype to convert to</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    data : ndarray</span>
+<span class="sd">        Data in specified dtype</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+        <span class="c1"># Round data to nearest integer</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="c1"># Truncate values below the dtype byte range</span>
+        <span class="n">d_min</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">min</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">data</span> <span class="o">&lt;</span> <span class="n">d_min</span><span class="p">]</span> <span class="o">=</span> <span class="n">d_min</span>
+        <span class="c1"># Truncate values below the dtype byte range</span>
+        <span class="n">d_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">max</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">data</span> <span class="o">&gt;</span> <span class="n">d_max</span><span class="p">]</span> <span class="o">=</span> <span class="n">d_max</span>
+        <span class="c1"># Convert ndarray dtype</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">{}</span><span class="s1"> must be an integer or float dtype&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">data</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

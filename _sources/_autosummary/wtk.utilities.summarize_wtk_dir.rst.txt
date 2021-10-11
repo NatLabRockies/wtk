@@ -1,0 +1,6 @@
+wtk.utilities.summarize\_wtk\_dir
+=================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: summarize_wtk_dir

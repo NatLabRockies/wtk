@@ -1,0 +1,57 @@
+wtk.wrf.TKE
+===========
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: TKE
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~TKE.array_unstagger
+      ~TKE.calc
+      ~TKE.calc_height
+      ~TKE.calculate
+      ~TKE.check_variables
+      ~TKE.close
+      ~TKE.combine_levels
+      ~TKE.get_dim_attrs
+      ~TKE.get_time
+      ~TKE.interp3D
+      ~TKE.relative_humid
+      ~TKE.two_point_interp
+      ~TKE.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TKE.MIN_HEIGHT
+      ~TKE.arr
+      ~TKE.dimensions
+      ~TKE.get_lat_lon
+      ~TKE.height_arr
+      ~TKE.heights
+      ~TKE.interp_heights
+      ~TKE.irradiance
+      ~TKE.potential_temperature
+      ~TKE.power
+      ~TKE.precip
+      ~TKE.pressure
+      ~TKE.rh
+      ~TKE.sub_heights
+      ~TKE.temperature
+      ~TKE.variables
+   
+   

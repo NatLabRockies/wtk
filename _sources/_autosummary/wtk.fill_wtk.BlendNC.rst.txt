@@ -1,0 +1,25 @@
+wtk.fill\_wtk.BlendNC
+=====================
+
+.. currentmodule:: wtk.fill_wtk
+
+.. autoclass:: BlendNC
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BlendNC.blend_all
+      ~BlendNC.run
+   
+   
+
+   
+   
+   

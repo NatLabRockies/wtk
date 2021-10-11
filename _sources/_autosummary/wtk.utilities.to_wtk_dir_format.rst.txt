@@ -1,0 +1,6 @@
+wtk.utilities.to\_wtk\_dir\_format
+==================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: to_wtk_dir_format

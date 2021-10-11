@@ -1,0 +1,6 @@
+wtk.utilities.archive\_day
+==========================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: archive_day

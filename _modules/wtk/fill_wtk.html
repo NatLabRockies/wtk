@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk.fill_wtk &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/underscore.js"></script>
+        <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/wtk.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf.html">wtk.wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.PotentialTemperature.html">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../_cli/cli.html">CLI reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../_cli/wtk.html">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_cli/wtk.html#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_cli/wtk.html#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+      <li>wtk.fill_wtk</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for wtk.fill_wtk</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Module to fill in missing WTK .nc files</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+<span class="kn">import</span> <span class="nn">netCDF4</span> <span class="k">as</span> <span class="nn">nc</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">mode</span>
+
+<span class="kn">from</span> <span class="nn">wtk.utilities</span> <span class="kn">import</span> <span class="n">get_wtk_files</span><span class="p">,</span> <span class="n">get_file_times</span>
+<span class="kn">from</span> <span class="nn">rex.utilities.utilities</span> <span class="kn">import</span> <span class="n">filename_timestamp</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="BlendNC"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.BlendNC.html#wtk.fill_wtk.BlendNC">[docs]</a><span class="k">class</span> <span class="nc">BlendNC</span><span class="p">:</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Created a blended .nc file</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blend_nc</span><span class="p">,</span> <span class="n">src_nc</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        blenc_nc : str</span>
+<span class="sd">            Path for blended .nc file</span>
+<span class="sd">        src_nc : list</span>
+<span class="sd">            list of source .nc file paths</span>
+<span class="sd">        steps : list</span>
+<span class="sd">            List of number of timesteps between src files and blend file</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">{}</span><span class="s1"> already exists, cannot create!&#39;</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">FileExistsError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Blending </span><span class="si">{}</span><span class="s1"> from </span><span class="si">{}</span><span class="s1"> and </span><span class="si">{}</span><span class="s1">&#39;</span>
+                    <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">,</span> <span class="o">*</span><span class="n">src_nc</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blend_nc</span> <span class="o">=</span> <span class="n">blend_nc</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_srcs</span> <span class="o">=</span> <span class="n">src_nc</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_steps</span> <span class="o">=</span> <span class="n">steps</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_divisor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_steps</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_nc</span><span class="p">(</span><span class="n">src_nc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">blend_nc</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_init_nc</span><span class="p">(</span><span class="n">nc_src</span><span class="p">,</span> <span class="n">nc_out</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Initialize outpur .nc files from source .nc file</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nc_src : str</span>
+<span class="sd">            Path to source .nc file</span>
+<span class="sd">        nc_out : str</span>
+<span class="sd">            Path to output .nc file</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        variables : list</span>
+<span class="sd">            List of variables to blend</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># pylint: disable=no-member</span>
+        <span class="k">with</span> <span class="n">nc</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">nc_src</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">nc</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">nc_out</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;NETCDF4&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">setncatts</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">getncattr</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">src</span><span class="o">.</span><span class="n">ncattrs</span><span class="p">()})</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Global Attributes transfered&#39;</span><span class="p">)</span>
+
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Transferring dimensions&#39;</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">dname</span><span class="p">,</span> <span class="n">the_dim</span> <span class="ow">in</span> <span class="n">src</span><span class="o">.</span><span class="n">dimensions</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">the_dim</span><span class="o">.</span><span class="n">isunlimited</span><span class="p">():</span>
+                        <span class="n">dim_size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">the_dim</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">dim_size</span> <span class="o">=</span> <span class="kc">None</span>
+
+                    <span class="n">out</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="n">dname</span><span class="p">,</span> <span class="n">dim_size</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">- </span><span class="si">{:}</span><span class="s1"> transfered&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dname</span><span class="p">))</span>
+
+            <span class="n">variables</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">variables</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+        <span class="k">return</span> <span class="n">variables</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_create_times</span><span class="p">(</span><span class="n">nc_file</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Create times variable array from .nc file name</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nc_file : str</span>
+<span class="sd">            WTK .nc file path</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Timeformat to search for in file name</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        times : ndarray</span>
+<span class="sd">            Timestamp variable array</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">filename_timestamp</span><span class="p">(</span><span class="n">nc_file</span><span class="p">,</span>
+                                                  <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">),</span>
+                               <span class="nb">format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H:%M:%S&#39;</span><span class="p">))</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">times</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="s1">&#39;S1&#39;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">times</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_extract_var_data</span><span class="p">(</span><span class="n">src_nc</span><span class="p">,</span> <span class="n">variable</span><span class="p">,</span> <span class="n">frac</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Extract and scale variable data from src .nc file</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        src_nc : str</span>
+<span class="sd">            Path to source WTK .nc file</span>
+<span class="sd">        variable : str</span>
+<span class="sd">            variable to extract</span>
+<span class="sd">        frac : float</span>
+<span class="sd">            Fraction to apply to source data</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># pylint: disable=no-member</span>
+        <span class="k">with</span> <span class="n">nc</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">src_nc</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
+            <span class="n">var_data</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="n">variable</span><span class="p">][</span><span class="o">...</span><span class="p">]</span> <span class="o">*</span> <span class="n">frac</span>
+
+        <span class="k">return</span> <span class="n">var_data</span>
+
+    <span class="k">def</span> <span class="nf">_blend_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">variable</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Blend variable together from source files using step length</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        variable : str</span>
+<span class="sd">            Variable to blend</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Timeformat to search for in file name</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># pylint: disable=no-member</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Creating </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">variable</span><span class="p">))</span>
+        <span class="k">with</span> <span class="n">nc</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_blend_nc</span><span class="p">,</span> <span class="s1">&#39;a&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">nc</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_srcs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
+                <span class="n">v_in</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span>
+                <span class="n">v_out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">v_in</span><span class="o">.</span><span class="n">datatype</span><span class="p">,</span>
+                                           <span class="n">v_in</span><span class="o">.</span><span class="n">dimensions</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">- </span><span class="si">{}</span><span class="s1"> initialized&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">variable</span><span class="p">))</span>
+                <span class="c1"># Copy variable attributes</span>
+                <span class="n">v_out</span><span class="o">.</span><span class="n">setncatts</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v_in</span><span class="o">.</span><span class="n">getncattr</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+                                 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">v_in</span><span class="o">.</span><span class="n">ncattrs</span><span class="p">()})</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">- attrs transfered&#39;</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">variable</span> <span class="o">==</span> <span class="s1">&#39;times&#39;</span><span class="p">:</span>
+                <span class="n">v_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_times</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_blend_nc</span><span class="p">,</span>
+                                            <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">v_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">v_out</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s1">&#39;float32&#39;</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">src</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_srcs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_steps</span><span class="p">):</span>
+                    <span class="n">frac</span> <span class="o">=</span> <span class="n">step</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_divisor</span>
+                    <span class="n">v_data</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_var_data</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">variable</span><span class="p">,</span> <span class="n">frac</span><span class="o">=</span><span class="n">frac</span><span class="p">)</span>
+
+            <span class="n">v_out</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">v_data</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">- data transfered&#39;</span><span class="p">)</span>
+
+<div class="viewcode-block" id="BlendNC.blend_all"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.BlendNC.html#wtk.fill_wtk.BlendNC.blend_all">[docs]</a>    <span class="k">def</span> <span class="nf">blend_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Blend all variables</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Timeformat to search for in file name</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variables</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_blend_variable</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error blending </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">var</span><span class="p">))</span>
+                <span class="k">raise</span></div>
+
+<div class="viewcode-block" id="BlendNC.run"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.BlendNC.html#wtk.fill_wtk.BlendNC.run">[docs]</a>    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">blend_nc</span><span class="p">,</span> <span class="n">src_nc</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Create blended .nc file</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        blenc_nc : str</span>
+<span class="sd">            Path for blended .nc file</span>
+<span class="sd">        src_nc : list</span>
+<span class="sd">            list of source .nc file paths</span>
+<span class="sd">        steps : list</span>
+<span class="sd">            List of number of timesteps between src files and blend file</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Timeformat to search for in file name</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">blend</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">,</span> <span class="n">src_nc</span><span class="p">,</span> <span class="n">steps</span><span class="p">)</span>
+            <span class="n">blend</span><span class="o">.</span><span class="n">blend_all</span><span class="p">(</span><span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">FileExistsError</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error creating blended </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">):</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">blend_nc</span><span class="p">)</span>
+
+            <span class="k">raise</span></div></div>
+
+
+<div class="viewcode-block" id="FillWTK"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.FillWTK.html#wtk.fill_wtk.FillWTK">[docs]</a><span class="k">class</span> <span class="nc">FillWTK</span><span class="p">:</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Class to fill in missing WTK .nc files from adjacent timesteps</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+                 <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">,</span>
+                 <span class="n">year_month_day</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wtk_dir : str</span>
+<span class="sd">            Path to WTK file directory</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Time format in .nc filenames to parse out</span>
+<span class="sd">        year_month_day : bool</span>
+<span class="sd">            Use %Y_%M_%D/*.nc as the output format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wtk_dir</span> <span class="o">=</span> <span class="n">wtk_dir</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_dir</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span>
+                                         <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">,</span>
+                                         <span class="n">year_month_day</span><span class="o">=</span><span class="n">year_month_day</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_time_format</span> <span class="o">=</span> <span class="n">time_format</span>
+
+    <span class="k">def</span> <span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">fill_map</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Mapping of missing files to the files to blend them from</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        _fill_map : dict</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">missing_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Missing .nc files in wtk_dir</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_infer_timestep</span><span class="p">(</span><span class="n">file_times</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Infer timestep (freq) from list of file times</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_times : pd.DatetimeIndex</span>
+<span class="sd">            List of file date-timestamps</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dt : str</span>
+<span class="sd">            Timestep (freq) in minutes between files</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">infer_freq</span><span class="p">(</span><span class="n">file_times</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">dt</span> <span class="o">=</span> <span class="n">mode</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">file_times</span><span class="p">))</span><span class="o">.</span><span class="n">mode</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">timedelta64</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;m&#39;</span><span class="p">)</span>
+            <span class="n">dt</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">{}</span><span class="s1">min&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">dt</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_get_fill</span><span class="p">(</span><span class="n">missing_pos</span><span class="p">,</span> <span class="n">missing_idx</span><span class="p">,</span> <span class="n">pos_limit</span><span class="p">,</span> <span class="n">forward</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Determine fill timesteps to use</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        missing_pos : list | ndarray</span>
+<span class="sd">            List or vector of missing timestep positions</span>
+<span class="sd">        missing_idx : int</span>
+<span class="sd">            Index for missing timestep of interest</span>
+<span class="sd">        pos_limit : int</span>
+<span class="sd">            Length of time_index</span>
+<span class="sd">        forward : bool</span>
+<span class="sd">            Get forward fill timestep, else get backwards fill timestep</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        fill_idx : int</span>
+<span class="sd">            Index of fill timestep</span>
+<span class="sd">        shift : int</span>
+<span class="sd">            Amount of shift between fill_idx and missing_idx</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">forward</span><span class="p">:</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+        <span class="n">fill_idx</span> <span class="o">=</span> <span class="n">missing_idx</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">fill_idx</span> <span class="o">+=</span> <span class="n">step</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">fill_idx</span><span class="p">,</span> <span class="n">missing_pos</span><span class="p">)):</span>
+                <span class="k">if</span> <span class="n">fill_idx</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">fill_idx</span> <span class="o">=</span> <span class="n">pos_limit</span>
+
+                <span class="k">if</span> <span class="n">fill_idx</span> <span class="o">&gt;=</span> <span class="n">pos_limit</span><span class="p">:</span>
+                    <span class="n">fill_idx</span> <span class="o">=</span> <span class="mi">0</span>
+
+                <span class="k">break</span>
+
+        <span class="n">shift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">fill_idx</span> <span class="o">-</span> <span class="n">missing_idx</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fill_idx</span><span class="p">,</span> <span class="n">shift</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">_find_missing</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">file_times</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Find any missing timesteps in file_times</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_times : pd.DatetimeIndex</span>
+<span class="sd">            List of file date-timestamps</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">freq</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_infer_timestep</span><span class="p">(</span><span class="n">file_times</span><span class="p">)</span>
+        <span class="n">time_index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">file_times</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">file_times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">)</span>
+
+        <span class="n">missing_pos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="o">~</span><span class="n">time_index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">file_times</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">missing_map</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">missing_pos</span><span class="p">:</span>
+            <span class="n">fill_s</span><span class="p">,</span> <span class="n">s_shift</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_get_fill</span><span class="p">(</span><span class="n">missing_pos</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span>
+                                            <span class="nb">len</span><span class="p">(</span><span class="n">time_index</span><span class="p">),</span>
+                                            <span class="n">forward</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">fill_e</span><span class="p">,</span> <span class="n">e_shift</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_get_fill</span><span class="p">(</span><span class="n">missing_pos</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span>
+                                            <span class="nb">len</span><span class="p">(</span><span class="n">time_index</span><span class="p">),</span>
+                                            <span class="n">forward</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+            <span class="n">fill_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">time_index</span><span class="p">[</span><span class="n">fill_s</span><span class="p">]:</span> <span class="n">s_shift</span><span class="p">,</span>
+                        <span class="n">time_index</span><span class="p">[</span><span class="n">fill_e</span><span class="p">]:</span> <span class="n">e_shift</span><span class="p">}</span>
+            <span class="n">missing_map</span><span class="p">[</span><span class="n">time_index</span><span class="p">[</span><span class="n">pos</span><span class="p">]]</span> <span class="o">=</span> <span class="n">fill_map</span>
+
+        <span class="k">return</span> <span class="n">missing_map</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_create_filepaths</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">timestamp</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+                          <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">,</span>
+                          <span class="n">year_month_day</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Generate file paths</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wtk_dir : str</span>
+<span class="sd">            Path to WTK file directory</span>
+<span class="sd">        timestamp : pd.Timestamp</span>
+<span class="sd">            Timestamp of interest</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Time format in .nc filenames to parse out</span>
+<span class="sd">        year_month_day : bool</span>
+<span class="sd">            Use %Y_%M_%D/*.nc as the output format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">)</span>
+        <span class="n">file_name</span> <span class="o">=</span> <span class="s1">&#39;</span><span class="si">{}</span><span class="s1">_</span><span class="si">{}</span><span class="s1">.nc&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_prefix</span><span class="p">,</span>
+                                      <span class="n">timestamp</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">time_format</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">year_month_day</span><span class="p">:</span>
+            <span class="n">day_dir</span> <span class="o">=</span> <span class="n">timestamp</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">day_dir</span><span class="p">)</span>
+
+        <span class="n">file_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">file_name</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">file_path</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">_check_dir</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+                   <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">,</span> <span class="n">year_month_day</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Check wtk_dir for missing files</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wtk_dir : str</span>
+<span class="sd">            Path to WTK file directory</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Time format in .nc filenames to parse out</span>
+<span class="sd">        year_month_day : bool</span>
+<span class="sd">            Use %Y_%M_%D/*.nc as the output format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">nc_files</span><span class="p">,</span> <span class="n">file_times</span> <span class="o">=</span> <span class="n">get_file_times</span><span class="p">(</span><span class="n">get_wtk_files</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">),</span>
+                                              <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">)</span>
+        <span class="n">missing_map</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_find_missing</span><span class="p">(</span><span class="n">file_times</span><span class="p">)</span>
+        <span class="n">ymd</span> <span class="o">=</span> <span class="n">year_month_day</span>
+
+        <span class="n">filling_map</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">missing</span><span class="p">,</span> <span class="n">fill</span> <span class="ow">in</span> <span class="n">missing_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">missing_file</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_create_filepaths</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">missing</span><span class="p">,</span>
+                                                 <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span>
+                                                 <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">,</span>
+                                                 <span class="n">year_month_day</span><span class="o">=</span><span class="n">ymd</span><span class="p">)</span>
+            <span class="n">fill_files</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">shift</span> <span class="ow">in</span> <span class="n">fill</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">file</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_create_filepaths</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span>
+                                             <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span>
+                                             <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">,</span>
+                                             <span class="n">year_month_day</span><span class="o">=</span><span class="n">ymd</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">file</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">nc_files</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;Fill file </span><span class="si">{}</span><span class="s1"> does not exist!&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file</span><span class="p">))</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+                <span class="n">fill_files</span><span class="p">[</span><span class="n">file</span><span class="p">]</span> <span class="o">=</span> <span class="n">shift</span>
+
+            <span class="n">filling_map</span><span class="p">[</span><span class="n">missing_file</span><span class="p">]</span> <span class="o">=</span> <span class="n">fill_files</span>
+
+        <span class="k">return</span> <span class="n">filling_map</span>
+
+<div class="viewcode-block" id="FillWTK.fill"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.FillWTK.html#wtk.fill_wtk.FillWTK.fill">[docs]</a>    <span class="k">def</span> <span class="nf">fill</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Fill in missing .nc file by blending them from neighboring</span>
+<span class="sd">        valid .nc files</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39;Filling </span><span class="si">{}</span><span class="s1"> .nc files in </span><span class="si">{}</span><span class="s1">&#39;</span>
+                           <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wtk_dir</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">missing</span><span class="p">,</span> <span class="n">fill</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fill_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">fill_files</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">file</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">fill</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="n">fill_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+                    <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+
+                <span class="n">BlendNC</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">missing</span><span class="p">,</span> <span class="n">fill_files</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span>
+                            <span class="n">time_format</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_format</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;No files to fill in </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_wtk_dir</span><span class="p">))</span></div>
+
+<div class="viewcode-block" id="FillWTK.missing"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.FillWTK.html#wtk.fill_wtk.FillWTK.missing">[docs]</a>    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">missing</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+                <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">,</span> <span class="n">year_month_day</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wtk_dir : str</span>
+<span class="sd">            Path to WTK file directory</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Time format in .nc filenames to parse out</span>
+<span class="sd">        year_month_day : bool</span>
+<span class="sd">            Use %Y_%M_%D/*.nc as the output format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fill</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span>
+                       <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">,</span>
+                       <span class="n">year_month_day</span><span class="o">=</span><span class="n">year_month_day</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">fill</span><span class="o">.</span><span class="n">missing_files</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error finding missing files in </span><span class="si">{}</span><span class="s1">&#39;</span>
+                             <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">))</span>
+            <span class="k">raise</span></div>
+
+<div class="viewcode-block" id="FillWTK.run"><a class="viewcode-back" href="../../_autosummary/wtk.fill_wtk.FillWTK.html#wtk.fill_wtk.FillWTK.run">[docs]</a>    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="s1">&#39;auxhist2_d04&#39;</span><span class="p">,</span>
+            <span class="n">time_format</span><span class="o">=</span><span class="s1">&#39;%Y-%m-</span><span class="si">%d</span><span class="s1">_%H_%M_%S&#39;</span><span class="p">,</span> <span class="n">year_month_day</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        wtk_dir : str</span>
+<span class="sd">            Path to WTK file directory</span>
+<span class="sd">        file_prefix : str</span>
+<span class="sd">            WRF and WTK file prefix, normally &#39;wrfout_d0*&#39; or &#39;auxhist2_d0*&#39;</span>
+<span class="sd">        time_format : str</span>
+<span class="sd">            Time format in .nc filenames to parse out</span>
+<span class="sd">        year_month_day : bool</span>
+<span class="sd">            Use %Y_%M_%D/*.nc as the output format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fill</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">,</span> <span class="n">file_prefix</span><span class="o">=</span><span class="n">file_prefix</span><span class="p">,</span>
+                       <span class="n">time_format</span><span class="o">=</span><span class="n">time_format</span><span class="p">,</span>
+                       <span class="n">year_month_day</span><span class="o">=</span><span class="n">year_month_day</span><span class="p">)</span>
+            <span class="n">fill</span><span class="o">.</span><span class="n">fill</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">&#39;Error filling .nc files in </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wtk_dir</span><span class="p">))</span>
+            <span class="k">raise</span></div></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

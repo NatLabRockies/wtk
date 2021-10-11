@@ -1,0 +1,25 @@
+wtk.check\_wrf.CheckWRF
+=======================
+
+.. currentmodule:: wtk.check_wrf
+
+.. autoclass:: CheckWRF
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CheckWRF.check_files
+      ~CheckWRF.run
+   
+   
+
+   
+   
+   

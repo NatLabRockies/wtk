@@ -1,0 +1,6 @@
+wtk.variable\_attributes.default\_hrrr\_attrs
+=============================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: default_hrrr_attrs

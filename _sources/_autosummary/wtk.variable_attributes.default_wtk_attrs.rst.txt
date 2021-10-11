@@ -1,0 +1,6 @@
+wtk.variable\_attributes.default\_wtk\_attrs
+============================================
+
+.. currentmodule:: wtk.variable_attributes
+
+.. autofunction:: default_wtk_attrs

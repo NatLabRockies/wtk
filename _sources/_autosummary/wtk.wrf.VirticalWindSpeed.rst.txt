@@ -1,0 +1,57 @@
+wtk.wrf.VirticalWindSpeed
+=========================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: VirticalWindSpeed
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~VirticalWindSpeed.array_unstagger
+      ~VirticalWindSpeed.calc
+      ~VirticalWindSpeed.calc_height
+      ~VirticalWindSpeed.calculate
+      ~VirticalWindSpeed.check_variables
+      ~VirticalWindSpeed.close
+      ~VirticalWindSpeed.combine_levels
+      ~VirticalWindSpeed.get_dim_attrs
+      ~VirticalWindSpeed.get_time
+      ~VirticalWindSpeed.interp3D
+      ~VirticalWindSpeed.relative_humid
+      ~VirticalWindSpeed.two_point_interp
+      ~VirticalWindSpeed.unstagger_var
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~VirticalWindSpeed.MIN_HEIGHT
+      ~VirticalWindSpeed.arr
+      ~VirticalWindSpeed.dimensions
+      ~VirticalWindSpeed.get_lat_lon
+      ~VirticalWindSpeed.height_arr
+      ~VirticalWindSpeed.heights
+      ~VirticalWindSpeed.interp_heights
+      ~VirticalWindSpeed.irradiance
+      ~VirticalWindSpeed.potential_temperature
+      ~VirticalWindSpeed.power
+      ~VirticalWindSpeed.precip
+      ~VirticalWindSpeed.pressure
+      ~VirticalWindSpeed.rh
+      ~VirticalWindSpeed.sub_heights
+      ~VirticalWindSpeed.temperature
+      ~VirticalWindSpeed.variables
+   
+   

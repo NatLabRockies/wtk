@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wtk &mdash; wtk 0.0.1 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Command Line Interphases (CLIs)" href="cli.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../index.html" class="icon icon-home"> wtk
+          </a>
+              <div class="version">
+                0.0.1
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../misc/installation_usage.html">Installation and Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#option-1-install-from-pip">Option 1: Install from PIP:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#option-2-clone-repo-recommended-for-developers">Option 2: Clone repo (recommended for developers)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html#usage-on-eagle">Usage on Eagle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/installation.html#command-line-tools">Command Line Tools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../misc/installation.html#running-wtk">Running wtk</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-wrf">Post-processing WRF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-era5">Post-processing ERA5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../misc/installation.html#post-processing-hrrr">Post-processing HRRR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../misc/examples.html">Examples</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/wtk.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.check_wrf.html">wtk.check_wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.check_wrf.CheckWRF.html">wtk.check_wrf.CheckWRF</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.check_wtk.html">wtk.check_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.check_wtk.CheckWTK.html">wtk.check_wtk.CheckWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.cli.html">wtk.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.fill_wtk.html">wtk.fill_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.fill_wtk.BlendNC.html">wtk.fill_wtk.BlendNC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.fill_wtk.FillWTK.html">wtk.fill_wtk.FillWTK</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.hrrr.html">wtk.hrrr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.hrrr.HRRR.html">wtk.hrrr.HRRR</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.to_h5.html">wtk.to_h5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.utilities.html">wtk.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.archive_day.html">wtk.utilities.archive_day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.calc_wind_spd_dir.html">wtk.utilities.calc_wind_spd_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.change_dtype.html">wtk.utilities.change_dtype</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.compress_wtk_dir.html">wtk.utilities.compress_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.create_month_dirs.html">wtk.utilities.create_month_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_check_files.html">wtk.utilities.get_check_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_dir_name.html">wtk.utilities.get_dir_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_file_dirs.html">wtk.utilities.get_file_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_file_times.html">wtk.utilities.get_file_times</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_new_files.html">wtk.utilities.get_new_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_sub_dirs.html">wtk.utilities.get_sub_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_wrf_files.html">wtk.utilities.get_wrf_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.get_wtk_files.html">wtk.utilities.get_wtk_files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.summarize_wrf_dir.html">wtk.utilities.summarize_wrf_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.summarize_wrf_dirs.html">wtk.utilities.summarize_wrf_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.summarize_wtk_dir.html">wtk.utilities.summarize_wtk_dir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.summarize_wtk_dirs.html">wtk.utilities.summarize_wtk_dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.temp_K_to_C.html">wtk.utilities.temp_K_to_C</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.utilities.to_wtk_dir_format.html">wtk.utilities.to_wtk_dir_format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.html">wtk.variable_attributes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.compute_scale_offset.html">wtk.variable_attributes.compute_scale_offset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.default_era5_attrs.html">wtk.variable_attributes.default_era5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.default_h5_attrs.html">wtk.variable_attributes.default_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.default_hrrr_attrs.html">wtk.variable_attributes.default_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.default_wtk_attrs.html">wtk.variable_attributes.default_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.generate_h5_attrs.html">wtk.variable_attributes.generate_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.generate_hrrr_attrs.html">wtk.variable_attributes.generate_hrrr_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.generate_wtk_attrs.html">wtk.variable_attributes.generate_wtk_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.load_h5_attrs.html">wtk.variable_attributes.load_h5_attrs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.variable_attributes.load_wtk_attrs.html">wtk.variable_attributes.load_wtk_attrs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.version.html">wtk.version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.wrf.html">wtk.wrf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.forward_average.html">wtk.wrf.forward_average</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.PotentialTemperature.html">wtk.wrf.PotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.Pressure.html">wtk.wrf.Pressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.QVAPOR.html">wtk.wrf.QVAPOR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.TKE.html">wtk.wrf.TKE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.Temperature.html">wtk.wrf.Temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.VirticalWindSpeed.html">wtk.wrf.VirticalWindSpeed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.VirtualPotentialTemperature.html">wtk.wrf.VirtualPotentialTemperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.WRF.html">wtk.wrf.WRF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.WRFHeights.html">wtk.wrf.WRFHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.WRFLatLons.html">wtk.wrf.WRFLatLons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf.WindSpeedDir.html">wtk.wrf.WindSpeedDir</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.html">wtk.wrf_to_wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.batch_precip_rate.html">wtk.wrf_to_wtk.batch_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.calc_precip_rate.html">wtk.wrf_to_wtk.calc_precip_rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.get_precip_info.html">wtk.wrf_to_wtk.get_precip_info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.ProcessWRFtoWTK.html">wtk.wrf_to_wtk.ProcessWRFtoWTK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/wtk.wrf_to_wtk.WRFtoWTK.html">wtk.wrf_to_wtk.WRFtoWTK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="cli.html">CLI reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">wtk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-check">check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-check-wrf-nc">wrf-nc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-check-wtk-nc">wtk-nc</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-combine">combine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-combine-country">country</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-convert-to-h5">convert-to-h5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-convert-to-h5-era5-to-h5">era5-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-convert-to-h5-hrrr-to-h5">hrrr-to-h5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-convert-to-h5-wtk-to-h5">wtk-to-h5</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-extract-lat-lons">extract-lat-lons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-format-wtk-dirs">format-wtk-dirs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-missing">missing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-missing-fill">fill</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-precip-rate">precip-rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wtk-precip-rate-run-batch-precip-rate">run-batch-precip-rate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-qa-qc-h5">qa-qc-h5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-remove-failed-files">remove-failed-files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-run-wrf-to-wtk">run-wrf-to-wtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-summarize-wrf">summarize-wrf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wtk-summarize-wtk">summarize-wtk</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">wtk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="cli.html">Command Line Interphases (CLIs)</a> &raquo;</li>
+      <li>wtk</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/nrel/wtk/blob/main/docs/source/_cli/wtk.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wtk">
+<h1>wtk<a class="headerlink" href="#wtk" title="Permalink to this headline"></a></h1>
+<p>WTK command line interface</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-v">
+<span id="cmdoption-wtk-verbose"></span><span class="sig-name descname"><span class="pre">-v</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--verbose</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-v" title="Permalink to this definition"></a></dt>
+<dd><p>Flag to turn on debug logging.</p>
+</dd></dl>
+
+<section id="wtk-check">
+<h2>check<a class="headerlink" href="#wtk-check" title="Permalink to this headline"></a></h2>
+<p>Check WRF and WTK .nc files.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk check <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-nc">
+<span id="cmdoption-wtk-check-nc_dir"></span><span id="cmdoption-wtk-check-nc-dir"></span><span class="sig-name descname"><span class="pre">-nc</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--nc_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;nc_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-nc" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to directory containing .nc files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-check">
+<span id="cmdoption-wtk-check-check_dir"></span><span id="cmdoption-wtk-check-check-dir"></span><span class="sig-name descname"><span class="pre">-check</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--check_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;check_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-check" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Directory in which to save check files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-f">
+<span id="cmdoption-wtk-check-file_prefix"></span><span id="cmdoption-wtk-check-file-prefix"></span><span class="sig-name descname"><span class="pre">-f</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--file_prefix</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;file_prefix&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-f" title="Permalink to this definition"></a></dt>
+<dd><p>WRF output file prefix</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>auxhist2_d04</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-w">
+<span id="cmdoption-wtk-check-max_workers"></span><span id="cmdoption-wtk-check-max-workers"></span><span class="sig-name descname"><span class="pre">-w</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max_workers</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_workers&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-w" title="Permalink to this definition"></a></dt>
+<dd><p>Number of workers use</p>
+</dd></dl>
+
+<section id="wtk-check-wrf-nc">
+<h3>wrf-nc<a class="headerlink" href="#wtk-check-wrf-nc" title="Permalink to this headline"></a></h3>
+<p>Check WRF .nc files.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk check wrf-nc <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-wrf-nc-size">
+<span id="cmdoption-wtk-check-wrf-nc-wrf_file_size"></span><span id="cmdoption-wtk-check-wrf-nc-wrf-file-size"></span><span class="sig-name descname"><span class="pre">-size</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_file_size</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_file_size&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-wrf-nc-size" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Minimum WRF file size in GB</p>
+</dd></dl>
+
+</section>
+<section id="wtk-check-wtk-nc">
+<h3>wtk-nc<a class="headerlink" href="#wtk-check-wtk-nc" title="Permalink to this headline"></a></h3>
+<p>Check WTK .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk check wtk-nc <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-wtk-nc-vap">
+<span id="cmdoption-wtk-check-wtk-nc-var_attr_path"></span><span id="cmdoption-wtk-check-wtk-nc-var-attr-path"></span><span class="sig-name descname"><span class="pre">-vap</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--var_attr_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;var_attr_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-check-wtk-nc-vap" title="Permalink to this definition"></a></dt>
+<dd><p>Path for WTK variable attributes</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-check-wtk-nc-e">
+<span id="cmdoption-wtk-check-wtk-nc-error_only"></span><span id="cmdoption-wtk-check-wtk-nc-error-only"></span><span class="sig-name descname"><span class="pre">-e</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--error_only</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-check-wtk-nc-e" title="Permalink to this definition"></a></dt>
+<dd><p>Flag to only check for read errors.</p>
+</dd></dl>
+
+</section>
+</section>
+<section id="wtk-combine">
+<h2>combine<a class="headerlink" href="#wtk-combine" title="Permalink to this headline"></a></h2>
+<p>Combine two WTK domain .h5 files into a new .h5 file</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk combine <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-h5">
+<span id="cmdoption-wtk-combine-combined_h5"></span><span id="cmdoption-wtk-combine-combined-h5"></span><span class="sig-name descname"><span class="pre">-h5</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--combined_h5</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;combined_h5&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-h5" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to file for combined .h5</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-cp">
+<span id="cmdoption-wtk-combine-chunks_to_process"></span><span id="cmdoption-wtk-combine-chunks-to-process"></span><span class="sig-name descname"><span class="pre">-cp</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--chunks_to_process</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;chunks_to_process&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-cp" title="Permalink to this definition"></a></dt>
+<dd><p>Number of chunks to process at a time</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-pd">
+<span id="cmdoption-wtk-combine-process_dir"></span><span id="cmdoption-wtk-combine-process-dir"></span><span class="sig-name descname"><span class="pre">-pd</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--process_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;process_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-pd" title="Permalink to this definition"></a></dt>
+<dd><p>Temporary directory into which output files will be processed before moving to final location</p>
+</dd></dl>
+
+<section id="wtk-combine-country">
+<h3>country<a class="headerlink" href="#wtk-combine-country" title="Permalink to this headline"></a></h3>
+<p>Combine upper and lower .h5 files into combine output .h5 file</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk combine country <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-country-upper">
+<span id="cmdoption-wtk-combine-country-upper_h5"></span><span id="cmdoption-wtk-combine-country-upper-h5"></span><span class="sig-name descname"><span class="pre">-upper</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--upper_h5</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;upper_h5&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-country-upper" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to .h5 file for upper part of domain</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-country-lower">
+<span id="cmdoption-wtk-combine-country-lower_h5"></span><span id="cmdoption-wtk-combine-country-lower-h5"></span><span class="sig-name descname"><span class="pre">-lower</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--lower_h5</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;lower_h5&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-country-lower" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to .h5 file for lower part of domain</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-country-mp">
+<span id="cmdoption-wtk-combine-country-meta_paths"></span><span id="cmdoption-wtk-combine-country-meta-paths"></span><span class="sig-name descname"><span class="pre">-mp</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--meta_paths</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;meta_paths&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-country-mp" title="Permalink to this definition"></a></dt>
+<dd><p>Paths to .csv meta files for domains to be combined</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-combine-country-s">
+<span id="cmdoption-wtk-combine-country-sources"></span><span class="sig-name descname"><span class="pre">-s</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--sources</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;sources&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-combine-country-s" title="Permalink to this definition"></a></dt>
+<dd><p>Sources of the upper and lower .h5 data</p>
+</dd></dl>
+
+</section>
+</section>
+<section id="wtk-convert-to-h5">
+<h2>convert-to-h5<a class="headerlink" href="#wtk-convert-to-h5" title="Permalink to this headline"></a></h2>
+<p>Create .h5 time-series file from WTK .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-h5">
+<span id="cmdoption-wtk-convert-to-h5-h5_path"></span><span id="cmdoption-wtk-convert-to-h5-h5-path"></span><span class="sig-name descname"><span class="pre">-h5</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--h5_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;h5_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-h5" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path at which to create .h5 file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-meta">
+<span id="cmdoption-wtk-convert-to-h5-meta_path"></span><span id="cmdoption-wtk-convert-to-h5-meta-path"></span><span class="sig-name descname"><span class="pre">-meta</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--meta_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;meta_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-meta" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to .csv meta data file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-ll">
+<span id="cmdoption-wtk-convert-to-h5-lat_lon_path"></span><span id="cmdoption-wtk-convert-to-h5-lat-lon-path"></span><span class="sig-name descname"><span class="pre">-ll</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--lat_lon_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;lat_lon_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-ll" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to .nc file containing lat_lon arrays</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-vap">
+<span id="cmdoption-wtk-convert-to-h5-var_attr_path"></span><span id="cmdoption-wtk-convert-to-h5-var-attr-path"></span><span class="sig-name descname"><span class="pre">-vap</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--var_attr_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;var_attr_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-vap" title="Permalink to this definition"></a></dt>
+<dd><p>Path to json file with variable meta <a class="reference external" href="data:(name">data:(name</a>, dtype, scale_factor, units)This file defines which variables to transfer to .h5 file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-pd">
+<span id="cmdoption-wtk-convert-to-h5-process_dir"></span><span id="cmdoption-wtk-convert-to-h5-process-dir"></span><span class="sig-name descname"><span class="pre">-pd</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--process_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;process_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-pd" title="Permalink to this definition"></a></dt>
+<dd><p>Temporary directory into which output files will be processed before moving to final location</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-fo">
+<span id="cmdoption-wtk-convert-to-h5-flatten_order"></span><span id="cmdoption-wtk-convert-to-h5-flatten-order"></span><span class="sig-name descname"><span class="pre">-fo</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--flatten_order</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;flatten_order&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-fo" title="Permalink to this definition"></a></dt>
+<dd><p>flatten order kwarg, default = ‘F’ (column major), ‘C’ is row major</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>F</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-w">
+<span id="cmdoption-wtk-convert-to-h5-max_workers"></span><span id="cmdoption-wtk-convert-to-h5-max-workers"></span><span class="sig-name descname"><span class="pre">-w</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max_workers</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_workers&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-w" title="Permalink to this definition"></a></dt>
+<dd><p>Number of workers to use in parallel, default is all available</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-rm">
+<span id="cmdoption-wtk-convert-to-h5-clobber"></span><span class="sig-name descname"><span class="pre">-rm</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--clobber</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-rm" title="Permalink to this definition"></a></dt>
+<dd><p>Delete file if it exists and re-create</p>
+</dd></dl>
+
+<section id="wtk-convert-to-h5-era5-to-h5">
+<h3>era5-to-h5<a class="headerlink" href="#wtk-convert-to-h5-era5-to-h5" title="Permalink to this headline"></a></h3>
+<p>Create annual ERA5 .h5 time-series file from ERA5 .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 era5-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-era5-to-h5-era5">
+<span id="cmdoption-wtk-convert-to-h5-era5-to-h5-era5_root"></span><span id="cmdoption-wtk-convert-to-h5-era5-to-h5-era5-root"></span><span class="sig-name descname"><span class="pre">-era5</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--era5_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;era5_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-era5-to-h5-era5" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to ERA5 root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-era5-to-h5-y">
+<span id="cmdoption-wtk-convert-to-h5-era5-to-h5-year"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--year</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;year&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-era5-to-h5-y" title="Permalink to this definition"></a></dt>
+<dd><p>Year to process, if None infer from .h5 file name</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-era5-to-h5-tf">
+<span id="cmdoption-wtk-convert-to-h5-era5-to-h5-time_format"></span><span id="cmdoption-wtk-convert-to-h5-era5-to-h5-time-format"></span><span class="sig-name descname"><span class="pre">-tf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--time_format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_format&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-era5-to-h5-tf" title="Permalink to this definition"></a></dt>
+<dd><p>datetime timestamp format</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>%Y_%m_%d</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="wtk-convert-to-h5-hrrr-to-h5">
+<h3>hrrr-to-h5<a class="headerlink" href="#wtk-convert-to-h5-hrrr-to-h5" title="Permalink to this headline"></a></h3>
+<p>Create annual HRRR .h5 time-series file from HRRR .GRIB files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 hrrr-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-hrrr">
+<span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-hrrr_root"></span><span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-hrrr-root"></span><span class="sig-name descname"><span class="pre">-hrrr</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--hrrr_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;hrrr_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-hrrr-to-h5-hrrr" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to HRRR root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-y">
+<span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-year"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--year</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;year&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-hrrr-to-h5-y" title="Permalink to this definition"></a></dt>
+<dd><p>Year to process, if None infer from .h5 file name</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-sf">
+<span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-suffix"></span><span class="sig-name descname"><span class="pre">-sf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--suffix</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;suffix&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-hrrr-to-h5-sf" title="Permalink to this definition"></a></dt>
+<dd><p>HRRR file suffix to look for</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>.wrfprsf00.grib2</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-tmp">
+<span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-tmp_dir"></span><span id="cmdoption-wtk-convert-to-h5-hrrr-to-h5-tmp-dir"></span><span class="sig-name descname"><span class="pre">-tmp</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--tmp_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;tmp_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-hrrr-to-h5-tmp" title="Permalink to this definition"></a></dt>
+<dd><p>Temporarly directory root to save S3 files into, required if hrrr_dir is a s3 path</p>
+</dd></dl>
+
+</section>
+<section id="wtk-convert-to-h5-wtk-to-h5">
+<h3>wtk-to-h5<a class="headerlink" href="#wtk-convert-to-h5-wtk-to-h5" title="Permalink to this headline"></a></h3>
+<p>Create WTK .h5 time-series file from WTK .nc files.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 wtk-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-tf">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-time_format"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-time-format"></span><span class="sig-name descname"><span class="pre">-tf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--time_format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_format&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-tf" title="Permalink to this definition"></a></dt>
+<dd><p>datetime timestamp format</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>%Y-%m-%d_%H_%M_%S</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-spt">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-spinup_time"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-spinup-time"></span><span class="sig-name descname"><span class="pre">-spt</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--spinup_time</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;spinup_time&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-spt" title="Permalink to this definition"></a></dt>
+<dd><p>hours of spin up time</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-version">
+<span class="sig-name descname"><span class="pre">--version</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;version&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-version" title="Permalink to this definition"></a></dt>
+<dd><p>Version number, added as file attribute</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>v1.0.0</p>
+</dd>
+</dl>
+</dd></dl>
+
+<section id="wtk-convert-to-h5-wtk-to-h5-nc-to-h5">
+<h4>nc-to-h5<a class="headerlink" href="#wtk-convert-to-h5-wtk-to-h5-nc-to-h5" title="Permalink to this headline"></a></h4>
+<p>Create .h5 time-series file from WTK .nc files, time-series length can
+cover the extent of all files in ‘nc_dir’, the given ‘t_extent’, or for the
+given ‘month’</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 wtk-to-h5 nc-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-nc">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-nc_dir"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-nc-dir"></span><span class="sig-name descname"><span class="pre">-nc</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--nc_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;nc_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-nc" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to directory containing WTK .nc files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-te">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-t_extent"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-t-extent"></span><span class="sig-name descname"><span class="pre">-te</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--t_extent</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;t_extent&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-te" title="Permalink to this definition"></a></dt>
+<dd><p>time extent (s, e) to process into .h5 file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-m">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-month"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--month</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;month&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-nc-to-h5-m" title="Permalink to this definition"></a></dt>
+<dd><p>Month to process in .h5 file</p>
+</dd></dl>
+
+</section>
+<section id="wtk-convert-to-h5-wtk-to-h5-year-to-h5">
+<h4>year-to-h5<a class="headerlink" href="#wtk-convert-to-h5-wtk-to-h5-year-to-h5" title="Permalink to this headline"></a></h4>
+<p>Create annual WTK .h5 time-series file from WTK .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk convert-to-h5 wtk-to-h5 year-to-h5 <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-wtk">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-wtk_root"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-wtk-root"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WTK root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-y">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-year"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--year</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;year&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-y" title="Permalink to this definition"></a></dt>
+<dd><p>Year to process, if None infer from .h5 file name</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-dt">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-dt"></span><span class="sig-name descname"><span class="pre">-dt</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--dt</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;dt&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-dt" title="Permalink to this definition"></a></dt>
+<dd><p>time step for time_index</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>h</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-m">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-merge"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--merge</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-m" title="Permalink to this definition"></a></dt>
+<dd><p>Merge duplicate files at seam</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-h">
+<span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-hub_height"></span><span id="cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-hub-height"></span><span class="sig-name descname"><span class="pre">-h</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--hub_height</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;hub_height&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-convert-to-h5-wtk-to-h5-year-to-h5-h" title="Permalink to this definition"></a></dt>
+<dd><p>Hub height to process into a single file</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+<section id="wtk-extract-lat-lons">
+<h2>extract-lat-lons<a class="headerlink" href="#wtk-extract-lat-lons" title="Permalink to this headline"></a></h2>
+<p>Extract Lat Lons from wrf .nc file</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk extract-lat-lons <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-extract-lat-lons-wrf">
+<span id="cmdoption-wtk-extract-lat-lons-wrf_path"></span><span id="cmdoption-wtk-extract-lat-lons-wrf-path"></span><span class="sig-name descname"><span class="pre">-wrf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-extract-lat-lons-wrf" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> path to WRF .nc file to extract lat, lons from</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-extract-lat-lons-out">
+<span id="cmdoption-wtk-extract-lat-lons-out_path"></span><span id="cmdoption-wtk-extract-lat-lons-out-path"></span><span class="sig-name descname"><span class="pre">-out</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--out_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;out_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-extract-lat-lons-out" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to .nc file to dump lat lon variables to</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-extract-lat-lons-ts">
+<span id="cmdoption-wtk-extract-lat-lons-timestep"></span><span class="sig-name descname"><span class="pre">-ts</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--timestep</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;timestep&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-extract-lat-lons-ts" title="Permalink to this definition"></a></dt>
+<dd><p>Timestep to extract, if None assumes a single timestep exists in the .nc file</p>
+</dd></dl>
+
+</section>
+<section id="wtk-format-wtk-dirs">
+<h2>format-wtk-dirs<a class="headerlink" href="#wtk-format-wtk-dirs" title="Permalink to this headline"></a></h2>
+<p>Command line interface to copy WTK .nc files into year-month-day directory
+format</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk format-wtk-dirs <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-format-wtk-dirs-wtk">
+<span id="cmdoption-wtk-format-wtk-dirs-wtk_model_dir"></span><span id="cmdoption-wtk-format-wtk-dirs-wtk-model-dir"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_model_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_model_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-format-wtk-dirs-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> WTK model directorycontaining WTK .nc files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-format-wtk-dirs-year_month_dir">
+<span id="cmdoption-wtk-format-wtk-dirs-year-month-dir"></span><span id="cmdoption-wtk-format-wtk-dirs-year"></span><span class="sig-name descname"><span class="pre">--year_month_dir</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--year</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;year_month_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-format-wtk-dirs-year_month_dir" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Destination year-month directory to format y-m-d directories</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-format-wtk-dirs-f">
+<span id="cmdoption-wtk-format-wtk-dirs-file_prefix"></span><span id="cmdoption-wtk-format-wtk-dirs-file-prefix"></span><span class="sig-name descname"><span class="pre">-f</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--file_prefix</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;file_prefix&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-format-wtk-dirs-f" title="Permalink to this definition"></a></dt>
+<dd><p>WRF output file prefix</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>auxhist2_d04</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-format-wtk-dirs-tf">
+<span id="cmdoption-wtk-format-wtk-dirs-time_format"></span><span id="cmdoption-wtk-format-wtk-dirs-time-format"></span><span class="sig-name descname"><span class="pre">-tf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--time_format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_format&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-format-wtk-dirs-tf" title="Permalink to this definition"></a></dt>
+<dd><p>Format of timestamp in file name</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>%Y-%m-%d_%H_%M_%S</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="wtk-missing">
+<h2>missing<a class="headerlink" href="#wtk-missing" title="Permalink to this headline"></a></h2>
+<p>Check for missing .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk missing <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-missing-wtk">
+<span id="cmdoption-wtk-missing-wtk_dir"></span><span id="cmdoption-wtk-missing-wtk-dir"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-missing-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WTK model directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-missing-f">
+<span id="cmdoption-wtk-missing-file_prefix"></span><span id="cmdoption-wtk-missing-file-prefix"></span><span class="sig-name descname"><span class="pre">-f</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--file_prefix</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;file_prefix&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-missing-f" title="Permalink to this definition"></a></dt>
+<dd><p>WRF output file prefix</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>auxhist2_d04</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-missing-ld">
+<span id="cmdoption-wtk-missing-log_dir"></span><span id="cmdoption-wtk-missing-log-dir"></span><span class="sig-name descname"><span class="pre">-ld</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--log_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;log_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-missing-ld" title="Permalink to this definition"></a></dt>
+<dd><p>Directory in which to save log file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-missing-tf">
+<span id="cmdoption-wtk-missing-time_format"></span><span id="cmdoption-wtk-missing-time-format"></span><span class="sig-name descname"><span class="pre">-tf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--time_format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_format&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-missing-tf" title="Permalink to this definition"></a></dt>
+<dd><p>Format of timestamp in file name</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>%Y-%m-%d_%H_%M_%S</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-missing-wf">
+<span id="cmdoption-wtk-missing-wrf_format"></span><span id="cmdoption-wtk-missing-wrf-format"></span><span class="sig-name descname"><span class="pre">-wf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_format</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-missing-wf" title="Permalink to this definition"></a></dt>
+<dd><p>Assume WRF ouput format -&gt; set year_month_day=False</p>
+</dd></dl>
+
+<section id="wtk-missing-fill">
+<h3>fill<a class="headerlink" href="#wtk-missing-fill" title="Permalink to this headline"></a></h3>
+<p>Fill missing files by blending neighboring valid files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk missing fill <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="wtk-precip-rate">
+<h2>precip-rate<a class="headerlink" href="#wtk-precip-rate" title="Permalink to this headline"></a></h2>
+<p>Command line interface to calculate precipitation rate</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk precip-rate <span class="o">[</span>OPTIONS<span class="o">]</span> COMMAND <span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-wtk">
+<span id="cmdoption-wtk-precip-rate-wtk_dir"></span><span id="cmdoption-wtk-precip-rate-wtk-dir"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WTK file directory or root if running batch</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-out">
+<span id="cmdoption-wtk-precip-rate-out_root"></span><span id="cmdoption-wtk-precip-rate-out-root"></span><span class="sig-name descname"><span class="pre">-out</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--out_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;out_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-out" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to directory to save WTK files w/ precipitation rate</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-vap">
+<span id="cmdoption-wtk-precip-rate-var_attr_path"></span><span id="cmdoption-wtk-precip-rate-var-attr-path"></span><span class="sig-name descname"><span class="pre">-vap</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--var_attr_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;var_attr_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-vap" title="Permalink to this definition"></a></dt>
+<dd><p>Path for WTK variable attributes</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-pd">
+<span id="cmdoption-wtk-precip-rate-process_dir"></span><span id="cmdoption-wtk-precip-rate-process-dir"></span><span class="sig-name descname"><span class="pre">-pd</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--process_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;process_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-pd" title="Permalink to this definition"></a></dt>
+<dd><p>Temporary directory into which output files will be processed before moving to final location</p>
+</dd></dl>
+
+<section id="wtk-precip-rate-run-batch-precip-rate">
+<h3>run-batch-precip-rate<a class="headerlink" href="#wtk-precip-rate-run-batch-precip-rate" title="Permalink to this headline"></a></h3>
+<p>Batch compute precipitation rate for all sub directories in wtk_dir</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk precip-rate run-batch-precip-rate <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-run-batch-precip-rate-m">
+<span id="cmdoption-wtk-precip-rate-run-batch-precip-rate-models"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--models</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;models&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-run-batch-precip-rate-m" title="Permalink to this definition"></a></dt>
+<dd><p>List of models to process</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-precip-rate-run-batch-precip-rate-w">
+<span id="cmdoption-wtk-precip-rate-run-batch-precip-rate-max_workers"></span><span id="cmdoption-wtk-precip-rate-run-batch-precip-rate-max-workers"></span><span class="sig-name descname"><span class="pre">-w</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max_workers</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_workers&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-precip-rate-run-batch-precip-rate-w" title="Permalink to this definition"></a></dt>
+<dd><p>Number of workers to use</p>
+</dd></dl>
+
+</section>
+</section>
+<section id="wtk-qa-qc-h5">
+<h2>qa-qc-h5<a class="headerlink" href="#wtk-qa-qc-h5" title="Permalink to this headline"></a></h2>
+<p>QA/QC desired datasets in WTK .h5 file using given sites.
+If sites is None compute min/mean/max using all sites. Compute
+in parallel with given number of workers or in serial if max_workers=1.
+Save to out_fpath if desired.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk qa-qc-h5 <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-qa-qc-h5-h5">
+<span id="cmdoption-wtk-qa-qc-h5-wtk_h5"></span><span id="cmdoption-wtk-qa-qc-h5-wtk-h5"></span><span class="sig-name descname"><span class="pre">-h5</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_h5</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_h5&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-qa-qc-h5-h5" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to wtk .h5 file(s) to QA/QC</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-qa-qc-h5-o">
+<span id="cmdoption-wtk-qa-qc-h5-out_dir"></span><span id="cmdoption-wtk-qa-qc-h5-out-dir"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--out_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;out_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-qa-qc-h5-o" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Directory to dump output file into</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-qa-qc-h5-dsets">
+<span id="cmdoption-wtk-qa-qc-h5-datasets"></span><span class="sig-name descname"><span class="pre">-dsets</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;datasets&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-qa-qc-h5-dsets" title="Permalink to this definition"></a></dt>
+<dd><p>Datasets to QA/QC</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-qa-qc-h5-mw">
+<span id="cmdoption-wtk-qa-qc-h5-max_workers"></span><span id="cmdoption-wtk-qa-qc-h5-max-workers"></span><span class="sig-name descname"><span class="pre">-mw</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max_workers</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_workers&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-qa-qc-h5-mw" title="Permalink to this definition"></a></dt>
+<dd><p>Number of workers to use, if 1 run in serial, if None use all available cores</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-qa-qc-h5-cpw">
+<span id="cmdoption-wtk-qa-qc-h5-chunks_per_worker"></span><span id="cmdoption-wtk-qa-qc-h5-chunks-per-worker"></span><span class="sig-name descname"><span class="pre">-cpw</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--chunks_per_worker</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;chunks_per_worker&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-qa-qc-h5-cpw" title="Permalink to this definition"></a></dt>
+<dd><p>Number of chunks to extract on each worker</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>5</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="wtk-remove-failed-files">
+<h2>remove-failed-files<a class="headerlink" href="#wtk-remove-failed-files" title="Permalink to this headline"></a></h2>
+<p>Delete all failed check files in provided .json
+Delete json to enable re-run and re-check of WRF-&gt;WTK pipeline</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk remove-failed-files <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-remove-failed-files-failed">
+<span id="cmdoption-wtk-remove-failed-files-failed_check_json"></span><span id="cmdoption-wtk-remove-failed-files-failed-check-json"></span><span class="sig-name descname"><span class="pre">-failed</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--failed_check_json</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;failed_check_json&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-remove-failed-files-failed" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> .json containing files that failed wtk-check</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-remove-failed-files-d">
+<span id="cmdoption-wtk-remove-failed-files-day"></span><span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--day</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-remove-failed-files-d" title="Permalink to this definition"></a></dt>
+<dd><p>Remove day file (<a href="#id1"><span class="problematic" id="id2">*</span></a>_00_00_00.nc) as well</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-remove-failed-files-p">
+<span id="cmdoption-wtk-remove-failed-files-purge"></span><span class="sig-name descname"><span class="pre">-p</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--purge</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-remove-failed-files-p" title="Permalink to this definition"></a></dt>
+<dd><p>Flag to remove json file</p>
+</dd></dl>
+
+</section>
+<section id="wtk-run-wrf-to-wtk">
+<h2>run-wrf-to-wtk<a class="headerlink" href="#wtk-run-wrf-to-wtk" title="Permalink to this headline"></a></h2>
+<p>Process WRF .nc files into WTK .nc files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk run-wrf-to-wtk <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-wrf">
+<span id="cmdoption-wtk-run-wrf-to-wtk-wrf_dir"></span><span id="cmdoption-wtk-run-wrf-to-wtk-wrf-dir"></span><span class="sig-name descname"><span class="pre">-wrf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-wrf" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to directory with WRF .nc files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-wtk">
+<span id="cmdoption-wtk-run-wrf-to-wtk-wtk_dir"></span><span id="cmdoption-wtk-run-wrf-to-wtk-wtk-dir"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to directory with WTK .nc files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-size">
+<span id="cmdoption-wtk-run-wrf-to-wtk-wrf_file_size"></span><span id="cmdoption-wtk-run-wrf-to-wtk-wrf-file-size"></span><span class="sig-name descname"><span class="pre">-size</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_file_size</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_file_size&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-size" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Minimum WRF file size in GB</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-f">
+<span id="cmdoption-wtk-run-wrf-to-wtk-file_prefix"></span><span id="cmdoption-wtk-run-wrf-to-wtk-file-prefix"></span><span class="sig-name descname"><span class="pre">-f</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--file_prefix</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;file_prefix&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-f" title="Permalink to this definition"></a></dt>
+<dd><p>WRF output file prefix</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>auxhist2_d04</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-vap">
+<span id="cmdoption-wtk-run-wrf-to-wtk-var_attr_path"></span><span id="cmdoption-wtk-run-wrf-to-wtk-var-attr-path"></span><span class="sig-name descname"><span class="pre">-vap</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--var_attr_path</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;var_attr_path&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-vap" title="Permalink to this definition"></a></dt>
+<dd><p>Path for WTK variable attributes</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-freq">
+<span id="cmdoption-wtk-run-wrf-to-wtk-freq"></span><span class="sig-name descname"><span class="pre">-freq</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--freq</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;freq&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-freq" title="Permalink to this definition"></a></dt>
+<dd><p>Optional frequency at which to post-process files</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-w">
+<span id="cmdoption-wtk-run-wrf-to-wtk-max_workers"></span><span id="cmdoption-wtk-run-wrf-to-wtk-max-workers"></span><span class="sig-name descname"><span class="pre">-w</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max_workers</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_workers&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-w" title="Permalink to this definition"></a></dt>
+<dd><p>Number of workers use</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-ts">
+<span id="cmdoption-wtk-run-wrf-to-wtk-timesteps"></span><span class="sig-name descname"><span class="pre">-ts</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--timesteps</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;timesteps&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-ts" title="Permalink to this definition"></a></dt>
+<dd><p>List of timesteps to extract from WRF .nc, None if all in file</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-d">
+<span id="cmdoption-wtk-run-wrf-to-wtk-dims"></span><span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--dims</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;dims&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-d" title="Permalink to this definition"></a></dt>
+<dd><p>List of WRF dimensions that correspond to: [“time”, “south_north”, “west_east”, “datelength”]</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-tf">
+<span id="cmdoption-wtk-run-wrf-to-wtk-time_format"></span><span id="cmdoption-wtk-run-wrf-to-wtk-time-format"></span><span class="sig-name descname"><span class="pre">-tf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--time_format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_format&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-tf" title="Permalink to this definition"></a></dt>
+<dd><p>Format of timestamp in file name</p>
+<dl class="field-list simple">
+<dt class="field-odd">Default</dt>
+<dd class="field-odd"><p>%Y-%m-%d_%H_%M_%S</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-ll">
+<span id="cmdoption-wtk-run-wrf-to-wtk-lat_lon"></span><span id="cmdoption-wtk-run-wrf-to-wtk-lat-lon"></span><span class="sig-name descname"><span class="pre">-ll</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--lat_lon</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;lat_lon&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-ll" title="Permalink to this definition"></a></dt>
+<dd><p>If lat_lon not in wrf files, path to .nc file with lat and lon arrays</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-run-wrf-to-wtk-pd">
+<span id="cmdoption-wtk-run-wrf-to-wtk-process_dir"></span><span id="cmdoption-wtk-run-wrf-to-wtk-process-dir"></span><span class="sig-name descname"><span class="pre">-pd</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--process_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;process_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-run-wrf-to-wtk-pd" title="Permalink to this definition"></a></dt>
+<dd><p>Temporary directory into which output files will be processed before moving to final location</p>
+</dd></dl>
+
+</section>
+<section id="wtk-summarize-wrf">
+<h2>summarize-wrf<a class="headerlink" href="#wtk-summarize-wrf" title="Permalink to this headline"></a></h2>
+<p>Scan WRF and WTK directories to determine how many files need to be
+processed</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk summarize-wrf <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-wrf">
+<span id="cmdoption-wtk-summarize-wrf-wrf_root"></span><span id="cmdoption-wtk-summarize-wrf-wrf-root"></span><span class="sig-name descname"><span class="pre">-wrf</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-wrf" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WRF root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-wtk">
+<span id="cmdoption-wtk-summarize-wrf-wtk_root"></span><span id="cmdoption-wtk-summarize-wrf-wtk-root"></span><span class="sig-name descname"><span class="pre">-wtk</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk_root</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-wtk" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WTK root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-size">
+<span id="cmdoption-wtk-summarize-wrf-wrf_file_size"></span><span id="cmdoption-wtk-summarize-wrf-wrf-file-size"></span><span class="sig-name descname"><span class="pre">-size</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wrf_file_size</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wrf_file_size&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-size" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Minimum WRF file size in GB</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-log">
+<span id="cmdoption-wtk-summarize-wrf-log_file"></span><span id="cmdoption-wtk-summarize-wrf-log-file"></span><span class="sig-name descname"><span class="pre">-log</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--log_file</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;log_file&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-log" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> File to log wrf summary into</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-m">
+<span id="cmdoption-wtk-summarize-wrf-months"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--months</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;months&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-m" title="Permalink to this definition"></a></dt>
+<dd><p>Check specified months instead of all sub-directories</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wrf-append">
+<span id="cmdoption-wtk-summarize-wrf-append_wrf"></span><span id="cmdoption-wtk-summarize-wrf-append-wrf"></span><span class="sig-name descname"><span class="pre">-append</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--append_wrf</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-wtk-summarize-wrf-append" title="Permalink to this definition"></a></dt>
+<dd><p>Append wrf to month dirs</p>
+</dd></dl>
+
+</section>
+<section id="wtk-summarize-wtk">
+<h2>summarize-wtk<a class="headerlink" href="#wtk-summarize-wtk" title="Permalink to this headline"></a></h2>
+<p>Summarize WTK files in wtk_root:
+- Number of complete files
+- Number of files to reprocess if applicable
+- Number of files that failed check if applicable
+- Number of incomplete files</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>wtk summarize-wtk <span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wtk-wtk_root">
+<span id="cmdoption-wtk-summarize-wtk-wtk-root"></span><span id="cmdoption-wtk-summarize-wtk-wtk"></span><span class="sig-name descname"><span class="pre">--wtk_root</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--wtk</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;wtk_root&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wtk-wtk_root" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> Path to WTK root directory</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wtk-log">
+<span id="cmdoption-wtk-summarize-wtk-log_file"></span><span id="cmdoption-wtk-summarize-wtk-log-file"></span><span class="sig-name descname"><span class="pre">-log</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--log_file</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;log_file&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wtk-log" title="Permalink to this definition"></a></dt>
+<dd><p><strong>Required</strong> path to .log file to save WTK summary to</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-wtk-summarize-wtk-c">
+<span id="cmdoption-wtk-summarize-wtk-check_dir"></span><span id="cmdoption-wtk-summarize-wtk-check-dir"></span><span class="sig-name descname"><span class="pre">-c</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--check_dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;check_dir&gt;</span></span><a class="headerlink" href="#cmdoption-wtk-summarize-wtk-c" title="Permalink to this definition"></a></dt>
+<dd><p>Path to directory for check files</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="cli.html" class="btn btn-neutral float-left" title="Command Line Interphases (CLIs)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2021, Alliance for Sustainable Energy, LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

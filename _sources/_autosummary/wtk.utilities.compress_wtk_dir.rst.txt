@@ -1,0 +1,6 @@
+wtk.utilities.compress\_wtk\_dir
+================================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: compress_wtk_dir

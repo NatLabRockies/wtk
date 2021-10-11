@@ -1,0 +1,64 @@
+wtk.wrf.WindSpeedDir
+====================
+
+.. currentmodule:: wtk.wrf
+
+.. autoclass:: WindSpeedDir
+   :members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __call__, __add__, __mul__
+
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~WindSpeedDir.array_unstagger
+      ~WindSpeedDir.calc
+      ~WindSpeedDir.calc_cone
+      ~WindSpeedDir.calc_height
+      ~WindSpeedDir.calculate
+      ~WindSpeedDir.check_variables
+      ~WindSpeedDir.close
+      ~WindSpeedDir.combine_levels
+      ~WindSpeedDir.get_dim_attrs
+      ~WindSpeedDir.get_time
+      ~WindSpeedDir.interp3D
+      ~WindSpeedDir.relative_humid
+      ~WindSpeedDir.rotate_uv
+      ~WindSpeedDir.two_point_interp
+      ~WindSpeedDir.unstagger_var
+      ~WindSpeedDir.uv_rotated
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~WindSpeedDir.MIN_HEIGHT
+      ~WindSpeedDir.U
+      ~WindSpeedDir.V
+      ~WindSpeedDir.arr
+      ~WindSpeedDir.dimensions
+      ~WindSpeedDir.get_cone
+      ~WindSpeedDir.get_lat_lon
+      ~WindSpeedDir.height_arr
+      ~WindSpeedDir.heights
+      ~WindSpeedDir.interp_heights
+      ~WindSpeedDir.irradiance
+      ~WindSpeedDir.potential_temperature
+      ~WindSpeedDir.power
+      ~WindSpeedDir.precip
+      ~WindSpeedDir.pressure
+      ~WindSpeedDir.rh
+      ~WindSpeedDir.sub_heights
+      ~WindSpeedDir.temperature
+      ~WindSpeedDir.variables
+      ~WindSpeedDir.wind_speed_dir
+   
+   

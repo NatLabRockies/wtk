@@ -1,0 +1,39 @@
+wtk.variable\_attributes
+========================
+
+.. automodule:: wtk.variable_attributes
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      compute_scale_offset
+      default_era5_attrs
+      default_h5_attrs
+      default_hrrr_attrs
+      default_wtk_attrs
+      generate_h5_attrs
+      generate_hrrr_attrs
+      generate_wtk_attrs
+      load_h5_attrs
+      load_wtk_attrs
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

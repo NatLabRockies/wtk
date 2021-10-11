@@ -1,0 +1,6 @@
+wtk.utilities.get\_sub\_dirs
+============================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: get_sub_dirs

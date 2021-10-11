@@ -1,0 +1,6 @@
+wtk.utilities.get\_file\_dirs
+=============================
+
+.. currentmodule:: wtk.utilities
+
+.. autofunction:: get_file_dirs
