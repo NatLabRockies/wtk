@@ -1,7 +1,7 @@
 Weather Research and Forecasting Model (WRF) Post-processing
 ============================================================
 
-The `wtk` provides post-processing tool to convert Weather Research and
+The ``wtk`` provides a post-processing tool to convert Weather Research and
 Forecasting (WRF) outputs into wind resource data used by the System Advisor
 Model (SAM) and the Renewable Energy Potential (reV) models.
 
@@ -9,44 +9,44 @@ Model (SAM) and the Renewable Energy Potential (reV) models.
 Data Format
 -----------
 
-Below are the standard formats of the data handles by the `wtk` post-process
-pipeline.
+Below are the standard formats of the data handles used in the ``wtk``
+post-process pipeline.
 
 WRF Output
 ++++++++++
 
-`wtk` can post-process WRF netCDF4 formatted files. It is prefered that WRF is
+``wtk`` can post-process WRF netCDF4 formatted files. It is prefered that WRF is
 configured to output a single file for every timestep desired, but can handle
 files output with multiple timesteps if needed.
 
 WTK .nc files
 +++++++++++++
 
-The files produced by `wtk run-wrf-to-wtk` are in netCDF4 format and contain
-the requested post-processed variables in 2D array with dimensions
+The files produced by ``wtk run-wrf-to-wtk`` are in netCDF4 format and contain
+the requested post-processed variables saved as a 2D array with dimensions
 (latitude, longitude). Each file represents a single timestep and each variable
 is for a single height above ground leve (hub-height).
 
 WTK .h5 files
 +++++++++++++
 
-The final product of the `wtk` post-processing pipeline are `reV` compliant
+The final products of the ``wtk`` post-processing pipeline are ``reV`` compliant
 time-series formatted .h5 files. These files contain all of the desired
 variables in 2D time-series arrays with dimensions (time, site). The length
 of the time-series is typically a year or a month with the temporal resolution
-being that of the WRF model or hourly. Each variable again represents a single
-height above ground level (hub-height).
+being either that of the WRF model or hourly. Each variable again represents a
+single height above ground level (hub-height).
 
 Monthly and hourly .h5 files typically contain all of the post-processed
-variables. Annual .h5 file at 5min temporal resolution are most often broken
-up into files containing variables at each hub-height. This is done to keep
-each .h5 file at a reasonable size (< 5TB).
+variables. Annual .h5 files saved at 5min temporal resolution are most often
+broken up into files containing variables at each hub-height. This is done to
+keep each .h5 file at a reasonable size (< 5TB).
 
 
 WTK variables
 -------------
 
-The `wtk` post-process pipeline is able to compute the following variables:
+The ``wtk`` post-process pipeline is able to compute the following variables:
 
 .. list-table:: WTK Computed Variables
     :widths: auto
@@ -89,7 +89,7 @@ The `wtk` post-process pipeline is able to compute the following variables:
       - T2, Q2
       - height > 20m
 
-The `wtk` post-processing pipeline is also able to directly pass through
+The ``wtk`` post-processing pipeline is also able to directly pass through
 varibles from WRF. These are some of the most common varibles that are passed
 through:
 
@@ -114,7 +114,7 @@ through:
     * - roughness_length
       - Z0
 
-Lastly, the `wtk` post-processing pipeline is able to interpolate a few 3D
+Lastly, the ``wtk`` post-processing pipeline is able to interpolate a few 3D
 pass-through variables:
 
 .. list-table:: WTK Interpolated Pass Through Variables
@@ -159,7 +159,7 @@ WRF post-processing is a two step process:
 
 - This file is used to generate the meta data table/mask used to create the
   .h5 file
-- If the WRF output files do not contain `XLAT`, `XLON`, or `HGT` this file
+- If the WRF output files do not contain ``XLAT``, ``XLON``, or ``HGT`` this file
   must be supplied during WRF post-processing
 
 2) Convert WRF outputs into WTK .nc files
@@ -196,24 +196,24 @@ WRF post-processing is a two step process:
                                   location
     --help                        Show this message and exit.
 
-- `wrf_file_size` is the expected size of "complete" WRF output files. Files
-  with size < `wrf_file_size` are assumed to be either incomplete or corrupted
+- ``wrf_file_size`` is the expected size of "complete" WRF output files. Files
+  with size < ``wrf_file_size`` are assumed to be either incomplete or corrupted
   and are not post-processed
-- `var_attr_path` is a .json file containing the variables to post-process
+- ``var_attr_path`` is a .json file containing the variables to post-process
   and their attributes. If not supplied the default variables will be
-  post-processed. These are stored in `wtk.variable_attributes.WTK_VARS`.
-- `freq` can be used to post-process a subset of files at a lower temporal
+  post-processed. These are stored in ``wtk.variable_attributes.WTK_VARS``.
+- ``freq`` can be used to post-process a subset of files at a lower temporal
   frequency than WRF was run
-- `time_format` is only needed if `times` is not in the WRF output file.
-  `time_format` should match the format of the timestamp used in the file name.
-- `lat_lon_path` is required if `XLAT`, `XLON`, and/or `HGT` are not in the
+- ``time_format`` is only needed if ``times`` is not in the WRF output file.
+  ``time_format`` should match the format of the timestamp used in the file name.
+- ``lat_lon_path`` is required if ``XLAT``, ``XLON``, and/or ``HGT`` are not in the
   WRF output files. Should point to the file created in (1)
-- `max_workers` defines the number of parallel workers to use during
+- ``max_workers`` defines the number of parallel workers to use during
   post-processing. It can be estimated as
-  `max_workers = (avail mem / wrf_file_size) * 2`. By default all available
+  ``max_workers = (avail mem / wrf_file_size) * 2``. By default all available
   cpus will be used.
 
-3) Combine WTK .nc files into `reV` compliant time-series .h5 files
+3) Combine WTK .nc files into ``reV`` compliant time-series .h5 files
 
 .. code-block:: bash
 
@@ -256,10 +256,10 @@ WRF post-processing is a two step process:
     nc-to-h5    Create .h5 time-series file from WTK .nc files, time-series...
     year-to-h5  Create annual WTK .h5 time-series file from WTK .nc files
 
-- `meta_path` should point to a .csv file that contains the locational meta
+- ``meta_path`` should point to a .csv file that contains the locational meta
   data for each site/pixel in the WRF domain. The latitude, and longitude
-  coordinates in this table must match those in `lat_lon_path` flattened using
-  the given `flatten_order` (default is 'F'). The meta data table typically
+  coordinates in this table must match those in ``lat_lon_path`` flattened using
+  the given ``flatten_order`` (default is 'F'). The meta data table typically
   contains the following columns
 
   * latitude (required)
@@ -267,19 +267,19 @@ WRF post-processing is a two step process:
   * country
   * state
   * county
-  * elevation (required for `reV` / `SAM`)
-  * timezone (required for `reV` / `SAM`)
+  * elevation (required for ``reV`` / ``SAM``)
+  * timezone (required for ``reV`` / ``SAM``)
   * offshore
   * mask (required, indicates sites to transfer to .h5, typically all sites
     within the exclusive economic zone EEZ)
 
-- `lat_lon_path` points to the file created in (1)
-- `var_attr_path` is a .json file containing the variables to post-process
+- ``lat_lon_path`` points to the file created in (1)
+- ``var_attr_path`` is a .json file containing the variables to post-process
   and their attributes. If not supplied the default variables will be
-  post-processed. These are stored in `wtk.variable_attributes.H5_VARS`.
-- `time_format` should match the format of the timestamp used in the WTK .nc
+  post-processed. These are stored in ``wtk.variable_attributes.H5_VARS``.
+- ``time_format`` should match the format of the timestamp used in the WTK .nc
   file names.
-- `spinup_time` is the number of hours of spinup time to drop from the
+- ``spinup_time`` is the number of hours of spinup time to drop from the
   beginning of each model directory (typically monthly runs). It is assumed
   that during this time the WRF model is equilabrating and the results are
   unreliable
@@ -306,10 +306,10 @@ a) From a single model output / directory:
 
 - The final time-series length can be defined by:
 
-  * `t_extent` which defines the start and end time
-  * `month` to define the month to extract data for
+  * ``t_extent`` which defines the start and end time
+  * ``month`` to define the month to extract data for
   * If neither of the above is provided all timesteps will be extracted from
-    `nc_dir`
+    ``nc_dir``
 
 b) From multiple models / directories to create a annual time-series:
 
@@ -327,18 +327,18 @@ b) From multiple models / directories to create a annual time-series:
     -h, --hub_height INT   Hub height to process into a single file
     --help                 Show this message and exit.
 
-- `wtk_root` must contain a series of {year}-{month} sub-directories that cover
+- ``wtk_root`` must contain a series of {year}-{month} sub-directories that cover
   the year to be post-processed
-- `merge` is used to run a weighted average at the seams between models
+- ``merge`` is used to run a weighted average at the seams between models
   (typically months) and is typically only used for high temporal resolution
   data, i.e. << hourly resolution.
-- `hub_height` is typically supplied for high temporal resolution data to
+- ``hub_height`` is typically supplied for high temporal resolution data to
   create managably sized .h5 files for each hub-height
 
 wtk CLI
 -------
 
-The `wtk` command line utility also provides additional commands:
+The ``wtk`` command line utility also provides additional commands:
 
 .. code-block:: bash
 
