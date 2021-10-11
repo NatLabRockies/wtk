@@ -709,7 +709,8 @@ class WRFHeights(WRF):
     """
     Base Class to compute variables and multiple heights
     """
-    MIN_HEIGHT = 2
+    MIN_HEIGHT = None
+    MIN_HEIGHT_VAR = None
 
     def __init__(self, dataset, heights, timestep=None, height_arr=None,
                  hgt_in=None):
@@ -742,7 +743,6 @@ class WRFHeights(WRF):
 
             self._timestep = timestep
 
-        self._heights = self._check_heights(heights)
         if height_arr is None:
             self._height_arr = self.calc_height(hgt_in=hgt_in)
         else:
@@ -757,6 +757,9 @@ class WRFHeights(WRF):
                    "dimensions!".format(len(self.height_arr.shape)))
             logger.error(msg)
             raise ValueError(msg)
+
+        min_h = self.MIN_HEIGHT if self.MIN_HEIGHT else self._min_h
+        self._heights = self._check_heights(heights, min_h=min_h)
 
         self._arr = None
 
@@ -840,8 +843,8 @@ class WRFHeights(WRF):
         """
         self._arr = self.combine_levels(self._arr, *h_arrays)
 
-    @classmethod
-    def _check_heights(cls, heights):
+    @staticmethod
+    def _check_heights(heights, min_h):
         """
         Check desired hub-heights to ensure they are all above the minimum
         available height, provided as the class variable MIN_HEIGHT
@@ -850,6 +853,8 @@ class WRFHeights(WRF):
         ----------
         heights : list
             List of heights to compute variables at
+        min_h : float
+            Minimum allowable hub-height
 
         Returns
         -------
@@ -858,9 +863,9 @@ class WRFHeights(WRF):
         """
         heights = sorted(heights)
         for h in heights:
-            if h < cls.MIN_HEIGHT:
+            if h < min_h:
                 msg = ('{} is less than the minimum available hub-height {}m'
-                       .format(h, cls.MIN_HEIGHT))
+                       .format(h, min_h))
                 logger.error(msg)
                 raise ValueError(msg)
 
@@ -1018,6 +1023,54 @@ class WRFHeights(WRF):
 
         return self.array_unstagger(array_in, axis)
 
+    def _interp_heights(self, var_arr):
+        """
+        Interpolate var_arr to desired
+
+        Parameters
+        ----------
+        var_arr : [type]
+            [description]
+
+        Raises
+        ------
+        ValueError
+            [description]
+        """
+        heights = self.interp_heights.copy()
+        # Check for levels outisde of h_array value range
+        sub_heights = self.sub_heights.copy()
+        if sub_heights:
+            try:
+                base_arr = self._expand_dims(self[self.MIN_HEIGHT_VAR])
+            except Exception as ex:
+                msg = ('{} is required to interpolate'
+                       'below minumum pressure level with height {}'
+                       .format(self.MIN_HEIGHT_VAR, self._min_h))
+                logger.error(msg)
+                raise ValueError(msg) from ex
+
+            for h in sub_heights:
+                heights.remove(h)
+
+            # Add in lowest valid height level
+            heights = [self._min_h, ] + heights
+            # Interpolate to valid height levels
+            var_arr = self.interp3D(var_arr, self.height_arr, heights)
+
+            sub_heights_arr = self.two_point_interp([base_arr, var_arr[0]],
+                                                    [self.MIN_HEIGHT,
+                                                     heights[0]],
+                                                    sub_heights)
+            del base_arr
+
+            self.arr = (sub_heights_arr, var_arr[1:])
+            del sub_heights_arr
+            del var_arr
+            gc.collect()
+        else:
+            self.arr = self.interp3D(var_arr, self.height_arr, heights)
+
     def calc(self):
         """
         Calculate variable at desired hub-heights
@@ -1062,6 +1115,7 @@ class Pressure(WRFHeights):
     Compute pressure in Pa at desired hub-heights
     """
     MIN_HEIGHT = 0
+    MIN_HEIGHT_VAR = "PSFC"
 
     def _get_surface_pressure(self):
         """
@@ -1072,57 +1126,21 @@ class Pressure(WRFHeights):
 
             self.arr = pressure
 
-    def _interp_pressure(self):
-        """
-        Calculate pressure in Pa at desired hub-heights (m)
-        """
-        heights = self.interp_heights.copy()
-        # Calculate pressure (Pa)
-        P_h = self.pressure
-
-        # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            try:
-                psfc = self['PSFC']
-            except Exception as ex:
-                msg = ('Surface pressure is required to interpolate'
-                       'below minumum height level {}'.format(self._min_h))
-                logger.error(msg)
-                raise ValueError(msg) from ex
-
-            for h in sub_heights:
-                heights.remove(h)
-
-            # Add in lowest valid height level
-            heights = [self._min_h, ] + heights
-            # Interpolate to valid height levels
-            P_h = self.interp3D(P_h, self.height_arr, heights)
-
-            P_sub_heights = self.two_point_interp([psfc, P_h[0]],
-                                                  [0., heights[0]],
-                                                  sub_heights)
-            del psfc
-
-            self.arr = (P_sub_heights, P_h[1:])
-            del P_sub_heights
-            del P_h
-            gc.collect()
-        else:
-            self.arr = self.interp3D(P_h, self.height_arr, heights)
-
     def calc(self):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
         self._get_surface_pressure()
-        self._interp_pressure()
+        self._interp_heights(self.pressure)
 
 
 class Temperature(WRFHeights):
     """
     Compute Temperature in K at desired hub-heights
     """
+    MIN_HEIGHT = 2
+    MIN_HEIGHT_VAR = "T2"
+
     @property
     def temperature_2m(self):
         """
@@ -1143,51 +1161,12 @@ class Temperature(WRFHeights):
 
             self.arr = temperature
 
-    def _interp_temp(self):
-        """
-        Calculate temperature in K at desired hub-heights (m)
-        """
-        heights = self.interp_heights.copy()
-        # Calculate temperature (K)
-        T_h = self.temperature
-
-        # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            try:
-                T2 = self.temperature_2m
-            except Exception as ex:
-                msg = ('Temperature at 2m is required to interpolate'
-                       'below minumum height level {}'.format(self._min_h))
-                logger.error(msg)
-                raise ValueError(msg) from ex
-
-            for h in sub_heights:
-                heights.remove(h)
-
-            # Add in lowest valid height level
-            heights = [self._min_h, ] + heights
-            # Interpolate to valid height levels
-            T_h = self.interp3D(T_h, self.height_arr, heights)
-
-            T_sub_heights = self.two_point_interp([T2, T_h[0]],
-                                                  [2., heights[0]],
-                                                  sub_heights)
-            del T2
-
-            self.arr = (T_sub_heights, T_h[1:])
-            del T_sub_heights
-            del T_h
-            gc.collect()
-        else:
-            self.arr = self.interp3D(T_h, self.height_arr, heights)
-
     def calc(self):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
         self._get_temp_2m()
-        self._interp_temp()
+        self._interp_heights(self.temperature)
 
 
 class PotentialTemperature(Temperature):
