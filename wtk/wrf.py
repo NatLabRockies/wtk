@@ -432,6 +432,11 @@ class WRF:
         if 'HGT' in self:
             hgt = self['HGT']
         elif hgt_in is not None:
+            msg = ("HGT should be included in the WRF output files.'hgt_in' "
+                   "will be removed in future releases, please add HGT to "
+                   "your future WRF namelists.")
+            logger.warning(msg)
+            warn(msg, DeprecationWarning)
             if isinstance(hgt_in, str):
                 with WRF(hgt_in) as wrf_data:
                     hgt = wrf_data['HGT']
@@ -820,6 +825,20 @@ class WRFHeights(WRF):
         return self._height_arr
 
     @property
+    def min_height_arr(self):
+        """
+        Extract min height array
+
+        Returns
+        -------
+        ndarray
+            Array of values for var at minimum height. Min height is defined
+            by MIN_HEIGHT class variable why MIN_HEIGHT_VAR defines the WRF
+            variable containing the min height values.
+        """
+        return self._expand_dims(self[self.MIN_HEIGHT_VAR])
+
+    @property
     def arr(self):
         """
         3D array of desired variable and desired hub-heights. Format should be:
@@ -1029,20 +1048,15 @@ class WRFHeights(WRF):
 
         Parameters
         ----------
-        var_arr : [type]
-            [description]
-
-        Raises
-        ------
-        ValueError
-            [description]
+        var_arr : ndarray
+            3D variable array (pressure level, lat, lon) to interpolate
         """
         heights = self.interp_heights.copy()
         # Check for levels outisde of h_array value range
         sub_heights = self.sub_heights.copy()
         if sub_heights:
             try:
-                base_arr = self._expand_dims(self[self.MIN_HEIGHT_VAR])
+                base_arr = self.min_height_arr
             except Exception as ex:
                 msg = ('{} is required to interpolate'
                        'below minumum pressure level with height {}'
@@ -1071,10 +1085,15 @@ class WRFHeights(WRF):
         else:
             self.arr = self.interp3D(var_arr, self.height_arr, heights)
 
+    def _get_min_height_arr(self):
+        if self.MIN_HEIGHT in self.heights:
+            self.arr = self.min_height_arr
+
     def calc(self):
         """
         Calculate variable at desired hub-heights
         """
+        self._get_min_height_arr()
 
     @classmethod
     def calculate(cls, dataset, heights, timestep=None, height_arr=None,
@@ -1117,20 +1136,11 @@ class Pressure(WRFHeights):
     MIN_HEIGHT = 0
     MIN_HEIGHT_VAR = "PSFC"
 
-    def _get_surface_pressure(self):
-        """
-        Extract 2m Temperature
-        """
-        if 0 in self.heights:
-            pressure = self._expand_dims(self['PSFC'])
-
-            self.arr = pressure
-
     def calc(self):
         """
         Calculate pressure in Pa at desired hub-heights (m)
         """
-        self._get_surface_pressure()
+        self._get_min_height_arr()
         self._interp_heights(self.pressure)
 
 
@@ -1141,31 +1151,11 @@ class Temperature(WRFHeights):
     MIN_HEIGHT = 2
     MIN_HEIGHT_VAR = "T2"
 
-    @property
-    def temperature_2m(self):
-        """
-        Compute 2m tempearture
-
-        Returns
-        -------
-        ndarray
-        """
-        return self['T2']
-
-    def _get_temp_2m(self):
-        """
-        Extract 2m Temperature
-        """
-        if 2 in self.heights:
-            temperature = self._expand_dims(self.temperature_2m)
-
-            self.arr = temperature
-
     def calc(self):
         """
         Calculate temperature in K at desired hub-heights (m)
         """
-        self._get_temp_2m()
+        self._get_min_height_arr()
         self._interp_heights(self.temperature)
 
 
@@ -1214,15 +1204,20 @@ class VirtualPotentialTemperature(Temperature):
         return vpt
 
     @property
-    def temperature_2m(self):
+    def min_height_arr(self):
         """
-        Compute 2m virtual potential tempearture in K
+        Extract min height array
 
         Returns
         -------
         ndarray
+            Array of values for var at minimum height. Min height is defined
+            by MIN_HEIGHT class variable why MIN_HEIGHT_VAR defines the WRF
+            variable containing the min height values.
         """
-        return self.virtual_potential_temperature(self['T2'], self['Q2'])
+        vpt = self.virtual_potential_temperature(self['T2'], self['Q2'])
+
+        return self._expand_dims(vpt)
 
     @property
     def temperature(self):
@@ -1237,6 +1232,36 @@ class VirtualPotentialTemperature(Temperature):
                                                self['QVAPOR'])
 
         return T
+
+
+class U(WRFHeights):
+    """
+    Compute U wind vector in m/s at desired hub-heights
+    """
+    MIN_HEIGHT = 10
+    MIN_HEIGHT_VAR = "U10"
+
+    def calc(self):
+        """
+        Calculate U wind vector in m/s at desired hub-heights (m)
+        """
+        self._get_min_height_arr()
+        self._interp_heights(self.array_unstagger(self['U'], axis=-1))
+
+
+class V(WRFHeights):
+    """
+    Compute V wind vector in m/s at desired hub-heights
+    """
+    MIN_HEIGHT = 10
+    MIN_HEIGHT_VAR = "V10"
+
+    def calc(self):
+        """
+        Calculate V wind vector in m/s at desired hub-heights (m)
+        """
+        self._get_min_height_arr()
+        self._interp_heights(self.array_unstagger(self['V'], axis=-1))
 
 
 class WindSpeedDir(WRFHeights):
@@ -1265,85 +1290,57 @@ class WindSpeedDir(WRFHeights):
             Path to .nc file with lat, lon and HGT arrays,
             by default None
         """
-        if isinstance(dataset, str):
-            super().__init__(dataset, timestep=timestep)
-        else:
-            self._dataset = dataset
-            self._variables = None
-            self._dimensions = None
-            if isinstance(timestep, int):
-                timestep = [timestep]
+        super().__init__(dataset, heights, timestep=timestep,
+                         height_arr=height_arr, hgt_in=lat_lon)
 
-            self._timestep = timestep
-
-        self._heights = self._check_heights(heights)
-        if height_arr is None:
-            self._height_arr = self.calc_height(hgt_in=lat_lon)
-        else:
-            self._height_arr = height_arr
-
-        if len(self.height_arr.shape) == 4:
-            self._min_h = np.ceil(self.height_arr[0, 0].max())
-        elif len(self.height_arr.shape) == 3:
-            self._min_h = np.ceil(self.height_arr[0].max())
-        else:
-            msg = ("'height_arr' must have 3 or 4 dimensions but has {} "
-                   "dimensions!".format(len(self.height_arr.shape)))
-            logger.error(msg)
-            raise ValueError(msg)
-
+        self._U = U(self._dataset, self.heights, timestep=self._timestep,
+                    height_arr=self.height_arr, hgt_in=lat_lon)
+        self._V = V(self._dataset, self.heights, timestep=self._timestep,
+                    height_arr=self.height_arr, hgt_in=lat_lon)
         self._lat_lons = self._get_lat_lon(lat_lon=lat_lon)
-
-        self._U = None
-        self._V = None
 
     @property
     def U(self):
         """
-        3D array of U wind vector at desired hub-heights. Format should be:
-        (height, lat, lon)
+        Interpolated U array
 
         Returns
         -------
         ndarray
+            3D array of U interpolated to desired hub-heights
+            format (height, lat, lon)
         """
-        return self._U
-
-    @U.setter
-    def U(self, *U_arrays):
-        """
-        Update 3D U array, should be of format: (height, lat, lon)
-
-        Parameters
-        ----------
-        h_arrays : ndarray
-            3D array of format (height, lat, lon) to combine with self._arr
-        """
-        self._U = self.combine_levels(self._U, *U_arrays)
+        return self._U.arr
 
     @property
     def V(self):
         """
-        3D array of V wind vector at desired hub-heights. Format should be:
-        (height, lat, lon)
+        Interpolated V array
 
         Returns
         -------
         ndarray
+            3D array of V interpolated to desired hub-heights
+            format (height, lat, lon)
         """
-        return self._V
+        return self._V.arr
 
-    @V.setter
-    def V(self, *V_arrays):
+    @property
+    def wind_speed_dir(self):
         """
-        Update 3D V array, should be of format: (height, lat, lon)
+        Compute wind speed and wind directions from U and V vectors at
+        desired hub-heights
+        Returns
+        -------
+        wind_speed : ndarray
+            Wind speeds in m/s at desired hub-heights
+        wind_directions : ndarray
+            Wind direction in degree at desired hub-heights
+        """
+        U, V = self.uv_rotated(self.U, self.V)
+        wspd, wdir = calc_wind_spd_dir(U, V)
 
-        Parameters
-        ----------
-        V_arrays : ndarray
-            3D array of format (height, lat, lon) to combine with self._arr
-        """
-        self._V = self.combine_levels(self._V, *V_arrays)
+        return wspd, wdir
 
     @property
     def get_cone(self):
@@ -1366,24 +1363,8 @@ class WindSpeedDir(WRFHeights):
             cone = self.calc_cone(true_lat1, true_lat2)
         else:
             cone = 1
+
         return cone
-
-    @property
-    def wind_speed_dir(self):
-        """
-        Compute wind speed and wind directions from U and V vectors at
-        desired hub-heights
-
-        Returns
-        -------
-        wind_speed : ndarray
-            Wind speeds in m/s at desired hub-heights
-        wind_directions : ndarray
-            Wind direction in degree at desired hub-heights
-        """
-        wspd, wdir = calc_wind_spd_dir(self.U, self.V)
-
-        return wspd, wdir
 
     @staticmethod
     def rotate_uv(u, v, lat, lon, cen_lon, cone):
@@ -1483,11 +1464,23 @@ class WindSpeedDir(WRFHeights):
         lon : ndarray
             2D array of longitude
         """
-        if lat_lon is not None:
-            with WRF(lat_lon) as wrf_data:
-                lat, lon = wrf_data.get_lat_lon
-        else:
+        try:
             lat, lon = self.get_lat_lon
+        except ValueError as ex:
+            if lat_lon is not None:
+                msg = ("XLAT and XLON should be included in the WRF output "
+                       "files.'lat_lon' will be removed in future releases, "
+                       "please add XLAT and XLON to your future WRF "
+                       "namelists.")
+                logger.warning(msg)
+                warn(msg, DeprecationWarning)
+                with WRF(lat_lon) as wrf_data:
+                    lat, lon = wrf_data.get_lat_lon
+            else:
+                msg = ('"XLAT" and "XLON" are needed to rotate U and V from '
+                       'the WRF grid to align with the lat/lon grid!')
+                logger.error(msg)
+                raise RuntimeError(msg) from ex
 
         return lat, lon
 
@@ -1539,78 +1532,12 @@ class WindSpeedDir(WRFHeights):
             raise RuntimeError('Cannot process map projection: {:}'
                                .format(map_proj))
 
-    def _get_wind_10m(self):
-        """
-        Extract wind vectors (U and V) at 10m
-        """
-        if 10 in self.heights:
-            U10 = self['U10']
-            V10 = self['V10']
-
-            U10, V10 = self.uv_rotated(U10, V10)
-
-            self.U = self._expand_dims(U10)
-            self.V = self._expand_dims(V10)
-
-    def _interp_wind(self):
-        """
-        Interpolate wind vectors (U and V)to desired hub-heights
-        """
-        heights = self.interp_heights.copy()
-
-        U_h = self.array_unstagger(self['U'], axis=-1)
-        V_h = self.array_unstagger(self['V'], axis=-2)
-        U_h, V_h = self.uv_rotated(U_h, V_h)
-
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            try:
-                U10 = self['U10']
-                V10 = self['V10']
-                U10, V10 = self.uv_rotated(U10, V10)
-            except Exception as ex:
-                msg = ('10 meter wind is required to interpolate below'
-                       'minumum height level {}'.format(self._min_h))
-                logger.error(msg)
-                raise ValueError(msg) from ex
-
-            for h in sub_heights:
-                heights.remove(h)
-
-            # Add in lowest valid height level
-            heights = [self._min_h, ] + heights
-
-            # Interpolate to valid height levels
-            U_h = self.interp3D(U_h, self.height_arr, heights)
-            U_sub_heights = self.two_point_interp([U10, U_h[0]],
-                                                  [10., heights[0]],
-                                                  sub_heights)
-            del U10
-            self.U = (U_sub_heights, U_h[1:])
-            del U_sub_heights
-            del U_h
-
-            # Interpolate to valid height levels
-            V_h = self.interp3D(U_h, self.height_arr, heights)
-            V_sub_heights = self.two_point_interp([V10, V_h[0]],
-                                                  [10., heights[0]],
-                                                  sub_heights)
-            del V10
-            self.V = (V_sub_heights, V_h[1:])
-            del V_sub_heights
-            del V_h
-            gc.collect()
-        else:
-            # Interpolate U and V to desired hub-heights
-            self.U = self.interp3D(U_h, self.height_arr, heights)
-            self.V = self.interp3D(V_h, self.height_arr, heights)
-
     def calc(self):
         """
         Calculate wind vectors (U and V) at desired hub-heights (m)
         """
-        self._get_wind_10m()
-        self._interp_wind()
+        self._U.calc()
+        self._V.calc()
 
     @classmethod
     def calculate(cls, dataset, heights, timestep=None, height_arr=None,
@@ -1650,109 +1577,34 @@ class WindSpeedDir(WRFHeights):
 
 class VirticalWindSpeed(WRFHeights):
     """
-    Compute water vapor mixing ration in kg/kg at desired hub-heights
+    Compute W wind vector in m/s at desired hub-heights
     """
     MIN_HEIGHT = 10
-
-    def _get_W10(self):
-        """
-        Extract 10m water vapor mixing ration in kg/kg
-        """
-        if 10 in self.heights:
-            W10 = self['W10']
-            if len(W10.shape) == 2:
-                W10 = np.expand_dims(W10, axis=0)
-
-            self.arr = W10
-
-    def _interp_W(self):
-        """
-        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
-        """
-        heights = self.interp_heights.copy()
-        # Extract W
-        W_h = self.array_unstagger(self['W'], axis=-3)
-
-        # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            try:
-                W10 = self['W10']
-            except Exception as ex:
-                msg = ('10m W is required to interpolate'
-                       'below minumum height level {}'.format(self._min_h))
-                logger.error(msg)
-                raise ValueError(msg) from ex
-
-            for h in sub_heights:
-                heights.remove(h)
-
-            # Add in lowest valid height level
-            heights = [self._min_h, ] + heights
-            # Interpolate to valid height levels
-            W_h = self.interp3D(W_h, self.height_arr, heights)
-
-            W_sub_heights = self.two_point_interp([W10, W_h[0]],
-                                                  [0., heights[0]],
-                                                  sub_heights)
-            del W10
-
-            self.arr = (W_sub_heights, W_h[1:])
-            del W_sub_heights
-            del W_h
-            gc.collect()
-        else:
-            self.arr = self.interp3D(W_h, self.height_arr, heights)
+    MIN_HEIGHT_VAR = "W10"
 
     def calc(self):
         """
-        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
+        Calculate W wind vector in m/s at desired hub-heights (m)
         """
-        self._get_W10()
-        self._interp_W()
+        self._get_min_height_arr()
+        self._interp_heights(self.array_unstagger(self['W'], axis=-1))
 
 
 class TKE(WRFHeights):
     """
     Compute turbulent kinetic energy at desired hub-heights
     """
-    MIN_HEIGHT = 20
-
-    def _interp_TKE(self):
-        """
-        Calculate the turbulent kinetic energy as QKE / 2
-        at desired hub-heights (m)
-        """
-        # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            msg = ("Desired levels ({}) are below the minimum height"
-                   " level: {} and will be extrapolated!"
-                   .format(sub_heights, self._min_h))
-            logger.warning(msg)
-            warn(msg)
-
-        # Calculate TKE at desired heights
-        if 'QKE' in self:
-            src = self['QKE']
-        elif 'Q_SQ' in self:
-            src = self.array_unstagger(self['Q_SQ'], axis=-3)
-        else:
-            msg = 'To compute TKE either QKE or Q_SQ must be output from WRF!'
-            logger.error(msg)
-            raise RuntimeError(msg)
-
-        self.arr = self.interp3D(src / 2,
-                                 self.height_arr,
-                                 self.heights)
-        del src
-        gc.collect()
 
     def calc(self):
         """
         Calculate turbulent kinetic energy at desired hub-heights (m)
         """
-        self._interp_TKE()
+        if 'QKE' in self:
+            src = self['QKE']
+        elif 'Q_SQ' in self:
+            src = self.array_unstagger(self['Q_SQ'], axis=-3)
+
+        self._interp_heights(src)
 
 
 class QVAPOR(WRFHeights):
@@ -1760,60 +1612,11 @@ class QVAPOR(WRFHeights):
     Compute water vapor mixing ration (QVAPOR) in kg/kg at desired hub-heights
     """
     MIN_HEIGHT = 2
-
-    def _get_Q2(self):
-        """
-        Extract 10m water vapor mixing ration in kg/kg
-        """
-        if 2 in self.heights:
-            Q2 = self['Q2']
-            if len(Q2.shape) == 2:
-                Q2 = np.expand_dims(Q2, axis=0)
-
-            self.arr = Q2
-
-    def _interp_QVAPOR(self):
-        """
-        Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
-        """
-        heights = self.interp_heights.copy()
-        # Extract QVAPOR
-        Q_h = self['QVAPOR']
-
-        # Check for levels outisde of h_array value range
-        sub_heights = self.sub_heights.copy()
-        if sub_heights:
-            try:
-                Q2 = self['Q2']
-            except Exception as ex:
-                msg = ('2m QVAPOR (Q2) is required to interpolate'
-                       'below minumum height level {}'.format(self._min_h))
-                logger.error(msg)
-                raise ValueError(msg) from ex
-
-            for h in sub_heights:
-                heights.remove(h)
-
-            # Add in lowest valid height level
-            heights = [self._min_h, ] + heights
-            # Interpolate to valid height levels
-            Q_h = self.interp3D(Q_h, self.height_arr, heights)
-
-            Q_sub_heights = self.two_point_interp([Q2, Q_h[0]],
-                                                  [0., heights[0]],
-                                                  sub_heights)
-            del Q2
-
-            self.arr = (Q_sub_heights, Q_h[1:])
-            del Q_sub_heights
-            del Q_h
-            gc.collect()
-        else:
-            self.arr = self.interp3D(Q_h, self.height_arr, heights)
+    MIN_HEIGHT_VAR = "Q2"
 
     def calc(self):
         """
         Calculate water vapor mixing ration in kg/kg at desired hub-heights (m)
         """
-        self._get_Q2()
-        self._interp_QVAPOR()
+        self._get_min_height_arr()
+        self._interp_heights(self['QVAPOR'])
