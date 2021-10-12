@@ -27,6 +27,27 @@ from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
 
 logger = logging.getLogger(__name__)
 
+TIMES_ATTRS = {'name': 'times',
+               'dimensions': ['time', 'datelength'],
+               'dtype': 'S1',
+               'long_name': 'Date-Time stamp',
+               'units': 'none',
+               'range_after_scale_and_offset': None}
+
+LAT_ATTRS = {'name': 'latitude',
+             'dimensions': ['time', 'south_north', 'west_east'],
+             'dtype': 'float32',
+             'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
+             'units': 'degree_north',
+             'range_after_scale_and_offset': None}
+
+LON_ATTRS = {'name': 'longitude',
+             'dimensions': ['time', 'south_north', 'west_east'],
+             'dtype': 'float32',
+             'long_name': 'LONGITUDE, WEST IS NEGATIVE',
+             'units': 'degree_east',
+             'range_after_scale_and_offset': None}
+
 
 class WRFtoWTK:
     """
@@ -464,7 +485,7 @@ class WRFtoWTK:
 
         return attrs
 
-    def create_variable(self, var, data, heights=None):
+    def create_variable(self, var, data, heights=None, attrs=None):
         """
         Process netCDF4 variable, add attributes, and save data
 
@@ -479,7 +500,9 @@ class WRFtoWTK:
         heights: int
             Hub-heights, default is None
         """
-        attrs = self.wtk_var_attrs.loc[var].copy()
+        if attrs is None:
+            attrs = self.wtk_var_attrs.loc[var].copy()
+
         var_range = attrs.loc['range_after_scale_and_offset']
         if var_range:
             attrs = self.check_range(var, data, attrs)
@@ -528,6 +551,39 @@ class WRFtoWTK:
         except Exception:
             self.logger.exception('Error processing {} variable'
                                   .format(wrf_variable))
+            raise
+
+    def _process_time(self):
+        """
+        Tranfer timestep variable to WTK .nc
+        """
+        try:
+            wrf_time = self._wrf_nc.get_time(time_format=self._time_format)
+
+            self.create_variable('times', wrf_time, attrs=TIMES_ATTRS)
+            del wrf_time
+            self.logger.info('Time variable processed')
+        except Exception:
+            self.logger.exception('Error processing times variable')
+            raise
+
+    def _process_lat_lon(self):
+        """
+        Tranfer latitude variable to WTK .nc
+        """
+        try:
+            lat, lon = self._wrf_nc._get_lat_lon(lat_lon=self._lat_lon)
+
+            self.create_variable('latitude', lat, attrs=LAT_ATTRS)
+            del lat
+            self.logger.info('latitude variable processed')
+
+            self.create_variable('longitude', lon, attrs=LON_ATTRS)
+            del lat
+            self.logger.info('longitude variable processed')
+        except Exception:
+            self.logger.exception('Error processing latitude and longitude '
+                                  'variables')
             raise
 
     def _process_pressure(self):
@@ -622,20 +678,6 @@ class WRFtoWTK:
         except Exception:
             msg = 'Error processing virtual potential temperature variables'
             self.logger.exception(msg)
-            raise
-
-    def _process_time(self):
-        """
-        Tranfer timestep variable to WTK .nc
-        """
-        try:
-            wrf_time = self._wrf_nc.get_time(time_format=self._time_format)
-
-            self.create_variable('times', wrf_time)
-            del wrf_time
-            self.logger.info('Time variable processed')
-        except Exception:
-            self.logger.exception('Error processing times variable')
             raise
 
     def _process_wind(self):
@@ -871,7 +913,6 @@ class WRFtoWTK:
             List of variable dimensions
         """
         process_funcs = {
-            'times': self._process_time,
             'precip': self._process_precipitation,
             'rh': self._process_relative_humidity,
         }
@@ -881,6 +922,8 @@ class WRFtoWTK:
                          .format(self._file_name))
 
         self._process_dimensions(dims=dims)
+        self._process_time()
+        self._process_lat_lon()
 
         vars_to_process = self._process_height_vars()
 

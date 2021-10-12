@@ -151,22 +151,25 @@ class WRF:
         lon : ndarray
             Array of longitudes
         """
-        lat = None
-        for var in self.variables:
-            if 'lat' in var.lower():
-                lat = self[var]
-                break
-
-        if lat is None:
-            raise ValueError("Latitude not in {:}".format(self._file_name))
-
-        lon = None
-        for var in self.variables:
-            if 'lon' in var.lower():
-                lon = self[var]
-                break
+        if 'XLAT' in self:
+            lat = self['XLAT']
+        elif 'latitude' in self:
+            lat = self['latitude']
         else:
-            raise ValueError("Longitude not in {:}".format(self._file_name))
+            msg = ('Could not find "XLAT" or "latitude" in {}: {}'
+                   .format(self, self.variables))
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        if 'XLONG' in self:
+            lon = self['XLONG']
+        elif 'longitude' in self:
+            lon = self['longitude']
+        else:
+            msg = ('Could not find "XLONG" or "longitude" in {}: {}'
+                   .format(self, self.variables))
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         return lat, lon
 
@@ -450,6 +453,44 @@ class WRF:
 
         return self._calc_height(phb, hgt, ph)
 
+    def _get_lat_lon(self, lat_lon=None):
+        """
+        Extract lat and lon arrays, either from the given .nc file, or the
+        WRF output .nc
+
+        Parameters
+        ----------
+        lat_lon : str, optional
+            Path to .nc file with lat, lon and HGT arrays,
+            by default None
+
+        Returns
+        -------
+        lat : ndarray
+            2D array of latitudes
+        lon : ndarray
+            2D array of longitude
+        """
+        try:
+            lat, lon = self.get_lat_lon
+        except ValueError as ex:
+            if lat_lon is not None:
+                msg = ("XLAT and XLON should be included in the WRF output "
+                       "files.'lat_lon' will be removed in future releases, "
+                       "please add XLAT and XLON to your future WRF "
+                       "namelists.")
+                logger.warning(msg)
+                warn(msg, DeprecationWarning)
+                with WRF(lat_lon) as wrf_data:
+                    lat, lon = wrf_data.get_lat_lon
+            else:
+                msg = ('"XLAT" and "XLON" are needed to rotate U and V from '
+                       'the WRF grid to align with the lat/lon grid!')
+                logger.error(msg)
+                raise RuntimeError(msg) from ex
+
+        return lat, lon
+
     def check_variables(self, check_vars=None, hgt_in=None):
         """
         Check variables against check_vars
@@ -628,14 +669,11 @@ class WRFLatLons(WRF):
         for v in self._dataset.variables:
             dims = False
             v_name = v.lower()
-            lat_lon_check = 'lat' in v_name or 'lon' in v_name
-            if lat_lon_check and v_name.startswith(('x', 'l')):
-                if '_' in v_name:
-                    if v_name.endswith('m'):
-                        variables[v] = v.split('_')[0]
-                else:
-                    variables[v] = v
-
+            if 'lat' in v_name and v_name.startswith(('x', 'l')):
+                variables[v] = 'XLAT'
+                dims = True
+            elif 'lon' in v_name and v_name.startswith(('x', 'l')):
+                variables[v] = 'XLONG'
                 dims = True
             elif v in ['Z0', 'HGT']:
                 variables[v] = v
@@ -1445,44 +1483,6 @@ class WindSpeedDir(WRFHeights):
             cone = np.sin(np.radians(np.abs(true_lat1)))
 
         return cone
-
-    def _get_lat_lon(self, lat_lon=None):
-        """
-        Extract lat and lon arrays, either from the given .nc file, or the
-        WRF output .nc
-
-        Parameters
-        ----------
-        lat_lon : str, optional
-            Path to .nc file with lat, lon and HGT arrays,
-            by default None
-
-        Returns
-        -------
-        lat : ndarray
-            2D array of latitudes
-        lon : ndarray
-            2D array of longitude
-        """
-        try:
-            lat, lon = self.get_lat_lon
-        except ValueError as ex:
-            if lat_lon is not None:
-                msg = ("XLAT and XLON should be included in the WRF output "
-                       "files.'lat_lon' will be removed in future releases, "
-                       "please add XLAT and XLON to your future WRF "
-                       "namelists.")
-                logger.warning(msg)
-                warn(msg, DeprecationWarning)
-                with WRF(lat_lon) as wrf_data:
-                    lat, lon = wrf_data.get_lat_lon
-            else:
-                msg = ('"XLAT" and "XLON" are needed to rotate U and V from '
-                       'the WRF grid to align with the lat/lon grid!')
-                logger.error(msg)
-                raise RuntimeError(msg) from ex
-
-        return lat, lon
 
     def uv_rotated(self, U, V):
         """

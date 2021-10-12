@@ -225,8 +225,6 @@ WRF post-processing is a two step process:
   Options:
     -h5, --h5_path PATH         Path at which to create .h5 file  [required]
     -meta, --meta_path PATH     Path to .csv meta data file  [required]
-    -ll, --lat_lon_path PATH    Path to .nc file containing lat_lon arrays
-                                [required]
     -vap, --var_attr_path PATH  Path to json file with variable meta data:
                                 (name, dtype, scale_factor, units) This file
                                 defines which variables to transfer to .h5 file
@@ -246,7 +244,9 @@ WRF post-processing is a two step process:
   Options:
     -tf, --time_format TEXT  datetime timestamp format  [default:
                             %Y-%m-%d_%H_%M_%S]
-
+    -ll, --lat_lon_path PATH    Path to .nc file containing lat_lon arrays,
+                                required if latitude and longitude are not in
+                                the WTK .nc files
     -spt, --spinup_time INT  hours of spin up time
     --version TEXT           Version number, added as file attribute  [default:
                             v1.0.0]
@@ -274,12 +274,14 @@ WRF post-processing is a two step process:
   * mask (required, indicates sites to transfer to .h5, typically all sites
     within the exclusive economic zone EEZ)
 
-- ``lat_lon_path`` points to the file created in (1)
 - ``var_attr_path`` is a .json file containing the variables to post-process
   and their attributes. If not supplied the default variables will be
   post-processed. These are stored in ``wtk.variable_attributes.H5_VARS``.
 - ``time_format`` should match the format of the timestamp used in the WTK .nc
   file names.
+- ``lat_lon_path`` points to the file created in (1), only needed for older runs
+  that did not pass 'latitude' and 'longitude' through to WTK .nc files,
+  this is not recommended and will be deprecated in the future!
 - ``spinup_time`` is the number of hours of spinup time to drop from the
   beginning of each model directory (typically monthly runs). It is assumed
   that during this time the WRF model is equilibrating and the results are

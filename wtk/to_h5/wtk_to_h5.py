@@ -8,6 +8,7 @@ import pandas as pd
 import time
 
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
+from wtk.variable_attributes import load_h5_attrs
 from wtk.utilities import get_wtk_files, get_file_times
 
 logger = logging.getLogger(__name__)
@@ -19,7 +20,8 @@ class WTKtoH5(BaseToH5):
     for a single year
     """
     def process_dir(self, nc_dir, merge_months=False, spinup_time=24,
-                    time_format='%Y-%m-%d_%H_%M_%S', max_workers=None):
+                    time_format='%Y-%m-%d_%H_%M_%S', max_workers=None,
+                    coords_atol=1e-6, lat_lon_path=None):
         """
         Extract .nc files from directory and load into .h5 file
 
@@ -38,6 +40,12 @@ class WTKtoH5(BaseToH5):
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         """
         dir_name = os.path.basename(nc_dir)
         logger.info('- Processing {}'.format(dir_name))
@@ -47,12 +55,14 @@ class WTKtoH5(BaseToH5):
             status = self.status
             logger.info('\t- Processing {}'.format(var))
             status = DirToH5.run(self._h5_path, nc_dir, var_attrs,
-                                 self.mask, status,
+                                 self.coordinates, self.mask, status,
                                  merge_months=merge_months,
                                  flatten_order=self._flatten_order,
                                  spinup_time=spinup_time,
                                  time_format=time_format,
-                                 max_workers=max_workers)
+                                 max_workers=max_workers,
+                                 coords_atol=coords_atol,
+                                 lat_lon_path=lat_lon_path)
             tvt = (time.time() - tv) / 60
             logger.debug('\t- {} processed in {:.4f} minutes'
                          .format(var, tvt))
@@ -63,7 +73,8 @@ class WTKtoH5(BaseToH5):
 
     def to_h5(self, wtk_root, merge_months=False, max_workers=None,
               clobber=False, version='v1.0.0', spinup_time=24,
-              time_format='%Y-%m-%d_%H_%M_%S',):
+              time_format='%Y-%m-%d_%H_%M_%S', coords_atol=1e-6,
+              lat_lon_path=None):
         """
         Process .nc files into .h5
 
@@ -86,6 +97,12 @@ class WTKtoH5(BaseToH5):
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         """
         self.create_h5(version=version, clobber=clobber)
 
@@ -97,7 +114,9 @@ class WTKtoH5(BaseToH5):
                                  merge_months=merge_months,
                                  max_workers=max_workers,
                                  spinup_time=spinup_time,
-                                 time_format=time_format)
+                                 time_format=time_format,
+                                 coords_atol=coords_atol,
+                                 lat_lon_path=lat_lon_path)
             except Exception:
                 logger.exception('- Error processing {}'
                                  .format(month))
@@ -106,10 +125,11 @@ class WTKtoH5(BaseToH5):
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path, lat_lon_path, wtk_root,
+    def run(cls, h5_path, meta_path, wtk_root,
             year=None, dt='h', var_attr_path=None, process_dir=None,
             flatten_order='F', version='v1.0.0', spinup_time=24,
-            time_format='%Y-%m-%d_%H_%M_%S', merge_months=False,
+            time_format='%Y-%m-%d_%H_%M_%S', coords_atol=1e-6,
+            lat_lon_path=None, merge_months=False,
             max_workers=None, clobber=False):
         """
         Create annual WTK .h5 file
@@ -120,8 +140,6 @@ class WTKtoH5(BaseToH5):
             Path to .h5 file
         meta_path : str
             Path to WTK meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing WTK lat and lon arrays
         wtk_root : str
             Path to wtk root directory containing year-month sub-directories
         year : int, optional
@@ -148,6 +166,12 @@ class WTKtoH5(BaseToH5):
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         merge_months : bool, optional
             If True, merge duplicate files using a weighted average across seam
             If False, retain files at the end of each run, by default False
@@ -159,13 +183,14 @@ class WTKtoH5(BaseToH5):
         """
         logger.info('Processing {} to {}:'
                     .format(wtk_root, h5_path))
-        yeartoH5 = cls(h5_path, meta_path, lat_lon_path, year=year,
+        yeartoH5 = cls(h5_path, meta_path, year=year,
                        var_attr_path=var_attr_path, dt=dt,
                        process_dir=process_dir, flatten_order=flatten_order)
 
         ts = time.time()
         yeartoH5.to_h5(wtk_root, version=version, spinup_time=spinup_time,
-                       time_format=time_format, merge_months=merge_months,
+                       time_format=time_format, coords_atol=coords_atol,
+                       lat_lon_path=lat_lon_path, merge_months=merge_months,
                        max_workers=max_workers, clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
@@ -175,7 +200,7 @@ class NCtoH5(WTKtoH5):
     """
     Class to handle the extraction of WTK .nc data into time-series .h5 format
     """
-    def __init__(self, h5_path, meta_path, lat_lon_path, nc_dir, t_extent=None,
+    def __init__(self, h5_path, meta_path, nc_dir, t_extent=None,
                  month=None, spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S',
                  var_attr_path=None, process_dir=None, flatten_order='F'):
         """
@@ -185,8 +210,6 @@ class NCtoH5(WTKtoH5):
             Path to .h5 file
         meta_path : str
             Path to WTK meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing WTK lat and lon arrays
         nc_dir : str
             Path to directory contaiing .nc files to process
         t_extent : tuple, optional
@@ -213,7 +236,7 @@ class NCtoH5(WTKtoH5):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        self._meta, self._mask = self.extract_meta(lat_lon_path, meta_path,
+        self._meta, self._mask = self.extract_meta(meta_path,
                                                    flatten_order=flatten_order)
         if process_dir is not None:
             self._final_path = h5_path
@@ -226,13 +249,17 @@ class NCtoH5(WTKtoH5):
         self._process_dir = process_dir
         self._flatten_order = flatten_order
 
-        self._time_index = self.create_time_index(nc_dir, t_extent=t_extent,
+        self._time_index = self.create_time_index(nc_dir,
+                                                  t_extent=t_extent,
                                                   month=month,
                                                   spinup_time=spinup_time,
                                                   time_format=time_format)
         self._nc_dir = nc_dir
         self._time_format = time_format
-        self._var_attrs = self._load_var_attrs(var_attr_path)
+        self._var_attrs = load_h5_attrs(json_path=var_attr_path,
+                                        defaults=self.DEFAULT_ATTRS,
+                                        generator=self.DEFAULT_GENERATOR)
+        self._flatten_order = flatten_order
 
     @staticmethod
     def create_time_index(nc_dir, t_extent=None, month=None, spinup_time=24,
@@ -299,7 +326,8 @@ class NCtoH5(WTKtoH5):
 
         return time_index
 
-    def to_h5(self, max_workers=None, clobber=False, version='v1.0.0'):
+    def to_h5(self, max_workers=None, clobber=False, version='v1.0.0',
+              coords_atol=1e-6, lat_lon_path=None):
         """
         Process .nc files into .h5
 
@@ -312,6 +340,12 @@ class NCtoH5(WTKtoH5):
             Delete file if it exists and re-create, by default False
         version : str, optional
             Global version attribute, by default 'v1.0.0'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         """
         self.create_h5(version=version, clobber=clobber)
 
@@ -320,7 +354,9 @@ class NCtoH5(WTKtoH5):
                              time_format=self._time_format,
                              merge_months=False,
                              spinup_time=None,
-                             max_workers=max_workers)
+                             max_workers=max_workers,
+                             coords_atol=coords_atol,
+                             lat_lon_path=lat_lon_path)
         except Exception:
             logger.exception('- Error processing {}'
                              .format(self._nc_dir))
@@ -329,10 +365,11 @@ class NCtoH5(WTKtoH5):
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path, lat_lon_path, nc_dir,
+    def run(cls, h5_path, meta_path, nc_dir,
             t_extent=None, month=None, var_attr_path=None, process_dir=None,
             flatten_order='F', version='v1.0.0', spinup_time=24,
-            time_format='%Y-%m-%d_%H_%M_%S', max_workers=None, clobber=False):
+            time_format='%Y-%m-%d_%H_%M_%S', coords_atol=1e-6,
+            lat_lon_path=None, max_workers=None, clobber=False):
         """
         Create WTK .h5 file from given directory
 
@@ -342,8 +379,6 @@ class NCtoH5(WTKtoH5):
             Path to .h5 file
         meta_path : str
             Path to WTK meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing WTK lat and lon arrays
         nc_dir : str
             Path to directory contaiing .nc files to process
         t_extent : tuple, optional
@@ -371,6 +406,12 @@ class NCtoH5(WTKtoH5):
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -386,7 +427,8 @@ class NCtoH5(WTKtoH5):
 
         ts = time.time()
         toH5.to_h5(version=version, max_workers=max_workers,
-                   clobber=clobber)
+                   clobber=clobber, coords_atol=coords_atol,
+                   lat_lon_path=lat_lon_path)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
 
@@ -396,9 +438,8 @@ class HubHeighttoH5(WTKtoH5):
     Extract WTK 5min .nc files to multiple reV time-series .h5 files
     """
 
-    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
-                 var_attr_path=None, dt='5min', process_dir=None,
-                 flatten_order='F'):
+    def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
+                 dt='5min', process_dir=None, flatten_order='F'):
         """
         Parameters
         ----------
@@ -426,7 +467,7 @@ class HubHeighttoH5(WTKtoH5):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        super().__init__(h5_path, meta_path, lat_lon_path, year=year,
+        super().__init__(h5_path, meta_path, year=year,
                          var_attr_path=var_attr_path, dt=dt,
                          process_dir=process_dir, flatten_order=flatten_order)
         self._get_file_vars()
@@ -465,10 +506,11 @@ class HubHeighttoH5(WTKtoH5):
         self._var_attrs = self._var_attrs.loc[mask]
 
     @classmethod
-    def run(cls, h5_path, meta_path, lat_lon_path, wtk_root,
+    def run(cls, h5_path, meta_path, wtk_root,
             year=None, dt='5min', var_attr_path=None, process_dir=None,
             flatten_order='F', version='v1.0.0', spinup_time=24,
-            time_format='%Y-%m-%d_%H_%M_%S', merge_months=True,
+            time_format='%Y-%m-%d_%H_%M_%S', coords_atol=1e-6,
+            lat_lon_path=None, merge_months=True,
             max_workers=None, clobber=False):
         """
         Create annual WTK .h5 file
@@ -507,6 +549,12 @@ class HubHeighttoH5(WTKtoH5):
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         merge_months : bool, optional
             If True, merge duplicate files using a weighted average across seam
             If False, retain files at the end of each run, by default True
@@ -516,8 +564,7 @@ class HubHeighttoH5(WTKtoH5):
         clobber : bool, optional
             Delete file if it exists and re-create, by default False
         """
-        super(HubHeighttoH5, cls).run(h5_path, meta_path, lat_lon_path,
-                                      wtk_root,
+        super(HubHeighttoH5, cls).run(h5_path, meta_path, wtk_root,
                                       year=year, dt=dt,
                                       var_attr_path=var_attr_path,
                                       process_dir=process_dir,
@@ -525,6 +572,8 @@ class HubHeighttoH5(WTKtoH5):
                                       version=version,
                                       spinup_time=spinup_time,
                                       time_format=time_format,
+                                      coords_atol=coords_atol,
+                                      lat_lon_path=lat_lon_path,
                                       merge_months=merge_months,
                                       max_workers=max_workers,
                                       clobber=clobber)

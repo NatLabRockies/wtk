@@ -33,9 +33,8 @@ class BaseToH5(ABC):
     DEFAULT_ATTRS = H5_VARS
     DEFAULT_GENERATOR = generate_h5_attrs
 
-    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
-                 var_attr_path=None, dt='h', process_dir=None,
-                 flatten_order='F'):
+    def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
+                 dt='h', process_dir=None, flatten_order='F'):
         """
         Parameters
         ----------
@@ -43,8 +42,6 @@ class BaseToH5(ABC):
             Path to .h5 file
         meta_path : str
             Path to WTK meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing WTK lat and lon arrays
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -63,7 +60,7 @@ class BaseToH5(ABC):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        self._meta, self._mask = self.extract_meta(lat_lon_path, meta_path,
+        self._meta, self._mask = self.extract_meta(meta_path,
                                                    flatten_order=flatten_order)
         if process_dir is not None:
             self._final_path = h5_path
@@ -74,8 +71,8 @@ class BaseToH5(ABC):
             self._h5_path = h5_path
 
         self._process_dir = process_dir
-        year = self._parse_year(os.path.basename(h5_path), year=year)
-        self._time_index = self._create_time_index(year, dt=dt)
+        self._year = self._parse_year(os.path.basename(h5_path), year=year)
+        self._time_index = self._create_time_index(self._year, dt=dt)
         self._var_attrs = load_h5_attrs(json_path=var_attr_path,
                                         defaults=self.DEFAULT_ATTRS,
                                         generator=self.DEFAULT_GENERATOR)
@@ -181,52 +178,42 @@ class BaseToH5(ABC):
         status_path = self._h5_path.replace('.h5', '_status.csv')
         status.to_csv(status_path)
 
-    @staticmethod
-    def extract_lat_lon(lat_lon_path, flatten_order='F'):
-        """
-        Extract, flatten, and combine lat lon coordinates
-
-        Parameters
-        ----------
-        lat_lon_path : str
-            Path to .nc file containing lat and lon arrays
-        flatten_order : str
-            flatten order kwarg, default = 'F' (column major), 'C' is row major
-
-        Returns
-        -------
-        lat_lon : ndarray
-            2d array of lat lon coordinates
-        """
-        # Extract lat, lon from .nc file
-        with WRF(lat_lon_path) as wrf_data:
-            lat, lon = wrf_data.get_lat_lon
-
-        lat = lat.flatten(flatten_order)
-        lon = lon.flatten(flatten_order)
-        lat_lon = np.dstack((lat, lon))[0]
-
-        return lat_lon
-
     @classmethod
-    def extract_meta(cls, lat_lon_path, meta_path, flatten_order='F',
-                     rtol=1e-5):
+    def check_meta_coords(cls, meta_path, lat_lon_path, flatten_order='F',
+                          atol=1e-6):
         """
-        Confirms meta data (lat,lon) order is the same as WTK (lat, lon) order
-        Applies mask to (lat, lon) and elevation
+        Check meta coordinates against WRF lat, lon array, ensure coordinates
+        match and WRF variables are flattened using the proper order
 
         Parameters
         ----------
+        meta_coords : ndarray
+            (n, 2) array of (lat, lon) coordinates in h5 meta data
         lat_lon_path : str
             Path to .nc file containing lat and lon arrays
-        meta_path : str
-            Path to .csv with meta data (lat, lon, elev, offshore, mask)
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
-        rtol : float, optional
-            Relative threshold for comparing meta lat,lons and .nc lat,lons,
-            by default 1e-5
+        atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        """
+        meta, mask = cls.extract_meta(meta_path)
+        meta_coords = np.dstack((meta['latitude'], meta['longitude']))[0]
+        lat_lon = DirToH5.extract_lat_lon(lat_lon_path,
+                                          flatten_order=flatten_order)[mask]
+
+        DirToH5.check_coords(meta_coords, lat_lon, atol=atol)
+
+    @classmethod
+    def extract_meta(cls, meta_path):
+        """
+        Load meta data, mask and convert to records array for .h5 file
+
+        Parameters
+        ----------
+        meta_path : str
+            Path to .csv with meta data (lat, lon, elev, offshore, mask)
 
         Returns
         -------
@@ -235,10 +222,7 @@ class BaseToH5(ABC):
         mask : ndarray
             Boolean mask to apply to flattened .nc data
         """
-        lat_lon = cls.extract_lat_lon(lat_lon_path,
-                                      flatten_order=flatten_order)
-
-        # Extract meta data and mask
+        # pylint: disable=no-member
         meta = pd.read_csv(meta_path)
 
         if 'gid' in meta:
@@ -248,14 +232,6 @@ class BaseToH5(ABC):
             meta = meta.reset_index()
 
         mask = meta['mask'].values
-
-        if not np.allclose(lat_lon[mask],
-                           meta.loc[mask, ['latitude', 'longitude']].values,
-                           rtol=rtol, atol=0):
-            msg = ('.nc (lat, lon) and meta (lat, lon) do not match!')
-            logger.error(msg)
-            raise ValueError(msg)
-
         meta = meta[mask].drop(['gid', 'mask'], axis=1)
 
         return to_records_array(meta), mask
@@ -482,8 +458,9 @@ class DirToH5:
     Process directory of .nc files to .h5 file
     """
 
-    def __init__(self, h5_path, wtk_dir, var_attrs, mask, status,
-                 spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S'):
+    def __init__(self, h5_path, wtk_dir, var_attrs, meta_coords, mask, status,
+                 spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S',
+                 flatten_order='F', coords_atol=1e-6, lat_lon_path=None):
         """
         Parameters
         ----------
@@ -493,6 +470,8 @@ class DirToH5:
             year-month .nc directory to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
         mask : ndarray
             Boolean masks for wtk_region after flattening of wtk_variable
         status : pandas.DateFrame
@@ -502,6 +481,15 @@ class DirToH5:
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
         """
         self._h5_path = h5_path
         self._to_process = self._files_to_process(wtk_dir, status,
@@ -511,6 +499,10 @@ class DirToH5:
         self._var_attrs = var_attrs
         self._mask = mask
         self._status = status
+        self._flatten_order = flatten_order
+        self._check_meta_coords(meta_coords, coords_atol=coords_atol,
+                                lat_lon_path=lat_lon_path)
+
         month = os.path.basename(wtk_dir)
         logger.debug('\t - Processing {m}'.format(m=month))
 
@@ -590,6 +582,56 @@ class DirToH5:
             transfer_slice = None
 
         return merge_files, merge_slice, transfer_files, transfer_slice
+
+    @staticmethod
+    def extract_lat_lon(wtk_path, lat_lon_path=None, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        wtk_path : str
+            Path to WTK .nc file
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .nc file
+        with WRF(wtk_path) as wrf_data:
+            lat, lon = wrf_data._get_lat_lon(lat_lon=lat_lon_path)
+
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
+
+    @staticmethod
+    def check_coords(meta_coords, lat_lon, atol=1e-6):
+        """
+        Compare meta and WTK lat lon
+
+        Parameters
+        ----------
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
+        lat_lon : ndarray
+            (n, 2) array of flattened WTK (lat, lon) coordinates
+        atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        """
+        if not np.allclose(lat_lon, meta_coords, rtol=0, atol=atol):
+            msg = ('.nc (lat, lon) and meta (lat, lon) do not match!')
+            logger.error(msg)
+            raise ValueError(msg)
 
     @staticmethod
     def _extract_nc_var(nc_path, var, mask, scale, dtype, flatten_order='F'):
@@ -697,7 +739,29 @@ class DirToH5:
             logger.exception('Error extracting nc data for {:}'.format(var))
             raise
 
-    def merge(self, max_workers=None, flatten_order='F'):
+    def _check_meta_coords(self, meta_coords, coords_atol=1e-6,
+                           lat_lon_path=None):
+        """
+        Compare meta and wtk lat lons coordinates
+
+        Parameters
+        ----------
+        meta_coords : ndarray
+            (n, 2) coordinats from h5 meta data
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file with lat lon arrays, to be depricated,
+            by default None
+        """
+        wtk_nc = self._to_process[3][0]
+        lat_lon = self.extract_lat_lon(wtk_nc, lat_lon_path=lat_lon_path,
+                                       flatten_order=self._flatten_order)
+
+        self.check_coords(meta_coords, lat_lon[self._mask], atol=coords_atol)
+
+    def merge(self, max_workers=None):
         """
         Merge timesteps in .nc files with existing data in .h5 file
 
@@ -705,10 +769,7 @@ class DirToH5:
         ----------
         max_workers : int
             Number of workers to run in parallel, if None use number of
-            available cores, if one run in serial
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
+            available cores, if one run in serial'
         """
         var = self._var_attrs.name
         dtype = self._var_attrs['dtype']
@@ -719,7 +780,7 @@ class DirToH5:
             nc_data = self._extract_var_data(merge_files, var, self._mask,
                                              self._var_attrs['scale'],
                                              dtype, max_workers=max_workers,
-                                             flatten_order=flatten_order)
+                                             flatten_order=self._flatten_order)
             merge_size = merge_slice.stop - merge_slice.start
             if len(nc_data) != merge_size:
                 msg = ('nc data does not match number of timesteps to be '
@@ -736,7 +797,7 @@ class DirToH5:
                 merge_data = var_ts[merge_slice] * frac + nc_data * (1 - frac)
                 var_ts[merge_slice] = change_dtype(merge_data, dtype)
 
-    def transfer(self, max_workers=None, flatten_order='F'):
+    def transfer(self, max_workers=None):
         """
         Transfer timesteps in .nc files with to .h5 file
 
@@ -745,9 +806,6 @@ class DirToH5:
         max_workers : int
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         """
         var = self._var_attrs.name
         dtype = self._var_attrs['dtype']
@@ -759,7 +817,7 @@ class DirToH5:
                                              self._mask,
                                              self._var_attrs['scale'],
                                              dtype, max_workers=max_workers,
-                                             flatten_order=flatten_order)
+                                             flatten_order=self._flatten_order)
             transfer_size = transfer_slice.stop - transfer_slice.start
             if len(nc_data) != transfer_size:
                 msg = ('nc data does not match number of timesteps to be '
@@ -773,7 +831,7 @@ class DirToH5:
 
             self._status.iloc[transfer_slice] = True
 
-    def _run(self, merge_months=False, flatten_order='F', max_workers=None):
+    def _run(self, merge_months=False, max_workers=None):
         """
         Process .nc files in year-month directory to .h5
 
@@ -782,9 +840,6 @@ class DirToH5:
         merge_months : bool, optional
             If True, merge duplicate files using a weighted average across seam
             If False, retain files at the end of each run, by default False
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -793,12 +848,11 @@ class DirToH5:
             ts = time.time()
             # Merge duplicate files at seam
             if merge_months:
-                self.merge(max_workers=max_workers,
-                           flatten_order=flatten_order)
+                self.merge(max_workers=max_workers)
                 log_mem(logger)
 
             # Transfer new data
-            self.transfer(max_workers=max_workers, flatten_order=flatten_order)
+            self.transfer(max_workers=max_workers)
             log_mem(logger)
 
             tt = (time.time() - ts) / 3600
@@ -809,9 +863,10 @@ class DirToH5:
             raise
 
     @classmethod
-    def run(cls, h5_path, wtk_dir, var_attrs, mask, status,
+    def run(cls, h5_path, wtk_dir, var_attrs, meta_coords, mask, status,
             spinup_time=24, time_format='%Y-%m-%d_%H_%M_%S',
-            merge_months=False, max_workers=None, flatten_order='F'):
+            flatten_order='F', coords_atol=1e-6, lat_lon_path=None,
+            merge_months=False, max_workers=None):
         """
         Process .nc files in year-month directory to .h5
 
@@ -834,12 +889,18 @@ class DirToH5:
         time_format : str, optional
             Time format in .nc filenames to parse out,
             by default '%Y-%m-%d_%H_%M_%S'
-        merge_months : bool, optional
-            If True, merge duplicate files using a weighted average across seam
-            If False, retain files at the end of each run, by default False
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        lat_lon_path : str, optional
+            Path to optional .nc file containing lat and lon arrays,
+            being depricated, by default None
+        merge_months : bool, optional
+            If True, merge duplicate files using a weighted average across seam
+            If False, retain files at the end of each run, by default False
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -849,10 +910,10 @@ class DirToH5:
         _status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        dir_to_h5 = cls(h5_path, wtk_dir, var_attrs, mask,
+        dir_to_h5 = cls(h5_path, wtk_dir, var_attrs, meta_coords, mask,
                         status, spinup_time=spinup_time,
-                        time_format=time_format)
-        dir_to_h5._run(merge_months=merge_months, max_workers=max_workers,
-                       flatten_order=flatten_order)
+                        time_format=time_format, flatten_order=flatten_order,
+                        coords_atol=coords_atol, lat_lon_path=lat_lon_path)
+        dir_to_h5._run(merge_months=merge_months, max_workers=max_workers)
 
         return dir_to_h5._status

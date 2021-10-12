@@ -30,12 +30,6 @@ WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                             'range_after_scale_and_offset': [150.0, 350.0],
                             'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
                                         160, 180, 200]},
-            'times': {'name': 'times',
-                      'dimensions': ['time', 'datelength'],
-                      'dtype': 'S1',
-                      'long_name': 'Date-Time stamp',
-                      'units': 'none',
-                      'range_after_scale_and_offset': None},
             'wind_dir': {'name': 'winddirection_',
                          'dimensions': ['time', 'south_north', 'west_east'],
                          'dtype': 'int16',
@@ -412,6 +406,13 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
             warn("'names' has been renamed 'name' please update future wtk "
                  "variable attribute files", DeprecationWarning)
             wtk_attrs = wtk_attrs.rename(columns={'names': 'name'})
+
+    if 'times' in wtk_attrs:
+        msg = ("'times' is now a required variable along with XLAT and XLONG, "
+               "please remove from future wtk attr jsons")
+        warn(msg, DeprecationWarning)
+
+        wtk_attrs = wtk_attrs.drop(labels='times')
 
     return wtk_attrs
 
