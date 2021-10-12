@@ -30,12 +30,12 @@ is for a single height above ground level (hub-height).
 WTK .h5 files
 +++++++++++++
 
-The final products of the ``wtk`` post-processing pipeline are ``reV`` compliant
-time-series formatted .h5 files. These files contain all of the desired
-variables in 2D time-series arrays with dimensions (time, site). The length
-of the time-series is typically a year or a month with the temporal resolution
-being either that of the WRF model or hourly. Each variable again represents a
-single height above ground level (hub-height).
+The final products of the ``wtk`` post-processing pipeline are ``reV``
+compliant time-series formatted .h5 files. These files contain all of the
+desired variables in 2D time-series arrays with dimensions (time, site). The
+length of the time-series is typically a year or a month with the temporal
+resolution being either that of the WRF model or hourly. Each variable again
+represents a single height above ground level (hub-height).
 
 Monthly and hourly .h5 files typically contain all of the post-processed
 variables. Annual .h5 files saved at 5min temporal resolution are most often
@@ -159,10 +159,11 @@ WRF post-processing is a two step process:
 
 - This file is used to generate the meta data table/mask used to create the
   .h5 file
-- If the WRF output files do not contain ``XLAT``, ``XLON``, or ``HGT`` this file
-  must be supplied during WRF post-processing
+- If the WRF output files do not contain ``XLAT``, ``XLON``, or ``HGT`` this
+  file must be supplied during WRF post-processing, this is not recommended and
+  will be deprecated in the future!
 
-2) Convert WRF outputs into WTK .nc files
+1) Convert WRF outputs into WTK .nc files
 
 .. code-block:: bash
 
