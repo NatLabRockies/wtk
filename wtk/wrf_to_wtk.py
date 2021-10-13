@@ -710,6 +710,38 @@ class WRFtoWTK:
             self.logger.exception(msg)
             raise
 
+    def _process_UV(self):
+        """
+        Compute and write U and V wind variables to WTK .nc
+        """
+        try:
+            heights = self.wtk_var_attrs.loc['U', 'heights']
+            heights = sorted([int(h) for h in heights])
+            # Process wind speed and direction variables
+            wind = WindSpeedDir(self._wrf_nc._dataset, heights,
+                                timestep=self._timestep,
+                                height_arr=self.wrf_heights,
+                                lat_lon=self._lat_lon)
+            wind.calc()
+            U, V = wind.uv_rotated(wind.U, wind.V)
+            if 'U' in self.wtk_vars:
+                self.create_variable('U', U, heights=heights)
+                self.logger.info('U variables processed')
+
+            del U
+
+            if 'V' in self.wtk_vars:
+                self.create_variable('V', V, heights=heights)
+                self.logger.info('V variables processed')
+
+            del V
+            gc.collect()
+        except Exception:
+            msg = ('Error processing wind speed and direction '
+                   'variables')
+            self.logger.exception(msg)
+            raise
+
     def _process_W(self):
         """
         Compute and write W (vertical wind vectorl) to WTK .nc
@@ -868,6 +900,12 @@ class WRFtoWTK:
         if np.any(np.in1d(['wind_dir', 'wind_speed'], self.wtk_vars)):
             self._process_wind()
             for v in ['wind_dir', 'wind_speed']:
+                if v in vars_to_process:
+                    vars_to_process.remove(v)
+
+        if np.any(np.in1d(['U', 'V'], self.wtk_vars)):
+            self._process_UV()
+            for v in ['U', 'V']:
                 if v in vars_to_process:
                     vars_to_process.remove(v)
 
