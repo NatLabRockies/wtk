@@ -163,7 +163,7 @@ WRF post-processing is a two step process:
   file must be supplied during WRF post-processing, this is not recommended and
   will be deprecated in the future!
 
-1) Convert WRF outputs into WTK .nc files
+2) Convert WRF outputs into WTK .nc files
 
 .. code-block:: bash
 
@@ -338,6 +338,14 @@ b) From multiple models / directories to create an annual time-series:
   data, i.e. << hourly resolution.
 - ``hub_height`` is typically supplied for high temporal resolution data to
   create manageably sized .h5 files for each hub-height
+
+Variable Attributes
+-------------------
+
+wrf-to-wtk
+++++++++++
+
+
 
 wtk CLI
 -------
