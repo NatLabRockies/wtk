@@ -585,7 +585,7 @@ class WRFtoWTK:
             self.logger.info('latitude variable processed')
 
             self.create_variable('longitude', lon, attrs=META_ATTRS.loc['lon'])
-            del lat
+            del lon
             self.logger.info('longitude variable processed')
         except Exception:
             self.logger.exception('Error processing latitude and longitude '
