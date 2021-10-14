@@ -27,26 +27,26 @@ from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
 
 logger = logging.getLogger(__name__)
 
-TIMES_ATTRS = {'name': 'times',
-               'dimensions': ['time', 'datelength'],
-               'dtype': 'S1',
-               'long_name': 'Date-Time stamp',
-               'units': 'none',
-               'range_after_scale_and_offset': None}
+TIMES_ATTRS = pd.Series({'name': 'times',
+                         'dimensions': ['time', 'datelength'],
+                         'dtype': 'S1',
+                         'long_name': 'Date-Time stamp',
+                         'units': 'none',
+                         'range_after_scale_and_offset': None})
 
-LAT_ATTRS = {'name': 'latitude',
-             'dimensions': ['time', 'south_north', 'west_east'],
-             'dtype': 'float32',
-             'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
-             'units': 'degree_north',
-             'range_after_scale_and_offset': None}
+LAT_ATTRS = pd.Series({'name': 'latitude',
+                       'dimensions': ['time', 'south_north', 'west_east'],
+                       'dtype': 'float32',
+                       'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
+                       'units': 'degree_north',
+                       'range_after_scale_and_offset': None})
 
-LON_ATTRS = {'name': 'longitude',
-             'dimensions': ['time', 'south_north', 'west_east'],
-             'dtype': 'float32',
-             'long_name': 'LONGITUDE, WEST IS NEGATIVE',
-             'units': 'degree_east',
-             'range_after_scale_and_offset': None}
+LON_ATTRS = pd.Series({'name': 'longitude',
+                       'dimensions': ['time', 'south_north', 'west_east'],
+                       'dtype': 'float32',
+                       'long_name': 'LONGITUDE, WEST IS NEGATIVE',
+                       'units': 'degree_east',
+                       'range_after_scale_and_offset': None})
 
 
 class WRFtoWTK:
