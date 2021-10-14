@@ -98,7 +98,7 @@ through:
     :header-rows: 1
 
     * - WTK Variable
-      - WRF Varible
+      - WRF Variable
     * - inversemoninobukhovlength_2m
       - RMOL
     * - surface_sea_temperature
@@ -122,7 +122,7 @@ pass-through variables:
     :header-rows: 1
 
     * - WTK Variable
-      - WRF Varible
+      - WRF Variable
       - Heights
     * - turbulent_kinetic_energy_*m
       - TKE
@@ -491,7 +491,7 @@ WTK .nc  to WTK .h5 format:
                  'units': 'm s-1'}}
 
 If a diffent set of variables or additional variables are desired a JSON file
-with the above format can be passed to ``convert-to-h5 `` through the
+with the above format can be passed to ``convert-to-h5`` through the
 ``--var_attr_path`` option. Below is an example of how to add additional
 variables and hub-heights to the default H5 variables shown above.
 
