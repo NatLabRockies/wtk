@@ -205,6 +205,8 @@ class BaseToH5(ABC):
 
         DirToH5.check_coords(meta_coords, lat_lon, atol=atol)
 
+        return meta, mask
+
     @classmethod
     def extract_meta(cls, meta_path):
         """
