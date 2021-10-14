@@ -159,7 +159,7 @@ class WRF:
             msg = ('Could not find "XLAT" or "latitude" in {}: {}'
                    .format(self, self.variables))
             logger.error(msg)
-            raise RuntimeError(msg)
+            raise ValueError(msg)
 
         if 'XLONG' in self:
             lon = self['XLONG']
@@ -169,7 +169,7 @@ class WRF:
             msg = ('Could not find "XLONG" or "longitude" in {}: {}'
                    .format(self, self.variables))
             logger.error(msg)
-            raise RuntimeError(msg)
+            raise ValueError(msg)
 
         return lat, lon
 
