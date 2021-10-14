@@ -228,7 +228,7 @@ class WRFtoWTK:
                 if h in h_vars:
                     wrf_vars.extend(h_vars[h])
         else:
-            msg = ("Variable {} is invalid, expecting on of {}"
+            msg = ("Variable {} is invalid, expecting one of {}"
                    .format(var, sorted(variable_map)))
             logger.error(msg)
             raise ValueError(msg)

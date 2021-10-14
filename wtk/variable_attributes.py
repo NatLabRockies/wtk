@@ -196,6 +196,8 @@ def generate_wtk_attrs(var_attrs):
     fill_value = wtk_var_attrs['dtype'].apply(fill_value)
     wtk_var_attrs[['missing_value', '_FillValue']] = fill_value
 
+    wtk_var_attrs = wtk_var_attrs.where(wtk_var_attrs.notnull(), None)
+
     return wtk_var_attrs
 
 
@@ -227,6 +229,8 @@ def generate_h5_attrs(var_attrs):
     cols = ['dtype', 'scale', 'units']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(h5_var_attrs.columns), msg
+
+    h5_var_attrs = h5_var_attrs.where(h5_var_attrs.notnull(), None)
 
     return h5_var_attrs
 
@@ -353,6 +357,8 @@ def generate_hrrr_attrs(var_attrs):
 
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(hrrr_var_attrs.columns), msg
+
+    hrrr_var_attrs = hrrr_var_attrs.where(hrrr_var_attrs.notnull(), None)
 
     return hrrr_var_attrs
 
