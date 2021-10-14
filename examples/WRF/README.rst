@@ -345,6 +345,210 @@ Variable Attributes
 wrf-to-wtk
 ++++++++++
 
+By default the following variables and hub-heights will be post-processed from
+WRF into WTK .nc format:
+
+.. code-block:: python
+
+  {'RMOL': {'name': 'inversemoninobukhovlength_2m',
+                     'dimensions': ['time', 'south_north', 'west_east'],
+                     'dtype': 'int16',
+                     'long_name': 'inverse monin obukhov length',
+                     'units': 'm-1',
+                     'range_after_scale_and_offset': [-10.0, 10.0]},
+   'pressure': {'name': 'pressure',
+                'dimensions': ['time', 'south_north', 'west_east'],
+                'dtype': 'int16',
+                'long_name': 'pressure at',
+                'units': 'Pa',
+                'range_after_scale_and_offset': [50000.0, 110000.0],
+                'heights': [0, 100, 200]},
+   'temperature': {'name': 'temperature',
+                   'dimensions': ['time', 'south_north', 'west_east'],
+                   'dtype': 'int16',
+                   'long_name': 'temperature at',
+                   'units': 'K',
+                   'range_after_scale_and_offset': [150.0, 350.0],
+                   'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
+                               160, 180, 200]},
+   'wind_dir': {'name': 'winddirection',
+                'dimensions': ['time', 'south_north', 'west_east'],
+                'dtype': 'int16',
+                'long_name': 'wind direction at',
+                'units': 'degree',
+                'range_after_scale_and_offset': [0, 360.0],
+                'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                            180, 200]},
+   'wind_speed': {'name': 'windspeed',
+                  'dimensions': ['time', 'south_north', 'west_east'],
+                  'dtype': 'int16',
+                  'long_name': 'wind speed at',
+                  'units': 'm s-1',
+                  'range_after_scale_and_offset': [0, 200.0],
+                  'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                              180, 200]},
+   'rh': {'name': 'relativehumidity_2m',
+          'dimensions': ['time', 'south_north', 'west_east'],
+          'dtype': 'int16',
+          'long_name': 'relative humidity',
+          'units': 'percent',
+          'range_after_scale_and_offset': [0.0, 100.0]}}
+
+If a diffent set of variables or additional variables are desired a JSON file
+with the above format can be passed to ``run-wrf-to-wtk`` through the
+``--var_attr_path`` option. Below is an example of how to add additional
+variables and hub-heights to the default WTK variables shown above.
+
+.. code-block:: python
+
+  import os
+  import wtk
+  from rex.utilities.utilities import write_json
+
+  # Define custom hub-heights
+  ws_h = [10, 20, 100, 200, 300, 500, 1000]
+  t_h = [2, 20, 100, 200, 300, 500, 1000]
+  p_h = [0, 100, 200, 500]
+
+  # Define additional variables to extract from WRF
+  new_vars = {'friction_velocity': {'heights': [2],
+                                    'dtype': 'uint16',
+                                    'scale': 10000.0,
+                                    'units': 'm s-1'},
+              'sensible_heat_flux': {'dtype': 'float32',
+                                     'scale': 1.0,
+                                     'units': 'W m-2'},
+              'latent_heat_flux': {'dtype': 'float32',
+                                   'scale': 1.0,
+                                   'units': 'W m-2'},
+              'skin_temperature': {'dtype': 'int16',
+                                   'units': 'C',
+                                   'scale': 100.0},
+              'boundary_layer_height': {'dtype': 'uint16',
+                                        'units': 'm',
+                                        'scale': 10.0},
+              'virtual_potential_temperature': {'dtype': 'int16',
+                                                'units': 'C',
+                                                'scale': 100.0,
+                                                'heights': t_h},
+               'U': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'},
+               'V': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'}}
+
+  # Load the default WTK variables and their attributes
+  wtk_vars = wtk.WTK_VARS.copy()
+  # Add new variables to the dictionary
+  wtk_vars.update(new_vars)
+  # Modify the hub-heights of the default variables
+  wtk_vars['pressure']['heights'] = p_h
+  wtk_vars['temperature']['heights'] = t_h
+  wtk_vars['wind_speed']['heights'] = ws_h
+  wtk_vars['wind_dir']['heights'] = ws_h
+
+  # Write to a .json file
+  out_path = os.path.join(os.getcwd(), 'wtk_test_attrs.json')
+  write_json(out_path, wtk_vars)
+
+wtk-to-h5
++++++++++
+
+By default the following variables and hub-heights will be post-processed from
+WTK .nc  to WTK .h5 format:
+
+.. code-block:: python
+
+  {'inversemoninobukhovlength': {'heights': [2],
+                                 'dtype': 'float32',
+                                 'scale': 1,
+                                 'units': 'm-1'},
+   'relativehumidity': {'heights': [2],
+                        'dtype': 'uint16',
+                        'scale': 100.0,
+                        'units': 'percent'},
+   'pressure': {'heights': [0, 100, 200],
+                'dtype': 'uint16',
+                'scale': 0.1,
+                'units': 'Pa'},
+   'temperature': {'heights': [2, 10, 20, 40, 60, 80, 100, 120,
+                               140, 160, 180, 200],
+                   'dtype': 'int16',
+                   'scale': 100.0,
+                   'units': 'C'},
+   'winddirection': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                                 140, 160, 180, 200],
+                     'dtype': 'uint16',
+                     'scale': 100.0,
+                     'units': 'degree from N'},
+   'windspeed': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                             140, 160, 180, 200],
+                 'dtype': 'uint16',
+                 'scale': 100.0,
+                 'units': 'm s-1'}}
+
+If a diffent set of variables or additional variables are desired a JSON file
+with the above format can be passed to ``convert-to-h5 `` through the
+``--var_attr_path`` option. Below is an example of how to add additional
+variables and hub-heights to the default H5 variables shown above.
+
+.. code-block:: python
+
+  import os
+  import wtk
+  from rex.utilities.utilities import write_json
+
+  # Define custom hub-heights
+  ws_h = [10, 20, 100, 200, 300, 500, 1000]
+  t_h = [2, 20, 100, 200, 300, 500, 1000]
+  p_h = [0, 100, 200, 500]
+
+  # Define additional variables to convert from .nc to .h5 format
+  new_vars = {'friction_velocity': {'heights': [2],
+                                    'dtype': 'uint16',
+                                    'scale': 10000.0,
+                                    'units': 'm s-1'},
+              'sensible_heat_flux': {'dtype': 'float32',
+                                     'scale': 1.0,
+                                     'units': 'W m-2'},
+              'latent_heat_flux': {'dtype': 'float32',
+                                   'scale': 1.0,
+                                   'units': 'W m-2'},
+              'skin_temperature': {'dtype': 'int16',
+                                   'units': 'C',
+                                   'scale': 100.0},
+              'boundary_layer_height': {'dtype': 'uint16',
+                                        'units': 'm',
+                                        'scale': 10.0},
+              'virtual_potential_temperature': {'dtype': 'int16',
+                                                'units': 'C',
+                                                'scale': 100.0,
+                                                'heights': t_h},
+               'U': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'},
+               'V': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'}}
+
+  # Load the default H5 variables and their attributes
+  h5_vars = wtk.H5_VARS.copy()
+  # Add new variables to the dictionary
+  h5_vars.update(new_vars)
+  # Modify the hub-heights of the default variables
+  h5_vars['pressure']['heights'] = p_h
+  h5_vars['temperature']['heights'] = t_h
+  h5_vars['windspeed']['heights'] = ws_h
+  h5_vars['winddirection']['heights'] = ws_h
+
+  # Write to a .json file
+  out_path = os.path.join(os.getcwd(), 'h5_test_attrs.json')
+  write_json(out_path, h5_vars)
 
 
 wtk CLI
