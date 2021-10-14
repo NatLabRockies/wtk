@@ -225,6 +225,7 @@ class WRF:
         Psfc = self['PSFC']
 
         rh = self.relative_humid(Q2, T2, Psfc)
+
         return rh
 
     @property
@@ -412,6 +413,34 @@ class WRF:
         # Gravity (m/s^2)
         return (ph + phb) / 9.81 - hgt
 
+    def unstagger_var(self, var):
+        """
+        Extract and unstagger WRF variable values
+
+        Parameters
+        ----------
+        var : str
+            Name of variable to be unstaggered
+
+        Returns
+        -------
+        ndarray
+            Unstaggered array of variable values.
+        """
+
+        # Import Variable values from nc database instance
+        array_in = self[var]
+
+        # Determine axis to unstagger
+        if "U" in var:
+            axis = -1
+        elif "V" in var:
+            axis = -2
+        else:  # PH, PHB, and W are staggered in the "z" direction
+            axis = -3
+
+        return self.array_unstagger(array_in, axis)
+
     def calc_height(self, hgt_in=None):
         """
         Calculate height from the ground
@@ -428,9 +457,9 @@ class WRF:
             4D array of heights above ground
         """
         # Base-state Geopotential(m^2/s^2)
-        phb = self.array_unstagger(self['PHB'], axis=-3)
+        phb = self.unstagger_var('PHB')
         # Perturbation Geopotential (m^2/s^2)
-        ph = self.array_unstagger(self['PH'], axis=-3)
+        ph = self.unstagger_var('PH')
         # Terrain Height (m)
         if 'HGT' in self:
             hgt = self['HGT']
@@ -973,7 +1002,9 @@ class WRFHeights(WRF):
         out_array : ndarray
             Array of interpolated values.
         """
-        msg = 'Input arrays must be the same shape'
+        msg = ('Input arrays must be the same shape.'
+               '\nvar_array: {}\nh_array: {}'
+               .format(var_array.shape, h_array.shape))
         assert var_array.shape == h_array.shape, msg
 
         h_min = h_array.min()
@@ -1051,34 +1082,6 @@ class WRFHeights(WRF):
 
         # Interpolate to prescribed levels
         return cls._expand_dims(np.array([m * h + b for h in heights]))
-
-    def unstagger_var(self, var):
-        """
-        Extract and unstagger WRF variable values
-
-        Parameters
-        ----------
-        var : str
-            Name of variable to be unstaggered
-
-        Returns
-        -------
-        ndarray
-            Unstaggered array of variable values.
-        """
-
-        # Import Variable values from nc database instance
-        array_in = self[var]
-
-        # Determine axis to unstagger
-        if "U" in var:
-            axis = -1
-        elif "V" in var:
-            axis = -2
-        else:  # PH, PHB, and W are staggered in the "z" direction
-            axis = -3
-
-        return self.array_unstagger(array_in, axis)
 
     def _interp_heights(self, var_arr):
         """
@@ -1284,7 +1287,7 @@ class U(WRFHeights):
         Calculate U wind vector in m/s at desired hub-heights (m)
         """
         self._get_min_height_arr()
-        self._interp_heights(self.array_unstagger(self['U'], axis=-1))
+        self._interp_heights(self.unstagger_var('U'))
 
 
 class V(WRFHeights):
@@ -1299,7 +1302,7 @@ class V(WRFHeights):
         Calculate V wind vector in m/s at desired hub-heights (m)
         """
         self._get_min_height_arr()
-        self._interp_heights(self.array_unstagger(self['V'], axis=-1))
+        self._interp_heights(self.unstagger_var('V'))
 
 
 class WindSpeedDir(WRFHeights):
@@ -1587,7 +1590,7 @@ class VirticalWindSpeed(WRFHeights):
         Calculate W wind vector in m/s at desired hub-heights (m)
         """
         self._get_min_height_arr()
-        self._interp_heights(self.array_unstagger(self['W'], axis=-1))
+        self._interp_heights(self.unstagger_var('W'))
 
 
 class TKE(WRFHeights):
@@ -1602,7 +1605,7 @@ class TKE(WRFHeights):
         if 'QKE' in self:
             src = self['QKE']
         elif 'Q_SQ' in self:
-            src = self.array_unstagger(self['Q_SQ'], axis=-3)
+            src = self.unstagger_var('Q_SQ')
 
         self._interp_heights(src)
 
