@@ -21,32 +21,33 @@ from rex.utilities.utilities import filename_timestamp
 from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
                      VirticalWindSpeed, PotentialTemperature,
                      VirtualPotentialTemperature, TKE, QVAPOR)
-from wtk.variable_attributes import compute_scale_offset, load_wtk_attrs
+from wtk.variable_attributes import (compute_scale_offset, load_wtk_attrs,
+                                     generate_wtk_attrs)
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
                            get_new_files, get_file_dirs, get_file_times)
 
 logger = logging.getLogger(__name__)
 
-TIMES_ATTRS = pd.Series({'name': 'times',
-                         'dimensions': ['time', 'datelength'],
-                         'dtype': 'S1',
-                         'long_name': 'Date-Time stamp',
-                         'units': 'none',
-                         'range_after_scale_and_offset': None})
+META_ATTRS = {'times': {'name': 'times',
+                        'dimensions': ['time', 'datelength'],
+                        'dtype': 'S1',
+                        'long_name': 'Date-Time stamp',
+                        'units': 'none',
+                        'range_after_scale_and_offset': None},
+              'lat': {'name': 'latitude',
+                      'dimensions': ['time', 'south_north', 'west_east'],
+                      'dtype': 'float32',
+                      'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
+                      'units': 'degree_north',
+                      'range_after_scale_and_offset': None},
+              'lon': {'name': 'longitude',
+                      'dimensions': ['time', 'south_north', 'west_east'],
+                      'dtype': 'float32',
+                      'long_name': 'LONGITUDE, WEST IS NEGATIVE',
+                      'units': 'degree_east',
+                      'range_after_scale_and_offset': None}}
 
-LAT_ATTRS = pd.Series({'name': 'latitude',
-                       'dimensions': ['time', 'south_north', 'west_east'],
-                       'dtype': 'float32',
-                       'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
-                       'units': 'degree_north',
-                       'range_after_scale_and_offset': None})
-
-LON_ATTRS = pd.Series({'name': 'longitude',
-                       'dimensions': ['time', 'south_north', 'west_east'],
-                       'dtype': 'float32',
-                       'long_name': 'LONGITUDE, WEST IS NEGATIVE',
-                       'units': 'degree_east',
-                       'range_after_scale_and_offset': None})
+META_ATTRS = generate_wtk_attrs(META_ATTRS)
 
 
 class WRFtoWTK:
@@ -564,7 +565,8 @@ class WRFtoWTK:
         try:
             wrf_time = self._wrf_nc.get_time(time_format=self._time_format)
 
-            self.create_variable('times', wrf_time, attrs=TIMES_ATTRS)
+            self.create_variable('times', wrf_time,
+                                 attrs=META_ATTRS.loc['times'])
             del wrf_time
             self.logger.info('Time variable processed')
         except Exception:
@@ -578,11 +580,11 @@ class WRFtoWTK:
         try:
             lat, lon = self._wrf_nc._get_lat_lon(lat_lon=self._lat_lon)
 
-            self.create_variable('latitude', lat, attrs=LAT_ATTRS)
+            self.create_variable('latitude', lat, attrs=META_ATTRS.loc['lat'])
             del lat
             self.logger.info('latitude variable processed')
 
-            self.create_variable('longitude', lon, attrs=LON_ATTRS)
+            self.create_variable('longitude', lon, attrs=META_ATTRS.loc['lon'])
             del lat
             self.logger.info('longitude variable processed')
         except Exception:
