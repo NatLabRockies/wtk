@@ -184,6 +184,16 @@ def generate_wtk_attrs(var_attrs):
 
     wtk_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
 
+    if 'names' in wtk_var_attrs:
+        warn("'names' has been renamed 'name' please update future wtk "
+             "variable attribute files", DeprecationWarning)
+        if 'name' in wtk_var_attrs:
+            mask = wtk_var_attrs['name'].isnull()
+            wtk_var_attrs.loc[mask, 'name'] = wtk_var_attrs.loc[mask, 'names']
+            wtk_var_attrs = wtk_var_attrs.drop(colums='names')
+        else:
+            wtk_var_attrs = wtk_var_attrs.rename(columns={'names': 'name'})
+
     cols = ['name', 'dimensions', 'dtype', 'long_name', 'units',
             'range_after_scale_and_offset']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
