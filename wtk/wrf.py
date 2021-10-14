@@ -158,7 +158,6 @@ class WRF:
         else:
             msg = ('Could not find "XLAT" or "latitude" in {}: {}'
                    .format(self, self.variables))
-            logger.error(msg)
             raise ValueError(msg)
 
         if 'XLONG' in self:
@@ -168,7 +167,6 @@ class WRF:
         else:
             msg = ('Could not find "XLONG" or "longitude" in {}: {}'
                    .format(self, self.variables))
-            logger.error(msg)
             raise ValueError(msg)
 
         return lat, lon
@@ -514,7 +512,8 @@ class WRF:
                     lat, lon = wrf_data.get_lat_lon
             else:
                 msg = ('"XLAT" and "XLON" are needed to rotate U and V from '
-                       'the WRF grid to align with the lat/lon grid!')
+                       'the WRF grid to align with the lat/lon grid!\n{}'
+                       .format(ex))
                 logger.error(msg)
                 raise RuntimeError(msg) from ex
 
