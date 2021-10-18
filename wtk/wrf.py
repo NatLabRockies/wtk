@@ -1605,6 +1605,8 @@ class TKE(WRFHeights):
             src = self['QKE']
         elif 'Q_SQ' in self:
             src = self.unstagger_var('Q_SQ')
+        else:
+            src = self['TKE']
 
         self._interp_heights(src)
 
