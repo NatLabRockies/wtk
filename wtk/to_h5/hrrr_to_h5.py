@@ -460,7 +460,7 @@ class HRRRDir(DirToH5):
             f['fill_flag'][self._h5_slice] = self._fill_flag
 
     @classmethod
-    def run(cls, h5_path, hrrr_dir, var_attrs, mask, status,
+    def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
             suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
             coords_atol=1e-6, max_workers=None):
         """
@@ -474,6 +474,8 @@ class HRRRDir(DirToH5):
             HRRR day directory with .GRIB files to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
         mask: ndarray
             Boolean mask
         status : pandas.DateFrame
@@ -502,10 +504,9 @@ class HRRRDir(DirToH5):
                   'tmp_dir': tmp_dir,
                   'flatten_order ': flatten_order,
                   'coords_atol': coords_atol}
-        with cls(h5_path, hrrr_dir, var_attrs, mask, status,
+        with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  **kwargs) as day_to_h5:
-            day_to_h5.transfer(flatten_order=flatten_order,
-                               max_workers=max_workers)
+            day_to_h5.transfer(max_workers=max_workers)
             status = day_to_h5._status
 
         return status
