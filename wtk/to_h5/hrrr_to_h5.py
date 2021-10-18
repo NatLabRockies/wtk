@@ -436,9 +436,6 @@ class HRRRDir(DirToH5):
 
         Parameters
         ----------
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -502,7 +499,7 @@ class HRRRDir(DirToH5):
         """
         kwargs = {'suffix': suffix,
                   'tmp_dir': tmp_dir,
-                  'flatten_order ': flatten_order,
+                  'flatten_order': flatten_order,
                   'coords_atol': coords_atol}
         with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  **kwargs) as day_to_h5:
