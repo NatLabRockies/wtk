@@ -829,7 +829,7 @@ class WRFHeights(WRF):
             logger.error(msg)
             raise ValueError(msg)
 
-        min_h = self.MIN_HEIGHT if self.MIN_HEIGHT else self._min_h
+        min_h = self.MIN_HEIGHT if self.MIN_HEIGHT is not None else self._min_h
         self._heights = self._check_heights(heights, min_h=min_h)
 
         self._arr = None
