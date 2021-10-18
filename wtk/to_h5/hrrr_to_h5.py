@@ -417,9 +417,7 @@ class HRRRDir(DirToH5):
             available cores, if one run in serial, by default None
         """
         var_name = var_attr.name
-        var_data = self._extract_var_data(var_attr,
-                                          flatten_order=self._flatten_order,
-                                          max_workers=max_workers)
+        var_data = self._extract_var_data(var_attr, max_workers=max_workers)
 
         heights = var_attr['heights']
         if heights is None:
@@ -444,8 +442,7 @@ class HRRRDir(DirToH5):
             ts = time.time()
             logger.debug("Transfering {} data to {}"
                          .format(var_name, self._h5_path))
-            self._transfer_var(var_attr, flatten_order=self._flatten_order,
-                               max_workers=max_workers)
+            self._transfer_var(var_attr, max_workers=max_workers)
             tt = (time.time() - ts) / 60
             logger.debug('\t- {} processed in {:.4f} minutes'
                          .format(var_name, tt))
