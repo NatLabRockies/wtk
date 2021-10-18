@@ -756,7 +756,7 @@ class DirToH5:
             Path to optional .nc file with lat lon arrays, to be depricated,
             by default None
         """
-        wtk_nc = self._to_process[3][0]
+        wtk_nc = self._to_process[2][0]
         lat_lon = self.extract_lat_lon(wtk_nc, lat_lon_path=lat_lon_path,
                                        flatten_order=self._flatten_order)
 
