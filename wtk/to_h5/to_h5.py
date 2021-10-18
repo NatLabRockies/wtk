@@ -73,7 +73,7 @@ class BaseToH5(ABC):
         self._year = self._parse_year(os.path.basename(h5_path), year=year)
         self._time_index = self._create_time_index(self._year, dt=dt)
         self._var_attrs = load_h5_attrs(json_path=var_attr_path,
-                                        defaults=self.DEFAULT_ATTRS,
+                                        default_attrs=self.DEFAULT_ATTRS,
                                         generator=self.DEFAULT_GENERATOR)
         self._flatten_order = flatten_order
 

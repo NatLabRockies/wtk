@@ -389,7 +389,7 @@ def default_hrrr_attrs():
 
 
 # pylint: disable=dangerous-default-value
-def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
+def load_wtk_attrs(json_path=None, default_attrs=WTK_VARS):
     """
     Load WTK variable attributes from given .json file
 
@@ -399,7 +399,7 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
         Path to .json file containing either pre-converted wtk variable
         attribute data or raw (input to generate_wtk_attrs) variable attribute
         data, if None use the given default data, by default None
-    defaults : dict, optional
+    default_attrs : dict, optional
         Dictionary of default variables and their attributes,
         by default WTK_VARS
 
@@ -410,7 +410,7 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
         attributes
     """
     if json_path is None:
-        wtk_attrs = generate_wtk_attrs(defaults)
+        wtk_attrs = generate_wtk_attrs(default_attrs)
     else:
         msg = ('WTK variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')
@@ -434,7 +434,7 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
 
 
 # pylint: disable=dangerous-default-value
-def load_h5_attrs(json_path=None, defaults=H5_VARS,
+def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
                   generator=generate_h5_attrs):
     """
     Load H5 variable attributes from given .json file
@@ -445,7 +445,7 @@ def load_h5_attrs(json_path=None, defaults=H5_VARS,
         Path to .json file containing either pre-converted h5 variable
         attribute data or raw (input to generator) variable attribute
         data, if None use the given default data, by default None
-    defaults : dict, optional
+    default_attrs : dict, optional
         Dictionary of default variables and their attributes,
         by default H5_VARS
     generator : func, optional
@@ -458,7 +458,7 @@ def load_h5_attrs(json_path=None, defaults=H5_VARS,
         DataFrame of variables to post-process to .h5 and the needed attributes
     """
     if json_path is None:
-        h5_attrs = generator(defaults)
+        h5_attrs = generator(default_attrs)
     else:
         msg = ('H5 variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')
