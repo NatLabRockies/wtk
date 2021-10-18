@@ -18,7 +18,7 @@ from rex.utilities.loggers import log_mem
 from rex.utilities.utilities import parse_year, to_records_array
 
 from wtk.wrf import WRF
-from wtk.variable_attributes import load_h5_attrs, H5_VARS, generate_h5_attrs
+from wtk.variable_attributes import load_h5_attrs, H5_VARS
 from wtk.utilities import (get_wtk_files, get_file_times, temp_K_to_C,
                            change_dtype)
 
@@ -31,7 +31,7 @@ class BaseToH5(ABC):
     for a single year
     """
     DEFAULT_ATTRS = H5_VARS
-    DEFAULT_GENERATOR = generate_h5_attrs
+    DEFAULT_GENERATOR = "WTK"
 
     def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
                  dt='h', process_dir=None, flatten_order='F'):

@@ -433,9 +433,8 @@ def load_wtk_attrs(json_path=None, default_attrs=WTK_VARS):
     return wtk_attrs
 
 
-# pylint: disable=dangerous-default-value
 def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
-                  generator=generate_h5_attrs):
+                  generator='WTK'):
     """
     Load H5 variable attributes from given .json file
 
@@ -448,15 +447,19 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
     default_attrs : dict, optional
         Dictionary of default variables and their attributes,
         by default H5_VARS
-    generator : func, optional
+    generator : str, optional
         Generator function to use to convert input dictionary to DataFrame
-        of h5 variables and their attributes, by default generate_h5_attrs
+        of h5 variables and their attributes, either WTK or HRRR,
+        by default WTK
 
     Returns
     -------
     h5_attrs : pandas.DataFrame
         DataFrame of variables to post-process to .h5 and the needed attributes
     """
+    generators = {'wtk': generate_h5_attrs,
+                  'hrrr': generate_hrrr_attrs}
+    generator = generators[generator.lower()]
     if json_path is None:
         h5_attrs = generator(default_attrs)
     else:
