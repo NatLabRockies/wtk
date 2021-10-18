@@ -458,8 +458,6 @@ def load_h5_attrs(json_path=None, defaults=H5_VARS,
         DataFrame of variables to post-process to .h5 and the needed attributes
     """
     if json_path is None:
-        print(defaults)
-        print(len(defaults))
         h5_attrs = generator(defaults)
     else:
         msg = ('H5 variable attributes must be provided as a .json file, '
