@@ -190,7 +190,7 @@ def generate_wtk_attrs(var_attrs):
         if 'name' in wtk_var_attrs:
             mask = wtk_var_attrs['name'].isnull()
             wtk_var_attrs.loc[mask, 'name'] = wtk_var_attrs.loc[mask, 'names']
-            wtk_var_attrs = wtk_var_attrs.drop(colums='names')
+            wtk_var_attrs = wtk_var_attrs.drop(columns='names')
         else:
             wtk_var_attrs = wtk_var_attrs.rename(columns={'names': 'name'})
 
