@@ -60,8 +60,7 @@ class BaseToH5(ABC):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        self._meta, self._mask = self.extract_meta(meta_path,
-                                                   flatten_order=flatten_order)
+        self._meta, self._mask = self.extract_meta(meta_path)
         if process_dir is not None:
             self._final_path = h5_path
             self._h5_path = os.path.join(process_dir,
