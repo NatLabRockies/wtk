@@ -159,8 +159,9 @@ class HRRRDir(DirToH5):
                 else:
                     file = os.path.join(day_dir, file)
 
-                hr = int(fname.split('.')[1].strip('tz'))
-                transfer_files[hr] = file
+                if os.path.getsize(file):
+                    hr = int(fname.split('.')[1].strip('tz'))
+                    transfer_files[hr] = file
 
         s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
         e = s + pd.Timedelta('1d')
