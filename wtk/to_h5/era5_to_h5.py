@@ -26,8 +26,8 @@ class ERA5Dir(DirToH5):
     """
     Class to processes of a single (month) ERA5 directory
     """
-    def __init__(self, h5_path, era5_dir, var_attrs, status,
-                 time_format='%Y_%m_%d'):
+    def __init__(self, h5_path, era5_dir, var_attrs, meta_coords, mask, status,
+                 time_format='%Y_%m_%d', flatten_order='F', coords_atol=1e-6):
         """
         Parameters
         ----------
@@ -37,6 +37,10 @@ class ERA5Dir(DirToH5):
             ERA5 .nc directory to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
+        mask: ndarray
+            Boolean mask
         status : pandas.DateFrame
             Timeseries status
         time_format : str, optional
@@ -48,7 +52,11 @@ class ERA5Dir(DirToH5):
             self._files_to_process(era5_dir, status, time_format=time_format)
 
         self._var_attrs = var_attrs
+        self._mask = mask
         self._status = status
+        self._flatten_order = flatten_order
+        self._check_meta_coords(meta_coords, coords_atol=coords_atol)
+
         dir_name = os.path.basename(era5_dir)
         logger.debug('\t - Processing {}'.format(dir_name))
 
@@ -90,7 +98,7 @@ class ERA5Dir(DirToH5):
         return transfer_files, transfer_slice
 
     @staticmethod
-    def _extract_nc_var(nc_path, var, flatten_order='F'):
+    def _extract_nc_var(nc_path, var, mask, flatten_order='F'):
         """
         Extract variable from ERA5 .nc file
 
@@ -122,7 +130,7 @@ class ERA5Dir(DirToH5):
                 var_data = np.expand_dims(var_data, axis=0)
 
             # Flatten each time-step in file
-            var_data = np.array([t.flatten(order=flatten_order)
+            var_data = np.array([t.flatten(order=flatten_order)[mask]
                                  for t in var_data])
         except Exception:
             logger.exception('Error extracting {} from {}'
@@ -132,7 +140,7 @@ class ERA5Dir(DirToH5):
         return var_data
 
     @classmethod
-    def _compute_wind(cls, nc_path, height, flatten_order='F'):
+    def _compute_wind(cls, nc_path, height, mask, flatten_order='F'):
         """
         Compute wind speed and direction at desired height from ERA5 u and v
         wind vectors
@@ -155,9 +163,9 @@ class ERA5Dir(DirToH5):
         wdir : ndarray
             Gridded wind direction values at desired hub-height
         """
-        u = cls._extract_nc_var(nc_path, f'u{height}',
+        u = cls._extract_nc_var(nc_path, f'u{height}', mask,
                                 flatten_order=flatten_order)
-        v = cls._extract_nc_var(nc_path, f'v{height}',
+        v = cls._extract_nc_var(nc_path, f'v{height}', mask,
                                 flatten_order=flatten_order)
 
         wspd, wdir = calc_wind_spd_dir(u, v)
@@ -165,7 +173,7 @@ class ERA5Dir(DirToH5):
         return wspd, wdir
 
     @classmethod
-    def _compute_temperature(cls, nc_path, flatten_order='F'):
+    def _compute_temperature(cls, nc_path, mask, flatten_order='F'):
         """
         Extract surface (2m) temperature from ERA5 and convert from K to C
 
@@ -182,13 +190,14 @@ class ERA5Dir(DirToH5):
         t2 : ndarray
             Gridded temperature in C at 2m
         """
-        t2 = cls._extract_nc_var(nc_path, 't2m', flatten_order=flatten_order)
+        t2 = cls._extract_nc_var(nc_path, 't2m', mask,
+                                 flatten_order=flatten_order)
         t2 = temp_K_to_C(t2)
 
         return t2
 
     @classmethod
-    def _compute_pressure(cls, nc_path, flatten_order='F'):
+    def _compute_pressure(cls, nc_path, mask, flatten_order='F'):
         """
         Extract surface pressure from ERA5
 
@@ -205,12 +214,14 @@ class ERA5Dir(DirToH5):
         sp : ndarray
             Gridded surface pressure
         """
-        sp = cls._extract_nc_var(nc_path, 'sp', flatten_order=flatten_order)
+        sp = cls._extract_nc_var(nc_path, 'sp', mask,
+                                 flatten_order=flatten_order)
 
         return sp
 
     @classmethod
-    def _compute_era5_var(cls, nc_path, var, scale, dtype, flatten_order='F'):
+    def _compute_era5_var(cls, nc_path, var, scale, dtype, mask,
+                          flatten_order='F'):
         """
         Extract/compute the requested variable from ERA5 .nc file
 
@@ -234,10 +245,10 @@ class ERA5Dir(DirToH5):
             2D time-series array (time, sites) of requested variable data
         """
         if var.startswith('temperature'):
-            var_data = cls._compute_temperature(nc_path,
+            var_data = cls._compute_temperature(nc_path, mask,
                                                 flatten_order=flatten_order)
         elif var.startswith('pressure'):
-            var_data = cls._compute_pressure(nc_path,
+            var_data = cls._compute_pressure(nc_path, mask,
                                              flatten_order=flatten_order)
         elif var.startswith('wind'):
             height = var.split('_')[-1].strip('m')
@@ -259,7 +270,7 @@ class ERA5Dir(DirToH5):
                 logger.error(msg)
                 raise ValueError(msg)
 
-            var_data = cls._compute_wind(nc_path, height,
+            var_data = cls._compute_wind(nc_path, height, mask,
                                          flatten_order=flatten_order)[idx]
         else:
             msg = ('Currently we can only extract "temperature", "pressure", '
@@ -273,9 +284,53 @@ class ERA5Dir(DirToH5):
 
         return var_data
 
-    @classmethod
-    def _extract_var_data(cls, nc_files, var, scale, dtype,
-                          flatten_order='F', max_workers=None):
+    @staticmethod
+    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to .nc file containing lat and lon arrays
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .nc file
+        with WRF(lat_lon_path) as wrf_data:
+            lat, lon = wrf_data.get_lat_lon
+
+        lon = np.where(lon > 180, lon - 360, lon)
+        lon, lat = np.meshgrid(lon, lat)
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
+
+    def _check_meta_coords(self, meta_coords, coords_atol=1e-6):
+        """
+        Compare meta and wtk lat lons coordinates
+
+        Parameters
+        ----------
+        meta_coords : ndarray
+            (n, 2) coordinats from h5 meta data
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        """
+        lat_lon = self.extract_lat_lon(self._nc_files[0],
+                                       flatten_order=self._flatten_order)
+
+        self.check_coords(meta_coords, lat_lon[self._mask], atol=coords_atol)
+
+    def _extract_var_data(self, var, scale, dtype, max_workers=None):
         """
         Extract timeseries variable data from ERA5 .nc files
 
@@ -308,17 +363,18 @@ class ERA5Dir(DirToH5):
             ts = time.time()
             if max_workers > 1:
                 with SpawnProcessPool(max_workers=max_workers) as exe:
-                    futures = [exe.submit(cls._compute_era5_var,
-                                          nc_path, var, scale, dtype,
-                                          flatten_order=flatten_order)
-                               for nc_path in nc_files]
+                    futures = [exe.submit(self._compute_era5_var, nc_path,
+                                          var, scale, dtype, self._mask,
+                                          flatten_order=self._flatten_order)
+                               for nc_path in self._nc_files]
 
                     var_data = [future.result() for future in futures]
             else:
                 var_data = [
-                    cls._compute_era5_var(nc_path, var, scale, dtype,
-                                          flatten_order=flatten_order)
-                    for nc_path in nc_files]
+                    self._compute_era5_var(nc_path, var, scale, dtype,
+                                           self._mask,
+                                           flatten_order=self._flatten_order)
+                    for nc_path in self._nc_files]
 
             tt = (time.time() - ts) / 60
             logger.debug('\t - nc data from {} extracted in {:.4f} minutes'
@@ -329,15 +385,12 @@ class ERA5Dir(DirToH5):
             logger.exception('Error extracting nc data for {}'.format(var))
             raise
 
-    def transfer(self, flatten_order='F', max_workers=None):
+    def transfer(self, max_workers=None):
         """
         Transfer timesteps in .nc files with to .h5 file
 
         Parameters
         ----------
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -345,10 +398,9 @@ class ERA5Dir(DirToH5):
         var = self._var_attrs.name
         logger.debug('\t - {} files to be transfered'
                      .format(len(self._nc_files)))
-        nc_data = self._extract_var_data(self._nc_files, var,
+        nc_data = self._extract_var_data(var,
                                          self._var_attrs['scale'],
                                          self._var_attrs['dtype'],
-                                         flatten_order=flatten_order,
                                          max_workers=max_workers)
         transfer_size = self._h5_slice.stop - self._h5_slice.start
         if len(nc_data) != transfer_size:
@@ -364,8 +416,9 @@ class ERA5Dir(DirToH5):
         self._status.iloc[self._h5_slice] = True
 
     @classmethod
-    def run(cls, h5_path, era5_dir, var_attrs, status,
-            time_format='%Y_%m_%d', flatten_order='F', max_workers=None):
+    def run(cls, h5_path, era5_dir, var_attrs, meta_coords, mask, status,
+            time_format='%Y_%m_%d', flatten_order='F', coords_atol=1e-6,
+            max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -394,10 +447,10 @@ class ERA5Dir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        dir_to_h5 = cls(h5_path, era5_dir, var_attrs, status,
-                        time_format=time_format)
-        dir_to_h5.transfer(flatten_order=flatten_order,
-                           max_workers=max_workers)
+        dir_to_h5 = cls(h5_path, era5_dir, var_attrs, meta_coords, mask,
+                        status, time_format=time_format,
+                        flatten_order=flatten_order, coords_atol=coords_atol)
+        dir_to_h5.transfer(max_workers=max_workers)
 
         return dir_to_h5._status
 
@@ -409,9 +462,8 @@ class ERA5toH5(BaseToH5):
     """
     DEFAULT_ATTRS = ERA5_VARS
 
-    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
-                 var_attr_path=None, process_dir=None,
-                 flatten_order='F'):
+    def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
+                 process_dir=None, flatten_order='F'):
         """
         Parameters
         ----------
@@ -419,8 +471,6 @@ class ERA5toH5(BaseToH5):
             Path to .h5 file
         meta_path : str
             Path to ERA5 meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing ERA5 lat and lon arrays
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -437,40 +487,11 @@ class ERA5toH5(BaseToH5):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        super().__init__(h5_path, meta_path, lat_lon_path,
+        super().__init__(h5_path, meta_path,
                          year=year, dt='h',
                          var_attr_path=var_attr_path,
                          process_dir=process_dir,
                          flatten_order=flatten_order)
-
-    @staticmethod
-    def extract_lat_lon(lat_lon_path, flatten_order='F'):
-        """
-        Extract, flatten, and combine lat lon coordinates
-
-        Parameters
-        ----------
-        lat_lon_path : str
-            Path to .nc file containing lat and lon arrays
-        flatten_order : str
-            flatten order kwarg, default = 'F' (column major), 'C' is row major
-
-        Returns
-        -------
-        lat_lon : ndarray
-            2d array of lat lon coordinates
-        """
-        # Extract lat, lon from .nc file
-        with WRF(lat_lon_path) as wrf_data:
-            lat, lon = wrf_data.get_lat_lon
-
-        lon = np.where(lon > 180, lon - 360, lon)
-        lon, lat = np.meshgrid(lon, lat)
-        lat = lat.flatten(flatten_order)
-        lon = lon.flatten(flatten_order)
-        lat_lon = np.dstack((lat, lon))[0]
-
-        return lat_lon
 
     def process_dir(self, nc_dir, time_format='%Y_%m_%d', max_workers=None):
         """
@@ -494,7 +515,8 @@ class ERA5toH5(BaseToH5):
             tv = time.time()
             status = self.status
             logger.info('\t- Processing {}'.format(var))
-            status = ERA5Dir.run(self._h5_path, nc_dir, var_attrs, status,
+            status = ERA5Dir.run(self._h5_path, nc_dir, var_attrs,
+                                 self.coordinates, self.mask, status,
                                  time_format=time_format,
                                  flatten_order=self._flatten_order,
                                  max_workers=max_workers)

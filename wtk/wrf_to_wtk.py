@@ -21,11 +21,33 @@ from rex.utilities.utilities import filename_timestamp
 from wtk.wrf import (WRF, Pressure, Temperature, WindSpeedDir,
                      VirticalWindSpeed, PotentialTemperature,
                      VirtualPotentialTemperature, TKE, QVAPOR)
-from wtk.variable_attributes import compute_scale_offset, load_wtk_attrs
+from wtk.variable_attributes import (compute_scale_offset, load_wtk_attrs,
+                                     generate_wtk_attrs)
 from wtk.utilities import (get_dir_name, get_wrf_files, get_wtk_files,
                            get_new_files, get_file_dirs, get_file_times)
 
 logger = logging.getLogger(__name__)
+
+META_ATTRS = {'times': {'name': 'times',
+                        'dimensions': ['time', 'datelength'],
+                        'dtype': 'S1',
+                        'long_name': 'Date-Time stamp',
+                        'units': 'none',
+                        'range_after_scale_and_offset': None},
+              'lat': {'name': 'latitude',
+                      'dimensions': ['time', 'south_north', 'west_east'],
+                      'dtype': 'float32',
+                      'long_name': 'LATITUDE, SOUTH IS NEGATIVE',
+                      'units': 'degree_north',
+                      'range_after_scale_and_offset': None},
+              'lon': {'name': 'longitude',
+                      'dimensions': ['time', 'south_north', 'west_east'],
+                      'dtype': 'float32',
+                      'long_name': 'LONGITUDE, WEST IS NEGATIVE',
+                      'units': 'degree_east',
+                      'range_after_scale_and_offset': None}}
+
+META_ATTRS = generate_wtk_attrs(META_ATTRS)
 
 
 class WRFtoWTK:
@@ -196,6 +218,10 @@ class WRFtoWTK:
                                    2: ['Q2'],
                                    10: ['Q2']},
                         'TKE': {'h': []},
+                        'U': {'h': ['U'],
+                              10: ['U10']},
+                        'V': {'h': ['V'],
+                              10: ['V10']},
                         'W': {'h': ['W'],
                               10: ['W10']}}
 
@@ -207,7 +233,7 @@ class WRFtoWTK:
                 if h in h_vars:
                     wrf_vars.extend(h_vars[h])
         else:
-            msg = ("Variable {} is invalid, expecting on of {}"
+            msg = ("Variable {} is invalid, expecting one of {}"
                    .format(var, sorted(variable_map)))
             logger.error(msg)
             raise ValueError(msg)
@@ -464,7 +490,7 @@ class WRFtoWTK:
 
         return attrs
 
-    def create_variable(self, var, data, heights=None):
+    def create_variable(self, var, data, heights=None, attrs=None):
         """
         Process netCDF4 variable, add attributes, and save data
 
@@ -479,7 +505,9 @@ class WRFtoWTK:
         heights: int
             Hub-heights, default is None
         """
-        attrs = self.wtk_var_attrs.loc[var].copy()
+        if attrs is None:
+            attrs = self.wtk_var_attrs.loc[var].copy()
+
         var_range = attrs.loc['range_after_scale_and_offset']
         if var_range:
             attrs = self.check_range(var, data, attrs)
@@ -528,6 +556,40 @@ class WRFtoWTK:
         except Exception:
             self.logger.exception('Error processing {} variable'
                                   .format(wrf_variable))
+            raise
+
+    def _process_time(self):
+        """
+        Tranfer timestep variable to WTK .nc
+        """
+        try:
+            wrf_time = self._wrf_nc.get_time(time_format=self._time_format)
+
+            self.create_variable('times', wrf_time,
+                                 attrs=META_ATTRS.loc['times'])
+            del wrf_time
+            self.logger.info('Time variable processed')
+        except Exception:
+            self.logger.exception('Error processing times variable')
+            raise
+
+    def _process_lat_lon(self):
+        """
+        Tranfer latitude variable to WTK .nc
+        """
+        try:
+            lat, lon = self._wrf_nc._get_lat_lon(lat_lon=self._lat_lon)
+
+            self.create_variable('latitude', lat, attrs=META_ATTRS.loc['lat'])
+            del lat
+            self.logger.info('latitude variable processed')
+
+            self.create_variable('longitude', lon, attrs=META_ATTRS.loc['lon'])
+            del lon
+            self.logger.info('longitude variable processed')
+        except Exception:
+            self.logger.exception('Error processing latitude and longitude '
+                                  'variables')
             raise
 
     def _process_pressure(self):
@@ -624,20 +686,6 @@ class WRFtoWTK:
             self.logger.exception(msg)
             raise
 
-    def _process_time(self):
-        """
-        Tranfer timestep variable to WTK .nc
-        """
-        try:
-            wrf_time = self._wrf_nc.get_time(time_format=self._time_format)
-
-            self.create_variable('times', wrf_time)
-            del wrf_time
-            self.logger.info('Time variable processed')
-        except Exception:
-            self.logger.exception('Error processing times variable')
-            raise
-
     def _process_wind(self):
         """
         Compute and write wind speed and direction variables to WTK .nc
@@ -661,6 +709,38 @@ class WRFtoWTK:
                 self.logger.info('Wind speed variables processed')
 
             del wspd
+            gc.collect()
+        except Exception:
+            msg = ('Error processing wind speed and direction '
+                   'variables')
+            self.logger.exception(msg)
+            raise
+
+    def _process_UV(self):
+        """
+        Compute and write U and V wind variables to WTK .nc
+        """
+        try:
+            heights = self.wtk_var_attrs.loc['U', 'heights']
+            heights = sorted([int(h) for h in heights])
+            # Process wind speed and direction variables
+            wind = WindSpeedDir(self._wrf_nc._dataset, heights,
+                                timestep=self._timestep,
+                                height_arr=self.wrf_heights,
+                                lat_lon=self._lat_lon)
+            wind.calc()
+            U, V = wind.uv_rotated(wind.U, wind.V)
+            if 'U' in self.wtk_vars:
+                self.create_variable('U', U, heights=heights)
+                self.logger.info('U variables processed')
+
+            del U
+
+            if 'V' in self.wtk_vars:
+                self.create_variable('V', V, heights=heights)
+                self.logger.info('V variables processed')
+
+            del V
             gc.collect()
         except Exception:
             msg = ('Error processing wind speed and direction '
@@ -829,6 +909,12 @@ class WRFtoWTK:
                 if v in vars_to_process:
                     vars_to_process.remove(v)
 
+        if np.any(np.in1d(['U', 'V'], self.wtk_vars)):
+            self._process_UV()
+            for v in ['U', 'V']:
+                if v in vars_to_process:
+                    vars_to_process.remove(v)
+
         for var, func in height_funcs.items():
             if var in self.wtk_vars:
                 func()
@@ -871,7 +957,6 @@ class WRFtoWTK:
             List of variable dimensions
         """
         process_funcs = {
-            'times': self._process_time,
             'precip': self._process_precipitation,
             'rh': self._process_relative_humidity,
         }
@@ -881,6 +966,8 @@ class WRFtoWTK:
                          .format(self._file_name))
 
         self._process_dimensions(dims=dims)
+        self._process_time()
+        self._process_lat_lon()
 
         vars_to_process = self._process_height_vars()
 

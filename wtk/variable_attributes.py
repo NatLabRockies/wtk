@@ -15,14 +15,14 @@ WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                      'long_name': 'inverse monin obukhov length',
                      'units': 'm-1',
                      'range_after_scale_and_offset': [-10.0, 10.0]},
-            'pressure': {'name': 'pressure_',
+            'pressure': {'name': 'pressure',
                          'dimensions': ['time', 'south_north', 'west_east'],
                          'dtype': 'int16',
                          'long_name': 'pressure at',
                          'units': 'Pa',
                          'range_after_scale_and_offset': [50000.0, 110000.0],
                          'heights': [0, 100, 200]},
-            'temperature': {'name': 'temperature_',
+            'temperature': {'name': 'temperature',
                             'dimensions': ['time', 'south_north', 'west_east'],
                             'dtype': 'int16',
                             'long_name': 'temperature at',
@@ -30,13 +30,7 @@ WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                             'range_after_scale_and_offset': [150.0, 350.0],
                             'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
                                         160, 180, 200]},
-            'times': {'name': 'times',
-                      'dimensions': ['time', 'datelength'],
-                      'dtype': 'S1',
-                      'long_name': 'Date-Time stamp',
-                      'units': 'none',
-                      'range_after_scale_and_offset': None},
-            'wind_dir': {'name': 'winddirection_',
+            'wind_dir': {'name': 'winddirection',
                          'dimensions': ['time', 'south_north', 'west_east'],
                          'dtype': 'int16',
                          'long_name': 'wind direction at',
@@ -44,7 +38,7 @@ WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                          'range_after_scale_and_offset': [0, 360.0],
                          'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
                                      180, 200]},
-            'wind_speed': {'name': 'windspeed_',
+            'wind_speed': {'name': 'windspeed',
                            'dimensions': ['time', 'south_north', 'west_east'],
                            'dtype': 'int16',
                            'long_name': 'wind speed at',
@@ -190,6 +184,16 @@ def generate_wtk_attrs(var_attrs):
 
     wtk_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
 
+    if 'names' in wtk_var_attrs:
+        warn("'names' has been renamed 'name' please update future wtk "
+             "variable attribute files", DeprecationWarning)
+        if 'name' in wtk_var_attrs:
+            mask = wtk_var_attrs['name'].isnull()
+            wtk_var_attrs.loc[mask, 'name'] = wtk_var_attrs.loc[mask, 'names']
+            wtk_var_attrs = wtk_var_attrs.drop(columns='names')
+        else:
+            wtk_var_attrs = wtk_var_attrs.rename(columns={'names': 'name'})
+
     cols = ['name', 'dimensions', 'dtype', 'long_name', 'units',
             'range_after_scale_and_offset']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
@@ -201,6 +205,8 @@ def generate_wtk_attrs(var_attrs):
 
     fill_value = wtk_var_attrs['dtype'].apply(fill_value)
     wtk_var_attrs[['missing_value', '_FillValue']] = fill_value
+
+    wtk_var_attrs = wtk_var_attrs.where(wtk_var_attrs.notnull(), None)
 
     return wtk_var_attrs
 
@@ -233,6 +239,8 @@ def generate_h5_attrs(var_attrs):
     cols = ['dtype', 'scale', 'units']
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(h5_var_attrs.columns), msg
+
+    h5_var_attrs = h5_var_attrs.where(h5_var_attrs.notnull(), None)
 
     return h5_var_attrs
 
@@ -360,6 +368,8 @@ def generate_hrrr_attrs(var_attrs):
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
     assert set(cols).issubset(hrrr_var_attrs.columns), msg
 
+    hrrr_var_attrs = hrrr_var_attrs.where(hrrr_var_attrs.notnull(), None)
+
     return hrrr_var_attrs
 
 
@@ -379,7 +389,7 @@ def default_hrrr_attrs():
 
 
 # pylint: disable=dangerous-default-value
-def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
+def load_wtk_attrs(json_path=None, default_attrs=WTK_VARS):
     """
     Load WTK variable attributes from given .json file
 
@@ -389,7 +399,7 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
         Path to .json file containing either pre-converted wtk variable
         attribute data or raw (input to generate_wtk_attrs) variable attribute
         data, if None use the given default data, by default None
-    defaults : dict, optional
+    default_attrs : dict, optional
         Dictionary of default variables and their attributes,
         by default WTK_VARS
 
@@ -400,7 +410,7 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
         attributes
     """
     if json_path is None:
-        wtk_attrs = generate_wtk_attrs(defaults)
+        wtk_attrs = generate_wtk_attrs(default_attrs)
     else:
         msg = ('WTK variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')
@@ -413,12 +423,18 @@ def load_wtk_attrs(json_path=None, defaults=WTK_VARS):
                  "variable attribute files", DeprecationWarning)
             wtk_attrs = wtk_attrs.rename(columns={'names': 'name'})
 
+    if 'times' in wtk_attrs.index:
+        msg = ("'times' is now a required variable along with XLAT and XLONG, "
+               "please remove from future wtk attr jsons")
+        warn(msg, DeprecationWarning)
+
+        wtk_attrs = wtk_attrs.drop(labels='times')
+
     return wtk_attrs
 
 
-# pylint: disable=dangerous-default-value
-def load_h5_attrs(json_path=None, defaults=H5_VARS,
-                  generator=generate_h5_attrs):
+def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
+                  generator='WTK'):
     """
     Load H5 variable attributes from given .json file
 
@@ -428,20 +444,24 @@ def load_h5_attrs(json_path=None, defaults=H5_VARS,
         Path to .json file containing either pre-converted h5 variable
         attribute data or raw (input to generator) variable attribute
         data, if None use the given default data, by default None
-    defaults : dict, optional
+    default_attrs : dict, optional
         Dictionary of default variables and their attributes,
         by default H5_VARS
-    generator : func, optional
+    generator : str, optional
         Generator function to use to convert input dictionary to DataFrame
-        of h5 variables and their attributes, by default generate_h5_attrs
+        of h5 variables and their attributes, either WTK or HRRR,
+        by default WTK
 
     Returns
     -------
     h5_attrs : pandas.DataFrame
         DataFrame of variables to post-process to .h5 and the needed attributes
     """
+    generators = {'wtk': generate_h5_attrs,
+                  'hrrr': generate_hrrr_attrs}
+    generator = generators[generator.lower()]
     if json_path is None:
-        h5_attrs = generator(defaults)
+        h5_attrs = generator(default_attrs)
     else:
         msg = ('H5 variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')

@@ -485,9 +485,6 @@ def run_batch_precip_rate(ctx, models, max_workers):
 @click.option('--meta_path', '-meta', type=click.Path(exists=True),
               required=True,
               help="Path to .csv meta data file")
-@click.option('--lat_lon_path', '-ll', type=click.Path(exists=True),
-              required=True,
-              help="Path to .nc file containing lat_lon arrays")
 @click.option('--var_attr_path', '-vap', type=click.Path(exists=True),
               default=None, show_default=True,
               help=('Path to json file with variable meta data:'
@@ -509,8 +506,8 @@ def run_batch_precip_rate(ctx, models, max_workers):
 @click.option('--clobber', '-rm', is_flag=True,
               help="Delete file if it exists and re-create")
 @click.pass_context
-def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
-                  process_dir, flatten_order, max_workers, clobber):
+def convert_to_h5(ctx, h5_path, meta_path, var_attr_path, process_dir,
+                  flatten_order, max_workers, clobber):
     """
     Create .h5 time-series file from WTK .nc files
     """
@@ -524,7 +521,6 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
     ctx.obj['LOGGER'] = logger
 
     ctx.obj['META_PATH'] = meta_path
-    ctx.obj['LAT_LON_PATH'] = lat_lon_path
     ctx.obj['VAR_ATTR_PATH'] = var_attr_path
     ctx.obj['PROCESS_DIR'] = process_dir
     ctx.obj['FLATTEN_ORDER'] = flatten_order
@@ -539,10 +535,14 @@ def convert_to_h5(ctx, h5_path, meta_path, lat_lon_path, var_attr_path,
 @click.option('--spinup_time', '-spt', default=None, type=INT,
               show_default=True,
               help='hours of spin up time')
+@click.option('--lat_lon_path', '-ll', type=click.Path(exists=True),
+              default=None, show_default=True,
+              help=("Path to .nc file containing lat_lon arrays, required if "
+                    "latitude and longitude are not in the WTK .nc files"))
 @click.option('--version', default='v1.0.0', show_default=True,
               help="Version number, added as file attribute")
 @click.pass_context
-def wtk_to_h5(ctx, time_format, spinup_time, version):
+def wtk_to_h5(ctx, time_format, spinup_time, lat_lon_path, version):
     """
     Create WTK .h5 time-series file from WTK .nc files.
     """
@@ -551,6 +551,7 @@ def wtk_to_h5(ctx, time_format, spinup_time, version):
         spinup_time = None
 
     ctx.obj['SPINUP_TIME'] = spinup_time
+    ctx.obj['LAT_LON_PATH'] = lat_lon_path
     ctx.obj['VERSION'] = version
 
 
@@ -577,27 +578,27 @@ def year_to_h5(ctx, wtk_root, year, dt, merge, hub_height):
             if not h5_path.endswith(h_path):
                 h5_path = h5_path.replace('.h5', h_path)
 
-            HubHeighttoH5.run(h5_path, ctx.obj['META_PATH'],
-                              ctx.obj['LAT_LON_PATH'], wtk_root,
+            HubHeighttoH5.run(h5_path, ctx.obj['META_PATH'], wtk_root,
                               year=year, dt=dt,
                               var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                               process_dir=ctx.obj['PROCESS_DIR'],
                               flatten_order=ctx.obj['FLATTEN_ORDER'],
                               spinup_time=ctx.obj['SPINUP_TIME'],
                               time_format=ctx.obj['TIME_FORMAT'],
+                              lat_lon_path=ctx.obj['LAT_LON_PATH'],
                               merge_months=merge,
                               version=ctx.obj['VERSION'],
                               max_workers=ctx.obj['MAX_WORKERS'],
                               clobber=ctx.obj['CLOBBER'])
         else:
-            WTKtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
-                        ctx.obj['LAT_LON_PATH'], wtk_root,
+            WTKtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'], wtk_root,
                         year=year, dt=dt,
                         var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                         process_dir=ctx.obj['PROCESS_DIR'],
                         flatten_order=ctx.obj['FLATTEN_ORDER'],
                         spinup_time=ctx.obj['SPINUP_TIME'],
                         time_format=ctx.obj['TIME_FORMAT'],
+                        lat_lon_path=ctx.obj['LAT_LON_PATH'],
                         merge_months=merge,
                         version=ctx.obj['VERSION'],
                         max_workers=ctx.obj['MAX_WORKERS'],
@@ -636,6 +637,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month):
                    version=ctx.obj['VERSION'],
                    spinup_time=ctx.obj['SPINUP_TIME'],
                    time_format=ctx.obj['TIME_FORMAT'],
+                   lat_lon_path=ctx.obj['LAT_LON_PATH'],
                    max_workers=ctx.obj['MAX_WORKERS'],
                    clobber=ctx.obj['CLOBBER'])
     except Exception:
@@ -658,8 +660,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
     Create annual ERA5 .h5 time-series file from ERA5 .nc files
     """
     try:
-        ERA5toH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
-                     ctx.obj['LAT_LON_PATH'], era5_root,
+        ERA5toH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'], era5_root,
                      year=year,
                      var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                      process_dir=ctx.obj['PROCESS_DIR'],
@@ -689,8 +690,7 @@ def hrrr_to_h5(ctx, hrrr_root, year, suffix, tmp_dir):
     Create annual HRRR .h5 time-series file from HRRR .GRIB files
     """
     try:
-        HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
-                     ctx.obj['LAT_LON_PATH'], hrrr_root,
+        HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'], hrrr_root,
                      year=year,
                      var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                      process_dir=ctx.obj['PROCESS_DIR'],

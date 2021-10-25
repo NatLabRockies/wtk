@@ -19,7 +19,7 @@ from rex.utilities.utilities import parse_timestamp
 from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import change_dtype, temp_K_to_C
-from wtk.variable_attributes import HRRR_VARS, generate_hrrr_attrs
+from wtk.variable_attributes import HRRR_VARS
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +29,9 @@ class HRRRDir(DirToH5):
     Class to processes of a single (day) ERA5 directory
     """
 
-    def __init__(self, h5_path, hrrr_dir, var_attrs, mask, status,
-                 suffix='.wrfprsf00.grib2', tmp_dir=None):
+    def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
+                 suffix='.wrfprsf00.grib2', tmp_dir=None,
+                 flatten_order='F', coords_atol=1e-6):
         """
         Parameters
         ----------
@@ -40,6 +41,8 @@ class HRRRDir(DirToH5):
             HRRR .grib directory to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
         mask: ndarray
             Boolean mask
         status : pandas.DateFrame
@@ -49,6 +52,12 @@ class HRRRDir(DirToH5):
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        flatten_order : str, optional
+            flatten order kwarg, default = 'F' (column major), 'C' is row
+            major, by default 'F'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
         """
         self._h5_path = h5_path
         self._mask = mask
@@ -69,6 +78,9 @@ class HRRRDir(DirToH5):
 
         self._var_attrs = var_attrs
         self._status = status
+        self._flatten_order = flatten_order
+        self._check_meta_coords(meta_coords, coords_atol=coords_atol)
+
         logger.debug('\t - Processing {}'.format(hrrr_dir))
 
     def __enter__(self):
@@ -83,9 +95,6 @@ class HRRRDir(DirToH5):
         """
         if self._tmp_dir is not None:
             self._tmp_dir.cleanup()
-
-        if type is not None:
-            raise
 
     @classmethod
     def _get_fill_hr(cls, hr, missing_hrs):
@@ -150,8 +159,9 @@ class HRRRDir(DirToH5):
                 else:
                     file = os.path.join(day_dir, file)
 
-                hr = int(fname.split('.')[1].strip('tz'))
-                transfer_files[hr] = file
+                if os.path.getsize(file):
+                    hr = int(fname.split('.')[1].strip('tz'))
+                    transfer_files[hr] = file
 
         s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
         e = s + pd.Timedelta('1d')
@@ -181,6 +191,50 @@ class HRRRDir(DirToH5):
         transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
 
         return transfer_files, transfer_slice, fill_flag
+
+    @staticmethod
+    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+        """
+        Extract, flatten, and combine lat lon coordinates
+
+        Parameters
+        ----------
+        lat_lon_path : str
+            Path to HRRR .grib file containing lat and lon arrays
+        flatten_order : str
+            flatten order kwarg, default = 'F' (column major), 'C' is row major
+
+        Returns
+        -------
+        lat_lon : ndarray
+            2d array of lat lon coordinates
+        """
+        # Extract lat, lon from .GRIB file
+        with HRRR(lat_lon_path) as f:
+            lat, lon = f.get_lat_lon
+
+        lat = lat.flatten(flatten_order)
+        lon = lon.flatten(flatten_order)
+        lat_lon = np.dstack((lat, lon))[0]
+
+        return lat_lon
+
+    def _check_meta_coords(self, meta_coords, coords_atol=1e-6):
+        """
+        Compare meta and wtk lat lons coordinates
+
+        Parameters
+        ----------
+        meta_coords : ndarray
+            (n, 2) coordinats from h5 meta data
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
+        """
+        lat_lon = self.extract_lat_lon(self._hrrr_files[0],
+                                       flatten_order=self._flatten_order)
+
+        self.check_coords(meta_coords, lat_lon[self._mask], atol=coords_atol)
 
     @staticmethod
     def _compute_var(hrrr_file, var_attr, mask, flatten_order='F'):
@@ -266,7 +320,7 @@ class HRRRDir(DirToH5):
 
         return var_data
 
-    def _extract_var_data(self, var_attr, flatten_order='F', max_workers=None):
+    def _extract_var_data(self, var_attr, max_workers=None):
         """
         Extract timeseries variable data from ERA5 .nc files
 
@@ -278,9 +332,6 @@ class HRRRDir(DirToH5):
             - heights to compute variable at
             - scale factor
             - dtype
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -306,7 +357,7 @@ class HRRRDir(DirToH5):
                 with SpawnProcessPool(max_workers=max_workers) as exe:
                     futures = [exe.submit(self._compute_var, hrrr_file,
                                           var_attr, self._mask,
-                                          flatten_order=flatten_order)
+                                          flatten_order=self._flatten_order)
                                for hrrr_file in self._hrrr_files]
 
                     for future in futures:
@@ -315,7 +366,7 @@ class HRRRDir(DirToH5):
             else:
                 for hrrr_file in self._hrrr_files:
                     data = self._compute_var(hrrr_file, var_attr, self._mask,
-                                             flatten_order=flatten_order)
+                                             flatten_order=self._flatten_order)
                     var_data = self._update_var_data(var_data, data)
 
             tt = (time.time() - ts) / 60
@@ -350,7 +401,7 @@ class HRRRDir(DirToH5):
         with h5py.File(self._h5_path, 'a') as f:
             f[var_name][self._h5_slice] = var_data
 
-    def _transfer_var(self, var_attr, flatten_order='F', max_workers=None):
+    def _transfer_var(self, var_attr, max_workers=None):
         """
         Transfer timesteps in HRRR files with to .h5 file
 
@@ -362,17 +413,12 @@ class HRRRDir(DirToH5):
             - heights to compute variable at
             - scale factor
             - dtype
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
         """
         var_name = var_attr.name
-        var_data = self._extract_var_data(var_attr,
-                                          flatten_order=flatten_order,
-                                          max_workers=max_workers)
+        var_data = self._extract_var_data(var_attr, max_workers=max_workers)
 
         heights = var_attr['heights']
         if heights is None:
@@ -383,15 +429,12 @@ class HRRRDir(DirToH5):
                 h_name = "{}_{}m".format(var_name, h)
                 self._upload_var(h_name, np.vstack(var_data[h]))
 
-    def transfer(self, flatten_order='F', max_workers=None):
+    def transfer(self, max_workers=None):
         """
         Transfer data for all variables to .h5 file
 
         Parameters
         ----------
-        flatten_order : str, optional
-            flatten order kwarg, default = 'F' (column major), 'C' is row
-            major, by default 'F'
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -400,8 +443,7 @@ class HRRRDir(DirToH5):
             ts = time.time()
             logger.debug("Transfering {} data to {}"
                          .format(var_name, self._h5_path))
-            self._transfer_var(var_attr, flatten_order=flatten_order,
-                               max_workers=max_workers)
+            self._transfer_var(var_attr, max_workers=max_workers)
             tt = (time.time() - ts) / 60
             logger.debug('\t- {} processed in {:.4f} minutes'
                          .format(var_name, tt))
@@ -413,9 +455,9 @@ class HRRRDir(DirToH5):
             f['fill_flag'][self._h5_slice] = self._fill_flag
 
     @classmethod
-    def run(cls, h5_path, hrrr_dir, var_attrs, mask, status,
+    def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
             suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
-            max_workers=None):
+            coords_atol=1e-6, max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -427,6 +469,8 @@ class HRRRDir(DirToH5):
             HRRR day directory with .GRIB files to process
         var_attrs : pandas.Series
             Series of variable attributes
+        meta_coords : ndarray
+            (n, 2) array of meta (lat, lon) coordinates
         mask: ndarray
             Boolean mask
         status : pandas.DateFrame
@@ -439,6 +483,9 @@ class HRRRDir(DirToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -448,10 +495,13 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        with cls(h5_path, hrrr_dir, var_attrs, mask, status,
-                 suffix=suffix, tmp_dir=tmp_dir) as day_to_h5:
-            day_to_h5.transfer(flatten_order=flatten_order,
-                               max_workers=max_workers)
+        kwargs = {'suffix': suffix,
+                  'tmp_dir': tmp_dir,
+                  'flatten_order': flatten_order,
+                  'coords_atol': coords_atol}
+        with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
+                 **kwargs) as day_to_h5:
+            day_to_h5.transfer(max_workers=max_workers)
             status = day_to_h5._status
 
         return status
@@ -463,9 +513,9 @@ class HRRRtoH5(BaseToH5):
     for a single year
     """
     DEFAULT_ATTRS = HRRR_VARS
-    DEFAULT_GENERATOR = generate_hrrr_attrs
+    DEFAULT_GENERATOR = "HRRR"
 
-    def __init__(self, h5_path, meta_path, lat_lon_path, year=None,
+    def __init__(self, h5_path, meta_path, year=None,
                  var_attr_path=None, process_dir=None,
                  flatten_order='F'):
         """
@@ -475,8 +525,6 @@ class HRRRtoH5(BaseToH5):
             Path to .h5 file
         meta_path : str
             Path to HRRR meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing HRRR lat and lon arrays
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -493,38 +541,11 @@ class HRRRtoH5(BaseToH5):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         """
-        super().__init__(h5_path, meta_path, lat_lon_path,
+        super().__init__(h5_path, meta_path,
                          year=year, dt='h',
                          var_attr_path=var_attr_path,
                          process_dir=process_dir,
                          flatten_order=flatten_order)
-
-    @staticmethod
-    def extract_lat_lon(lat_lon_path, flatten_order='F'):
-        """
-        Extract, flatten, and combine lat lon coordinates
-
-        Parameters
-        ----------
-        lat_lon_path : str
-            Path to .nc file containing lat and lon arrays
-        flatten_order : str
-            flatten order kwarg, default = 'F' (column major), 'C' is row major
-
-        Returns
-        -------
-        lat_lon : ndarray
-            2d array of lat lon coordinates
-        """
-        # Extract lat, lon from .GRIB file
-        with HRRR(lat_lon_path) as f:
-            lat, lon = f.get_lat_lon
-
-        lat = lat.flatten(flatten_order)
-        lon = lon.flatten(flatten_order)
-        lat_lon = np.dstack((lat, lon))[0]
-
-        return lat_lon
 
     @classmethod
     def _init_var(cls, h5_file, var, shape, var_attrs):
@@ -638,7 +659,7 @@ class HRRRtoH5(BaseToH5):
                                        var_attrs)
 
     def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
-                    max_workers=None):
+                    coords_atol=1e-6, max_workers=None):
         """
         Extract HRRR .grib2 files from directory and load into .h5 file
 
@@ -651,6 +672,9 @@ class HRRRtoH5(BaseToH5):
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -658,9 +682,10 @@ class HRRRtoH5(BaseToH5):
         logger.info('- Processing {}'.format(hrrr_dir))
         ts = time.time()
         status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
-                             self._mask, self.status,
+                             self.coordinates, self.mask, self.status,
                              suffix=suffix, tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
+                             coords_atol=coords_atol,
                              max_workers=max_workers)
 
         tt = (time.time() - ts) / 3600
@@ -668,7 +693,7 @@ class HRRRtoH5(BaseToH5):
         self.status = status
 
     def to_h5(self, hrrr_root, suffix='.wrfprsf00.grib2', tmp_dir=None,
-              max_workers=None, clobber=False):
+              coords_atol=1e-6, max_workers=None, clobber=False):
         """
         Process ERA5 .nc files into annual .h5
 
@@ -681,6 +706,9 @@ class HRRRtoH5(BaseToH5):
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -695,6 +723,7 @@ class HRRRtoH5(BaseToH5):
             day_dir = os.path.join(hrrr_root, day_dir)
             try:
                 self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
+                                 coords_atol=coords_atol,
                                  max_workers=max_workers)
             except Exception:
                 logger.exception('- Error processing {}'
@@ -704,10 +733,10 @@ class HRRRtoH5(BaseToH5):
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path, lat_lon_path, hrrr_root,
+    def run(cls, h5_path, meta_path, hrrr_root,
             year=None, var_attr_path=None, process_dir=None,
             flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
-            max_workers=None, clobber=False):
+            coords_atol=1e-6, max_workers=None, clobber=False):
         """
         Create annual ERA5 .h5 file
 
@@ -717,8 +746,6 @@ class HRRRtoH5(BaseToH5):
             Path to .h5 file
         meta_path : str
             Path to ERA5 meta data/mask
-        lat_lon_path : str
-            Path to .nc file containing ERA5 lat and lon arrays
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
         year : int, optional
@@ -741,6 +768,9 @@ class HRRRtoH5(BaseToH5):
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        coords_atol : float, optional
+            Absolute threshold for comparing meta lat, lons and .nc lat, lons,
+            by default 1e-6
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -749,12 +779,13 @@ class HRRRtoH5(BaseToH5):
         """
         logger.info('Processing {} to {}:'
                     .format(hrrr_root, h5_path))
-        yeartoH5 = cls(h5_path, meta_path, lat_lon_path, year=year,
+        yeartoH5 = cls(h5_path, meta_path, year=year,
                        var_attr_path=var_attr_path, process_dir=process_dir,
                        flatten_order=flatten_order)
 
         ts = time.time()
         yeartoH5.to_h5(hrrr_root, suffix=suffix, tmp_dir=tmp_dir,
-                       max_workers=max_workers, clobber=clobber)
+                       coords_atol=coords_atol, max_workers=max_workers,
+                       clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))

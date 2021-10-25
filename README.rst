@@ -98,13 +98,13 @@ conda env:
 
 .. code-block:: bash
 
-    conda activate /shared-projects/wtk_5min/modulefiles/conda_env
+    conda activate /shared-projects/wtk-led/modulefiles/conda_env
 
 or
 
 .. code-block:: bash
 
-    source activate /shared-projects/wtk_5min/modulefiles/conda_env
+    source activate /shared-projects/wtk-led/modulefiles/conda_env
 
 
 wtk command line tools

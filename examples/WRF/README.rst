@@ -30,12 +30,12 @@ is for a single height above ground level (hub-height).
 WTK .h5 files
 +++++++++++++
 
-The final products of the ``wtk`` post-processing pipeline are ``reV`` compliant
-time-series formatted .h5 files. These files contain all of the desired
-variables in 2D time-series arrays with dimensions (time, site). The length
-of the time-series is typically a year or a month with the temporal resolution
-being either that of the WRF model or hourly. Each variable again represents a
-single height above ground level (hub-height).
+The final products of the ``wtk`` post-processing pipeline are ``reV``
+compliant time-series formatted .h5 files. These files contain all of the
+desired variables in 2D time-series arrays with dimensions (time, site). The
+length of the time-series is typically a year or a month with the temporal
+resolution being either that of the WRF model or hourly. Each variable again
+represents a single height above ground level (hub-height).
 
 Monthly and hourly .h5 files typically contain all of the post-processed
 variables. Annual .h5 files saved at 5min temporal resolution are most often
@@ -98,7 +98,7 @@ through:
     :header-rows: 1
 
     * - WTK Variable
-      - WRF Varible
+      - WRF Variable
     * - inversemoninobukhovlength_2m
       - RMOL
     * - surface_sea_temperature
@@ -122,7 +122,7 @@ pass-through variables:
     :header-rows: 1
 
     * - WTK Variable
-      - WRF Varible
+      - WRF Variable
       - Heights
     * - turbulent_kinetic_energy_*m
       - TKE
@@ -159,8 +159,9 @@ WRF post-processing is a two step process:
 
 - This file is used to generate the meta data table/mask used to create the
   .h5 file
-- If the WRF output files do not contain ``XLAT``, ``XLON``, or ``HGT`` this file
-  must be supplied during WRF post-processing
+- If the WRF output files do not contain ``XLAT``, ``XLON``, or ``HGT`` this
+  file must be supplied during WRF post-processing, this is not recommended and
+  will be deprecated in the future!
 
 2) Convert WRF outputs into WTK .nc files
 
@@ -225,8 +226,6 @@ WRF post-processing is a two step process:
   Options:
     -h5, --h5_path PATH         Path at which to create .h5 file  [required]
     -meta, --meta_path PATH     Path to .csv meta data file  [required]
-    -ll, --lat_lon_path PATH    Path to .nc file containing lat_lon arrays
-                                [required]
     -vap, --var_attr_path PATH  Path to json file with variable meta data:
                                 (name, dtype, scale_factor, units) This file
                                 defines which variables to transfer to .h5 file
@@ -246,7 +245,9 @@ WRF post-processing is a two step process:
   Options:
     -tf, --time_format TEXT  datetime timestamp format  [default:
                             %Y-%m-%d_%H_%M_%S]
-
+    -ll, --lat_lon_path PATH    Path to .nc file containing lat_lon arrays,
+                                required if latitude and longitude are not in
+                                the WTK .nc files
     -spt, --spinup_time INT  hours of spin up time
     --version TEXT           Version number, added as file attribute  [default:
                             v1.0.0]
@@ -274,12 +275,14 @@ WRF post-processing is a two step process:
   * mask (required, indicates sites to transfer to .h5, typically all sites
     within the exclusive economic zone EEZ)
 
-- ``lat_lon_path`` points to the file created in (1)
 - ``var_attr_path`` is a .json file containing the variables to post-process
   and their attributes. If not supplied the default variables will be
   post-processed. These are stored in ``wtk.variable_attributes.H5_VARS``.
 - ``time_format`` should match the format of the timestamp used in the WTK .nc
   file names.
+- ``lat_lon_path`` points to the file created in (1), only needed for older runs
+  that did not pass 'latitude' and 'longitude' through to WTK .nc files,
+  this is not recommended and will be deprecated in the future!
 - ``spinup_time`` is the number of hours of spinup time to drop from the
   beginning of each model directory (typically monthly runs). It is assumed
   that during this time the WRF model is equilibrating and the results are
@@ -335,6 +338,218 @@ b) From multiple models / directories to create an annual time-series:
   data, i.e. << hourly resolution.
 - ``hub_height`` is typically supplied for high temporal resolution data to
   create manageably sized .h5 files for each hub-height
+
+Variable Attributes
+-------------------
+
+wrf-to-wtk
+++++++++++
+
+By default the following variables and hub-heights will be post-processed from
+WRF into WTK .nc format:
+
+.. code-block:: python
+
+  {'RMOL': {'name': 'inversemoninobukhovlength_2m',
+                     'dimensions': ['time', 'south_north', 'west_east'],
+                     'dtype': 'int16',
+                     'long_name': 'inverse monin obukhov length',
+                     'units': 'm-1',
+                     'range_after_scale_and_offset': [-10.0, 10.0]},
+   'pressure': {'name': 'pressure',
+                'dimensions': ['time', 'south_north', 'west_east'],
+                'dtype': 'int16',
+                'long_name': 'pressure at',
+                'units': 'Pa',
+                'range_after_scale_and_offset': [50000.0, 110000.0],
+                'heights': [0, 100, 200]},
+   'temperature': {'name': 'temperature',
+                   'dimensions': ['time', 'south_north', 'west_east'],
+                   'dtype': 'int16',
+                   'long_name': 'temperature at',
+                   'units': 'K',
+                   'range_after_scale_and_offset': [150.0, 350.0],
+                   'heights': [2, 10, 20, 40, 60, 80, 100, 120, 140,
+                               160, 180, 200]},
+   'wind_dir': {'name': 'winddirection',
+                'dimensions': ['time', 'south_north', 'west_east'],
+                'dtype': 'int16',
+                'long_name': 'wind direction at',
+                'units': 'degree',
+                'range_after_scale_and_offset': [0, 360.0],
+                'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                            180, 200]},
+   'wind_speed': {'name': 'windspeed',
+                  'dimensions': ['time', 'south_north', 'west_east'],
+                  'dtype': 'int16',
+                  'long_name': 'wind speed at',
+                  'units': 'm s-1',
+                  'range_after_scale_and_offset': [0, 200.0],
+                  'heights': [10, 20, 40, 60, 80, 100, 120, 140, 160,
+                              180, 200]},
+   'rh': {'name': 'relativehumidity_2m',
+          'dimensions': ['time', 'south_north', 'west_east'],
+          'dtype': 'int16',
+          'long_name': 'relative humidity',
+          'units': 'percent',
+          'range_after_scale_and_offset': [0.0, 100.0]}}
+
+If a diffent set of variables or additional variables are desired a JSON file
+with the above format can be passed to ``run-wrf-to-wtk`` through the
+``--var_attr_path`` option. Below is an example of how to add additional
+variables and hub-heights to the default WTK variables shown above.
+
+.. code-block:: python
+
+  import os
+  import wtk
+  from rex.utilities.utilities import write_json
+
+  # Define custom hub-heights
+  ws_h = [10, 20, 100, 200, 300, 500, 1000]
+  t_h = [2, 20, 100, 200, 300, 500, 1000]
+  p_h = [0, 100, 200, 500]
+
+  # Define additional variables to extract from WRF
+  new_vars = {'friction_velocity': {'heights': [2],
+                                    'dtype': 'uint16',
+                                    'scale': 10000.0,
+                                    'units': 'm s-1'},
+              'sensible_heat_flux': {'dtype': 'float32',
+                                     'scale': 1.0,
+                                     'units': 'W m-2'},
+              'latent_heat_flux': {'dtype': 'float32',
+                                   'scale': 1.0,
+                                   'units': 'W m-2'},
+              'skin_temperature': {'dtype': 'int16',
+                                   'units': 'C',
+                                   'scale': 100.0},
+              'boundary_layer_height': {'dtype': 'uint16',
+                                        'units': 'm',
+                                        'scale': 10.0},
+              'virtual_potential_temperature': {'dtype': 'int16',
+                                                'units': 'C',
+                                                'scale': 100.0,
+                                                'heights': t_h},
+               'U': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'},
+               'V': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'}}
+
+  # Load the default WTK variables and their attributes
+  wtk_vars = wtk.WTK_VARS.copy()
+  # Add new variables to the dictionary
+  wtk_vars.update(new_vars)
+  # Modify the hub-heights of the default variables
+  wtk_vars['pressure']['heights'] = p_h
+  wtk_vars['temperature']['heights'] = t_h
+  wtk_vars['wind_speed']['heights'] = ws_h
+  wtk_vars['wind_dir']['heights'] = ws_h
+
+  # Write to a .json file
+  out_path = os.path.join(os.getcwd(), 'wtk_test_attrs.json')
+  write_json(out_path, wtk_vars)
+
+wtk-to-h5
++++++++++
+
+By default the following variables and hub-heights will be post-processed from
+WTK .nc  to WTK .h5 format:
+
+.. code-block:: python
+
+  {'inversemoninobukhovlength': {'heights': [2],
+                                 'dtype': 'float32',
+                                 'scale': 1,
+                                 'units': 'm-1'},
+   'relativehumidity': {'heights': [2],
+                        'dtype': 'uint16',
+                        'scale': 100.0,
+                        'units': 'percent'},
+   'pressure': {'heights': [0, 100, 200],
+                'dtype': 'uint16',
+                'scale': 0.1,
+                'units': 'Pa'},
+   'temperature': {'heights': [2, 10, 20, 40, 60, 80, 100, 120,
+                               140, 160, 180, 200],
+                   'dtype': 'int16',
+                   'scale': 100.0,
+                   'units': 'C'},
+   'winddirection': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                                 140, 160, 180, 200],
+                     'dtype': 'uint16',
+                     'scale': 100.0,
+                     'units': 'degree from N'},
+   'windspeed': {'heights': [10, 20, 40, 60, 80, 100, 120,
+                             140, 160, 180, 200],
+                 'dtype': 'uint16',
+                 'scale': 100.0,
+                 'units': 'm s-1'}}
+
+If a diffent set of variables or additional variables are desired a JSON file
+with the above format can be passed to ``convert-to-h5`` through the
+``--var_attr_path`` option. Below is an example of how to add additional
+variables and hub-heights to the default H5 variables shown above.
+
+.. code-block:: python
+
+  import os
+  import wtk
+  from rex.utilities.utilities import write_json
+
+  # Define custom hub-heights
+  ws_h = [10, 20, 100, 200, 300, 500, 1000]
+  t_h = [2, 20, 100, 200, 300, 500, 1000]
+  p_h = [0, 100, 200, 500]
+
+  # Define additional variables to convert from .nc to .h5 format
+  new_vars = {'friction_velocity': {'heights': [2],
+                                    'dtype': 'uint16',
+                                    'scale': 10000.0,
+                                    'units': 'm s-1'},
+              'sensible_heat_flux': {'dtype': 'float32',
+                                     'scale': 1.0,
+                                     'units': 'W m-2'},
+              'latent_heat_flux': {'dtype': 'float32',
+                                   'scale': 1.0,
+                                   'units': 'W m-2'},
+              'skin_temperature': {'dtype': 'int16',
+                                   'units': 'C',
+                                   'scale': 100.0},
+              'boundary_layer_height': {'dtype': 'uint16',
+                                        'units': 'm',
+                                        'scale': 10.0},
+              'virtual_potential_temperature': {'dtype': 'int16',
+                                                'units': 'C',
+                                                'scale': 100.0,
+                                                'heights': t_h},
+               'U': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'},
+               'V': {'heights': ws_h,
+                     'dtype': 'float32',
+                     'scale': 1.0,
+                     'units': 'm s-1'}}
+
+  # Load the default H5 variables and their attributes
+  h5_vars = wtk.H5_VARS.copy()
+  # Add new variables to the dictionary
+  h5_vars.update(new_vars)
+  # Modify the hub-heights of the default variables
+  h5_vars['pressure']['heights'] = p_h
+  h5_vars['temperature']['heights'] = t_h
+  h5_vars['windspeed']['heights'] = ws_h
+  h5_vars['winddirection']['heights'] = ws_h
+
+  # Write to a .json file
+  out_path = os.path.join(os.getcwd(), 'h5_test_attrs.json')
+  write_json(out_path, h5_vars)
+
 
 wtk CLI
 -------
