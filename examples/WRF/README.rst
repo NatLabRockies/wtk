@@ -208,14 +208,16 @@ WRF post-processing is a two step process:
   the complete set of 5-minute outputs)
 - ``time_format`` is only needed if ``times`` is not in the WRF output file.
   ``time_format`` should match the format of the timestamp used in the file name.
-- ``lat_lon_path`` is required if ``XLAT``, ``XLON``, and/or ``HGT`` are not in the
-  WRF output files. Should point to the file created in (1)
+- ``lat_lon_path`` is required if ``XLAT``, ``XLON``, and/or ``HGT`` are not
+  in the WRF output files which is not preferred and will be deprecated in a
+  future release.  If absolutely needed this should point to the file created
+  in (1)
 - ``max_workers`` defines the number of parallel workers to use during
   post-processing. It can be estimated as
   ``max_workers = (avail mem / wrf_file_size) * 2``. By default all available
   CPUs will be used.
 
-3) Combine WTK .nc files into ``reV`` compliant time-series .h5 files
+1) Combine WTK .nc files into ``reV`` compliant time-series .h5 files
 
 .. code-block:: bash
 
@@ -550,6 +552,44 @@ variables and hub-heights to the default H5 variables shown above.
   out_path = os.path.join(os.getcwd(), 'h5_test_attrs.json')
   write_json(out_path, h5_vars)
 
+h5 Meta Data
+------------
+
+In order to convert the WTK .nc files into a reV compliant .h5 file a
+"meta" data table must be created. This table is used:
+
+1) To determine which pixels are transfered to the .h5 file
+2) As the ``meta`` dataset in the .h5 file indicating the locational
+   information for each site in the .h5 timeseries datasets.
+
+A minimum this table must contain the
+following columns for every pixel in the WTK .nc files:
+- latitude
+- longitude
+- mask
+
+where mask indicates whether that pixel will be transfered to the .h5 file or
+not. Typically any pixel beyond the Exclusive Economic Zone (EEZ) is not
+transfer to the .h5 file.
+
+When WTK .nc data is converted to reV time-series format the variable arrays
+in each WTK .nc file must be flattened into a vector and then masked
+(if applicable) to remove unwanted sites. This is then inserted as a single row
+(timestep) in the .h5 timeseries arrays. By default the variable arrays are
+flattened using column major. NOTE: this is not the default
+
+If the output file is to be used in reV additional geospatial data is
+needed.
+
+Required data:
+- timezone (integer offset from UTC)
+- elevation (in meters)
+
+Recommended data:
+- offshore (flag indicating offshore pixels)
+- country
+- state
+- county
 
 wtk CLI
 -------

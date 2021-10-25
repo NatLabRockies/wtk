@@ -629,8 +629,7 @@ def nc_to_h5(ctx, nc_dir, t_extent, month):
             t_extent = None
 
         NCtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
-                   ctx.obj['LAT_LON_PATH'], nc_dir,
-                   t_extent=t_extent, month=month,
+                   nc_dir, t_extent=t_extent, month=month,
                    var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                    process_dir=ctx.obj['PROCESS_DIR'],
                    flatten_order=ctx.obj['FLATTEN_ORDER'],
