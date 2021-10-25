@@ -420,7 +420,7 @@ class NCtoH5(WTKtoH5):
         """
         logger.info('Processing {} to {}:'
                     .format(nc_dir, h5_path))
-        toH5 = cls(h5_path, meta_path, lat_lon_path, nc_dir,
+        toH5 = cls(h5_path, meta_path, nc_dir,
                    t_extent=t_extent, month=month, spinup_time=spinup_time,
                    time_format=time_format, var_attr_path=var_attr_path,
                    process_dir=process_dir, flatten_order=flatten_order)
