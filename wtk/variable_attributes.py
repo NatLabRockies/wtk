@@ -423,7 +423,7 @@ def load_wtk_attrs(json_path=None, default_attrs=WTK_VARS):
                  "variable attribute files", DeprecationWarning)
             wtk_attrs = wtk_attrs.rename(columns={'names': 'name'})
 
-    if 'times' in wtk_attrs:
+    if 'times' in wtk_attrs.index:
         msg = ("'times' is now a required variable along with XLAT and XLONG, "
                "please remove from future wtk attr jsons")
         warn(msg, DeprecationWarning)
