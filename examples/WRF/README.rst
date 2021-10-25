@@ -576,7 +576,9 @@ When WTK .nc data is converted to reV time-series format the variable arrays
 in each WTK .nc file must be flattened into a vector and then masked
 (if applicable) to remove unwanted sites. This is then inserted as a single row
 (timestep) in the .h5 timeseries arrays. By default the variable arrays are
-flattened using column major. NOTE: this is not the default
+flattened using column major. NOTE: this is not the default method for
+flattening data in python/numpy! In numpy you must use ``order='F'`` to
+flatten by column.
 
 If the output file is to be used in reV additional geospatial data is
 needed.
@@ -590,6 +592,46 @@ Recommended data:
 - country
 - state
 - county
+
+When the above geospatial attributes are output from most GIS software there
+are a couple of "artifacts" that should be fixed before writing running
+``convert-to-h5``.
+
+1) HDF5 "tables" can only have a single datatype per column
+2) Many programs default to float64 precision which can lead to unneeded bytes
+3) The "mask" column must be a boolean flag (True/False) not an integer (0/1)
+
+(1) is by far the most important and can cause issues if sites do not have a
+valid "country", "state", or "county" value. It is advised to replace any
+"null" values in those columns with the string "None" to prevent the presence
+of mixed dtypes (str and float).
+
+Below is a code example that address the above issues:
+
+.. code-block:: python
+
+  import pandas as pd
+
+  # load meta data .csv into pandas
+  path = 'wtk_meta.csv'
+  meta = pd.read_csv(path)
+
+  # Fill nan values in country/state/county columns with "None"
+  cols = ['country', 'state', 'county']
+  meta[cols] = meta[cols].fillna('None')
+
+  # Convert lat/lon columns to float32
+  cols = ['latitude', 'longitude']
+  meta[cols] = meta[cols].astype(np.float32)
+
+  # rename GIS "include_mask" columns to "mask" and convert to boolean dtype
+  meta = meta.rename(columns={'include_mask': 'mask'})
+  meta['mask'] = meta['mask'].astype(bool)
+
+  # Dump to a new .csv ignoring the index
+  # NOTE: F is added to the end of the file name to indicate that column major
+  out_path = 'wtk_h5_Meta_F.csv'
+  meta.to_csv(out_path, index=False)
 
 wtk CLI
 -------
