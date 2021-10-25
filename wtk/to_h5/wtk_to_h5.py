@@ -255,9 +255,7 @@ class NCtoH5(WTKtoH5):
                                                   time_format=time_format)
         self._nc_dir = nc_dir
         self._time_format = time_format
-        self._var_attrs = load_h5_attrs(json_path=var_attr_path,
-                                        defaults=self.DEFAULT_ATTRS,
-                                        generator=self.DEFAULT_GENERATOR)
+        self._var_attrs = load_h5_attrs(json_path=var_attr_path)
         self._flatten_order = flatten_order
 
     @staticmethod
