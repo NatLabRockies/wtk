@@ -52,10 +52,10 @@ class WTKtoH5(BaseToH5):
         ts = time.time()
         for var, var_attrs in self._var_attrs.iterrows():
             tv = time.time()
-            status = self.status
             logger.info('\t- Processing {}'.format(var))
             status = DirToH5.run(self._h5_path, nc_dir, var_attrs,
-                                 self.coordinates, self.mask, status,
+                                 self.coordinates, self.mask,
+                                 self.status.copy(),
                                  merge_months=merge_months,
                                  flatten_order=self._flatten_order,
                                  spinup_time=spinup_time,
