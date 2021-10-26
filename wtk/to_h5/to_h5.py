@@ -435,13 +435,6 @@ class BaseToH5(ABC):
         """
         Clean up files and ensure all time-steps have been filled!
         """
-        if self._final_path is not None:
-            logger.debug('\t- Copying {} to {}'
-                         .format(self._h5_path, self._final_path))
-            shutil.copy(self._h5_path, self._final_path)
-            os.remove(self._h5_path)
-            self._h5_path, self._final_path = self._final_path, None
-
         if np.sum(~self.status['filled']) != 0:
             missing = self.status.index[~self.status['filled']]
             msg = ('Timeseries is incomplete:'
@@ -452,6 +445,13 @@ class BaseToH5(ABC):
 
         status_path = self._h5_path.replace('.h5', '_status.csv')
         os.remove(status_path)
+
+        if self._final_path is not None:
+            logger.debug('\t- Copying {} to {}'
+                         .format(self._h5_path, self._final_path))
+            shutil.copy(self._h5_path, self._final_path)
+            os.remove(self._h5_path)
+            self._h5_path, self._final_path = self._final_path, None
 
 
 class DirToH5:
