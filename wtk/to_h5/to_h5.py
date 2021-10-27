@@ -630,7 +630,9 @@ class DirToH5:
             by default 1e-6
         """
         if not np.allclose(lat_lon, meta_coords, rtol=0, atol=atol):
-            msg = ('.nc (lat, lon) and meta (lat, lon) do not match!')
+            diff = np.mean(np.abs(lat_lon - meta_coords))
+            msg = ('.nc (lat, lon) and meta (lat, lon) do not match! '
+                   'Values differ by {} on average'.format(diff))
             logger.error(msg)
             raise ValueError(msg)
 
