@@ -31,7 +31,7 @@ class HRRRDir(DirToH5):
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  suffix='.wrfprsf00.grib2', tmp_dir=None,
-                 flatten_order='F', coords_atol=1e-4):
+                 flatten_order='F', coords_atol=1e-3):
         """
         Parameters
         ----------
@@ -57,7 +57,7 @@ class HRRRDir(DirToH5):
             major, by default 'F'
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         """
         self._h5_path = h5_path
         self._mask = mask
@@ -219,7 +219,7 @@ class HRRRDir(DirToH5):
 
         return lat_lon
 
-    def _check_meta_coords(self, meta_coords, coords_atol=1e-4):
+    def _check_meta_coords(self, meta_coords, coords_atol=1e-3):
         """
         Compare meta and wtk lat lons coordinates
 
@@ -229,7 +229,7 @@ class HRRRDir(DirToH5):
             (n, 2) coordinats from h5 meta data
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         """
         lat_lon = self.extract_lat_lon(self._hrrr_files[0],
                                        flatten_order=self._flatten_order)
@@ -457,7 +457,7 @@ class HRRRDir(DirToH5):
     @classmethod
     def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
             suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
-            coords_atol=1e-4, max_workers=None):
+            coords_atol=1e-3, max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -485,7 +485,7 @@ class HRRRDir(DirToH5):
             major, by default 'F'
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -659,7 +659,7 @@ class HRRRtoH5(BaseToH5):
                                        var_attrs)
 
     def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
-                    coords_atol=1e-4, max_workers=None):
+                    coords_atol=1e-3, max_workers=None):
         """
         Extract HRRR .grib2 files from directory and load into .h5 file
 
@@ -674,7 +674,7 @@ class HRRRtoH5(BaseToH5):
             hrrr_dir is a s3 path, by default None
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -693,7 +693,7 @@ class HRRRtoH5(BaseToH5):
         self.status = status
 
     def to_h5(self, hrrr_root, suffix='.wrfprsf00.grib2', tmp_dir=None,
-              coords_atol=1e-4, max_workers=None, clobber=False):
+              coords_atol=1e-3, max_workers=None, clobber=False):
         """
         Process ERA5 .nc files into annual .h5
 
@@ -708,7 +708,7 @@ class HRRRtoH5(BaseToH5):
             hrrr_dir is a s3 path, by default None
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
@@ -736,7 +736,7 @@ class HRRRtoH5(BaseToH5):
     def run(cls, h5_path, meta_path, hrrr_root,
             year=None, var_attr_path=None, process_dir=None,
             flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
-            coords_atol=1e-4, max_workers=None, clobber=False):
+            coords_atol=1e-3, max_workers=None, clobber=False):
         """
         Create annual ERA5 .h5 file
 
@@ -770,7 +770,7 @@ class HRRRtoH5(BaseToH5):
             hrrr_dir is a s3 path, by default None
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
-            by default 1e-4
+            by default 1e-3
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
