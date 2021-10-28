@@ -315,23 +315,23 @@ def default_era5_attrs():
 
 
 HRRR_VARS = {'specifichumidity_2m': {'heights': None,
-                                     'hrrr_name': 'SPFH_P0_L103_GLC0',
+                                     'source_name': 'SPFH_P0_L103_GLC0',
                                      'dtype': 'uint16',
                                      'scale': 100.0,
                                      'units': 'kg kg-1'},
              'pressure_0m': {'heights': None,
-                             'hrrr_name': 'PRES_P0_L1_GLC0',
+                             'source_name': 'PRES_P0_L1_GLC0',
                              'dtype': 'int16',
                              'scale': 100.0,
                              'units': 'C'},
              'temperature_2m': {'heights': None,
-                                'hrrr_name': 'TMP_P0_L103_GLC0',
+                                'source_name': 'TMP_P0_L103_GLC0',
                                 'dtype': 'uint16',
                                 'scale': 0.1,
                                 'units': 'Pa'},
              'temperature': {'heights': [40, 60, 80, 100, 120,
                                          140, 160, 180, 200],
-                             'hrrr_name': 'TMP_P0_L100_GLC0',
+                             'source_name': 'TMP_P0_L100_GLC0',
                              'dtype': 'int16',
                              'scale': 100.0,
                              'units': 'C'},
@@ -382,7 +382,7 @@ def default_hrrr_attrs():
     -------
     'Pandas.DataFrame'
         Timeseries .h5 variable attributes
-        - [ds_name, heights, hrrr_name, dtype, scale, units]
+        - [ds_name, heights, source_name, dtype, scale, units]
     """
 
     return generate_grib_attrs(HRRR_VARS)
