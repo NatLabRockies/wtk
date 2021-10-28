@@ -259,7 +259,7 @@ class HRRRDir(DirToH5):
             computed variable data, if heights is None var_data is a vector,
             else a dict with vectors for each height
         """
-        var_name = var_attr['hrrr_name']
+        var_name = var_attr['source_name']
         ds_name = var_attr.name
         heights = var_attr['heights']
         scale = var_attr['scale']
@@ -513,7 +513,7 @@ class HRRRtoH5(BaseToH5):
     for a single year
     """
     DEFAULT_ATTRS = HRRR_VARS
-    DEFAULT_GENERATOR = "HRRR"
+    DEFAULT_GENERATOR = "GRIB"
 
     def __init__(self, h5_path, meta_path, year=None,
                  var_attr_path=None, process_dir=None,

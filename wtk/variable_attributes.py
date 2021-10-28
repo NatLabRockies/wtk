@@ -347,9 +347,9 @@ HRRR_VARS = {'specifichumidity_2m': {'heights': None,
                            'units': 'm s-1'}}
 
 
-def generate_hrrr_attrs(var_attrs):
+def generate_grib_attrs(var_attrs):
     """
-    Generate h5 variable attribues table
+    Generate h5 variable attributes table
 
     Parameters
     ----------
@@ -362,15 +362,15 @@ def generate_hrrr_attrs(var_attrs):
     h5_var_attrs : pandas.DataFrame
         DataFrame of h5 variable attributes
     """
-    cols = ['heights', 'hrrr_name', 'dtype', 'scale', 'units']
-    hrrr_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
+    cols = ['heights', 'source_name', 'dtype', 'scale', 'units']
+    h5_var_attrs = pd.DataFrame(deepcopy(var_attrs)).T
 
     msg = f"{cols} keys are needed for each variable in 'var_attrs'"
-    assert set(cols).issubset(hrrr_var_attrs.columns), msg
+    assert set(cols).issubset(h5_var_attrs.columns), msg
 
-    hrrr_var_attrs = hrrr_var_attrs.where(hrrr_var_attrs.notnull(), None)
+    h5_var_attrs = h5_var_attrs.where(h5_var_attrs.notnull(), None)
 
-    return hrrr_var_attrs
+    return h5_var_attrs
 
 
 def default_hrrr_attrs():
@@ -385,7 +385,7 @@ def default_hrrr_attrs():
         - [ds_name, heights, hrrr_name, dtype, scale, units]
     """
 
-    return generate_hrrr_attrs(HRRR_VARS)
+    return generate_grib_attrs(HRRR_VARS)
 
 
 # pylint: disable=dangerous-default-value
@@ -449,7 +449,7 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
         by default H5_VARS
     generator : str, optional
         Generator function to use to convert input dictionary to DataFrame
-        of h5 variables and their attributes, either WTK or HRRR,
+        of h5 variables and their attributes, either WTK or GRIB,
         by default WTK
 
     Returns
@@ -458,7 +458,7 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
         DataFrame of variables to post-process to .h5 and the needed attributes
     """
     generators = {'wtk': generate_h5_attrs,
-                  'hrrr': generate_hrrr_attrs}
+                  'grib': generate_grib_attrs}
     generator = generators[generator.lower()]
     if json_path is None:
         h5_attrs = generator(default_attrs)
