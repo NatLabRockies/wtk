@@ -8,7 +8,6 @@ import logging
 import numpy as np
 import os
 import pandas as pd
-import tempfile
 import time
 
 from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
@@ -30,7 +29,7 @@ class HRRRDir(DirToH5):
     """
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
-                 suffix='.wrfprsf00.grib2', tmp_dir=None,
+                 suffix='.wrfprsf00.grib2', tmp_dir=None, tmp_cleanup=True,
                  flatten_order='F', coords_atol=1e-3):
         """
         Parameters
@@ -52,6 +51,10 @@ class HRRRDir(DirToH5):
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        tmp_cleanup : bool
+            Flag to cleanup source hrrr files in tmp_dir. Setting this to False
+            is useful for debugging (tmp_cleanup=False saves the files in
+            tmp_dir so you dont have to redownload them)
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -61,20 +64,24 @@ class HRRRDir(DirToH5):
         """
         self._h5_path = h5_path
         self._mask = mask
+        self._tmp_cleanup = tmp_cleanup
         if hrrr_dir.startswith('s3:') and tmp_dir is None:
             msg = "A 'tmp_dir' is needed to process files stored on S3!"
             logger.error(msg)
             raise ValueError(msg)
 
         if tmp_dir:
-            self._tmp_dir = tempfile.TemporaryDirectory(dir=tmp_dir)
+            # append the s3 path so the tmp dir is specific to the date stamp
+            self._tmp_dir = tmp_dir + '/' + hrrr_dir.lower().replace('s3:', '')
+            if not os.path.exists(self._tmp_dir):
+                os.makedirs(self._tmp_dir)
         else:
             self._tmp_dir = None
 
         self._hrrr_files, self._h5_slice, self._fill_flag = \
             self._files_to_process(hrrr_dir, status,
                                    suffix=suffix,
-                                   tmp_dir=tmp_dir)
+                                   tmp_dir=self._tmp_dir)
 
         self._var_attrs = var_attrs
         self._status = status
@@ -93,8 +100,10 @@ class HRRRDir(DirToH5):
         """
         Closes dataset on exiting with
         """
-        if self._tmp_dir is not None:
-            self._tmp_dir.cleanup()
+        if self._tmp_dir is not None and self._tmp_cleanup:
+            # do this manually, for some reason tempfile isnt working
+            for fn in os.listdir(self._tmp_dir):
+                os.remove(os.path.join(self._tmp_dir, fn))
 
     @classmethod
     def _get_fill_hr(cls, hr, missing_hrs):
@@ -382,8 +391,8 @@ class HRRRDir(DirToH5):
                     var_data = self._update_var_data(var_data, data)
 
             tt = (time.time() - ts) / 60
-            logger.debug('\t - Data for {} extracted in {:.4f} minutes'
-                         .format(var_attr.name, tt))
+            logger.info('\t - Data for {} extracted in {:.4f} minutes'
+                        .format(var_attr.name, tt))
 
             return var_data
         except Exception:
@@ -693,6 +702,7 @@ class HRRRtoH5(BaseToH5):
         """
         logger.info('- Processing {}'.format(hrrr_dir))
         ts = time.time()
+
         status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
                              self.coordinates, self.mask, self.status,
                              suffix=suffix, tmp_dir=tmp_dir,
