@@ -1008,9 +1008,15 @@ class WRFHeights(WRF):
         assert var_array.shape == h_array.shape, msg
 
         heights = [heights] if isinstance(heights, (int, float)) else heights
-        h_min = h_array.min()
-        h_max = h_array.max()
+        h_min = np.nanmin(h_array)
+        h_max = np.nanmax(h_array)
         height_check = (h_min < min(heights) and max(heights) < h_max)
+
+        if np.isnan(h_min):
+            msg = 'All pressure level height data is NaN!'
+            logger.error(msg)
+            raise RuntimeError(msg)
+
         if not height_check:
             msg = ('Heights {} exceed the bounds of the pressure levels: '
                    '({}, {})'.format(heights, h_min, h_max))

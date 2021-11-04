@@ -155,7 +155,13 @@ class HRRRDir(DirToH5):
                     assert tmp_dir, msg
                     src = os.path.join(day_dir, file)
                     file = os.path.join(tmp_dir, file)
-                    FS.copy(src, file, anon=True)
+                    if os.path.exists(file):
+                        logger.info('\t - Not transfering, exists: {}'
+                                    .format(file))
+                    else:
+                        logger.info('\t - Transfering from {} to: {}'
+                                    .format(src, file))
+                        FS.copy(src, file, anon=True)
                 else:
                     file = os.path.join(day_dir, file)
 
@@ -354,13 +360,19 @@ class HRRRDir(DirToH5):
         try:
             ts = time.time()
             if max_workers > 1:
+                logger.debug('\t - Spinning up process pool for variable "{}"'
+                             .format(var_attr.name))
                 with SpawnProcessPool(max_workers=max_workers) as exe:
                     futures = [exe.submit(self._compute_var, hrrr_file,
                                           var_attr, self._mask,
                                           flatten_order=self._flatten_order)
                                for hrrr_file in self._hrrr_files]
 
-                    for future in futures:
+                    for i, future in enumerate(futures):
+                        logger.debug('\t - Completed {} out of {} futures '
+                                     'for "{}"'
+                                     .format(i + 1, len(futures),
+                                             var_attr.name))
                         data = future.result()
                         var_data = self._update_var_data(var_data, data)
             else:
@@ -441,7 +453,7 @@ class HRRRDir(DirToH5):
         """
         for var_name, var_attr in self._var_attrs.iterrows():
             ts = time.time()
-            logger.debug("Transfering {} data to {}"
+            logger.debug("\t - Transfering {} data to {}"
                          .format(var_name, self._h5_path))
             self._transfer_var(var_attr, max_workers=max_workers)
             tt = (time.time() - ts) / 60

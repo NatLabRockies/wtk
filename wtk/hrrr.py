@@ -5,9 +5,14 @@ Module to process WRF output files
 import numpy as np
 import os
 import xarray as xr
+from scipy import ndimage as nd
+import logging
+from warnings import warn
 
 from wtk.wrf import WRFHeights
 from wtk.utilities import calc_wind_spd_dir
+
+logger = logging.getLogger(__name__)
 
 
 class HRRR:
@@ -23,16 +28,16 @@ class HRRR:
         """
 
         self._dataset_iso = xr.open_dataset(
-            path_in, engine="cfgrib",
+            path_in, engine="cfgrib", indexpath='',
             filter_by_keys={'typeOfLevel': 'isobaricInhPa'})
 
         self._dataset_2m = xr.open_dataset(
-            path_in, engine="cfgrib",
+            path_in, engine="cfgrib", indexpath='',
             filter_by_keys={'typeOfLevel': 'heightAboveGround',
                             'level': 2})
 
         self._dataset_surf = xr.open_dataset(
-            path_in, engine="cfgrib",
+            path_in, engine="cfgrib", indexpath='',
             filter_by_keys={'typeOfLevel': 'surface',
                             'stepType': 'instant'})
 
@@ -189,6 +194,23 @@ class HRRR:
         if self._h_arr is None:
             self._h_arr = self['gh'] - self.surface_elev
 
+            nan_mask = np.isnan(self._h_arr)
+            nan_frac = nan_mask.sum() / self._h_arr.size
+
+            if nan_mask.any():
+                # simple NN fill
+                indices = nd.distance_transform_edt(nan_mask,
+                                                    return_distances=False,
+                                                    return_indices=True)
+                self._h_arr = self._h_arr[tuple(indices)]
+
+            if nan_frac > 0.25:
+                msg = ('HRRR file "{}" has {:.2f}% NaN values in the '
+                       '3D height matrix!'
+                       .format(self._file_name, 100 * nan_frac))
+                logger.warning(msg)
+                warn(msg)
+
         return self._h_arr
 
     def interp_var(self, var_name, heights):
@@ -210,7 +232,14 @@ class HRRR:
         """
 
         var_array = self[var_name]
-        var_array = WRFHeights.interp3D(var_array, self.height_arr, heights)
+        try:
+            var_array = WRFHeights.interp3D(var_array, self.height_arr,
+                                            heights)
+        except Exception as e:
+            msg = ('Could not process "{}" for file: {}'
+                   .format(var_name, self._file_name))
+            logger.error(msg)
+            raise RuntimeError(msg) from e
 
         return var_array
 
