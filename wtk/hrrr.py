@@ -77,7 +77,7 @@ class HRRR:
         out : ndarray
             3D array of variables values for a single time-step
         """
-
+ 
         if var_name in self.variables_2m:
             return self._dataset_2m[var_name].values
 
@@ -197,7 +197,13 @@ class HRRR:
         var_array : ndarray
             3D array (height, lat, lon) of desired variable
         """
+        
+        # FIXME: this can return a 2D array, maybe from _dataset_2m or surf?
+        #print('var_name', var_name)
         var_array = self[var_name]
+        #print('shape of self[var_name]', np.shape(var_array))
+        var_array = self._dataset[var_name].values
+        #print('shape of self._dataset[var_name].values', np.shape(var_array))
         var_array = WRFHeights.interp3D(var_array, self.height_arr, heights)
 
         return var_array
