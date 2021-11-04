@@ -22,7 +22,7 @@ class HRRR:
             Path to HRRR .GRIB file
         """
 
-        self._dataset = xr.open_dataset(
+        self._dataset_iso = xr.open_dataset(
             path_in, engine="cfgrib",
             filter_by_keys={'typeOfLevel': 'isobaricInhPa'})
 
@@ -56,7 +56,7 @@ class HRRR:
         Closes dataset on exiting with
         """
 
-        self._dataset.close()
+        self._dataset_iso.close()
         self._dataset_2m.close()
         self._dataset_surf.close()
 
@@ -77,15 +77,16 @@ class HRRR:
         out : ndarray
             3D array of variables values for a single time-step
         """
- 
-        if var_name in self.variables_2m:
+
+        # prioritize isobaric 3D data
+        if var_name in self.variables_iso:
+            return self._dataset_iso[var_name].values
+
+        elif var_name in self.variables_2m:
             return self._dataset_2m[var_name].values
 
         elif var_name in self.variables_surf:
             return self._dataset_surf[var_name].values
-
-        elif var_name in self.variables:
-            return self._dataset[var_name].values
 
         else:
             raise KeyError('{:} is not a valid variable, but be one of:\n{}'
@@ -104,11 +105,21 @@ class HRRR:
         list
         """
         if self._variables is None:
-            self._variables = sorted(list(self._dataset)
+            self._variables = sorted(list(self._dataset_iso)
                                      + list(self._dataset_2m)
                                      + list(self._dataset_surf))
 
         return self._variables
+
+    @property
+    def variables_iso(self):
+        """Get a list of variables available at 3D isobaric levels.
+
+        Returns
+        -------
+        list
+        """
+        return sorted(list(self._dataset_iso))
 
     @property
     def variables_2m(self):
@@ -142,8 +153,8 @@ class HRRR:
         lon : ndarray
             Array of longitudes
         """
-        lat = self._dataset.latitude.values
-        lon = self._dataset.longitude.values
+        lat = self._dataset_iso.latitude.values
+        lon = self._dataset_iso.longitude.values
 
         # make sure lon values are negative for western hemisphere
         if (lon > 180).all():
@@ -197,13 +208,8 @@ class HRRR:
         var_array : ndarray
             3D array (height, lat, lon) of desired variable
         """
-        
-        # FIXME: this can return a 2D array, maybe from _dataset_2m or surf?
-        #print('var_name', var_name)
+
         var_array = self[var_name]
-        #print('shape of self[var_name]', np.shape(var_array))
-        var_array = self._dataset[var_name].values
-        #print('shape of self._dataset[var_name].values', np.shape(var_array))
         var_array = WRFHeights.interp3D(var_array, self.height_arr, heights)
 
         return var_array
