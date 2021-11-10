@@ -69,6 +69,11 @@ class BaseToH5(ABC):
             self._final_path = None
             self._h5_path = h5_path
 
+        # attrs to save already processed chunks.
+        # Can be used to restart half-successful jobs.
+        self._progress = []
+        self._progress_path = self._final_path.replace('.h5', '.txt')
+
         self._process_dir = process_dir
         self._year = self._parse_year(os.path.basename(h5_path), year=year)
         self._time_index = self._create_time_index(self._year, dt=dt)

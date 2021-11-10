@@ -132,7 +132,7 @@ class HRRRDir(DirToH5):
     def _files_to_process(cls, day_dir, status, suffix='.wrfprsf00.grib2',
                           tmp_dir=None):
         """
-        Find HRRR .grib files in day_dir
+        Find HRRR .grib files in day_dir and copy to temp dir
 
         Parameters
         ----------
@@ -568,6 +568,19 @@ class HRRRtoH5(BaseToH5):
                          process_dir=process_dir,
                          flatten_order=flatten_order)
 
+        # Can be moved to BaseToH5 init when we're ready to do partial progress
+        # feature for other wrf processing code.
+        if os.path.exists(self._progress_path):
+            logger.info('Progress file exists, loading: {}'
+                        .format(self._progress_path))
+            with open(self._progress_path, 'r') as f:
+                self._progress = f.readlines()
+                self._progress = [x.strip('\n') for x in self._progress]
+                logger.info('Progress file has {} entries representing a '
+                            'partially completed job. Starting from last '
+                            'completion entry: {}'
+                            .format(len(self._progress), self._progress[-1]))
+
     @classmethod
     def _init_var(cls, h5_file, var, shape, var_attrs):
         """
@@ -743,14 +756,21 @@ class HRRRtoH5(BaseToH5):
             day = day.strftime('%Y%m%d')
             day_dir = 'hrrr.{}/conus'.format(day)
             day_dir = os.path.join(hrrr_root, day_dir)
-            try:
-                self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
-                                 coords_atol=coords_atol,
-                                 max_workers=max_workers)
-            except Exception:
-                logger.exception('- Error processing {}'
-                                 .format(day))
-                raise
+            if day_dir in self._progress:
+                logger.info('\t - Skipping, progress file says we already '
+                            'processed this: {}'.format(day_dir))
+            else:
+                try:
+                    self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
+                                     coords_atol=coords_atol,
+                                     max_workers=max_workers)
+                except Exception as e:
+                    msg = '- Error processing {}'.format(day)
+                    logger.exception(msg)
+                    raise RuntimeError(msg) from e
+                else:
+                    with open(self._progress_path, 'a') as f:
+                        f.write('\n' + day_dir)
 
         self._clean_up()
 
