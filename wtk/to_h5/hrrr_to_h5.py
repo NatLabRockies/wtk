@@ -30,7 +30,7 @@ class HRRRDir(DirToH5):
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  suffix='.wrfprsf00.grib2', tmp_dir=None, tmp_cleanup=True,
-                 flatten_order='F', coords_atol=1e-3):
+                 all_dirs=None, flatten_order='F', coords_atol=1e-3):
         """
         Parameters
         ----------
@@ -55,6 +55,9 @@ class HRRRDir(DirToH5):
             Flag to cleanup source hrrr files in tmp_dir. Setting this to False
             is useful for debugging (tmp_cleanup=False saves the files in
             tmp_dir so you dont have to redownload them)
+        all_dirs : list
+            Ordered list of hrrr directories. Optional but becomes necessary if
+            the hrrr_dir day is missing all files.
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -78,6 +81,10 @@ class HRRRDir(DirToH5):
         else:
             self._tmp_dir = None
 
+        if hrrr_dir.startswith('s3:'):
+            msg = 'tmp_dir is needed to process files on S3!'
+            assert tmp_dir, msg
+
         self._hrrr_files, self._h5_slice, self._fill_flag = \
             self._files_to_process(hrrr_dir, status,
                                    suffix=suffix,
@@ -87,6 +94,7 @@ class HRRRDir(DirToH5):
         self._status = status
         self._flatten_order = flatten_order
         self._check_meta_coords(meta_coords, coords_atol=coords_atol)
+        self._all_dirs = all_dirs
 
         logger.debug('\t - Processing {}'.format(hrrr_dir))
 
@@ -120,10 +128,15 @@ class HRRRDir(DirToH5):
         Returns
         -------
         fill_hr : int
-            Hour to fill data with
+            Hour to fill data with. -1 indicates that no good fill hours
+            were available
         """
-        fill_hr = hr - 1 if hr > 0 else 23
-        if fill_hr in missing_hrs:
+
+        fill_hr = hr - 1
+
+        if fill_hr < 0:
+            return fill_hr
+        elif fill_hr in missing_hrs:
             fill_hr = cls._get_fill_hr(fill_hr, missing_hrs)
 
         return fill_hr
@@ -149,7 +162,8 @@ class HRRRDir(DirToH5):
         Returns
         -------
         transfer_files : list
-            List of file paths to transfer to .h5 timeseries
+            Ordered list of file paths to transfer to .h5 timeseries.
+            HRRR data is assumed hourly so this list should have 24 values.
         transfer_slice : slice
             List slice in .h5 timeseries that correspond to transfer_files
         fill_flag : ndarray
@@ -159,24 +173,21 @@ class HRRRDir(DirToH5):
         for file in FS(day_dir, anon=True).ls():
             if file.endswith(suffix):
                 fname = file
-                if day_dir.startswith('s3:'):
-                    msg = 'tmp_dir is needed to process files on S3!'
-                    assert tmp_dir, msg
-                    src = os.path.join(day_dir, file)
-                    file = os.path.join(tmp_dir, file)
-                    if os.path.exists(file):
-                        logger.info('\t - Not transfering, exists: {}'
-                                    .format(file))
-                    else:
-                        logger.info('\t - Transfering from {} to: {}'
-                                    .format(src, file))
-                        FS.copy(src, file, anon=True)
+                src = os.path.join(day_dir, file)
+                file = os.path.join(tmp_dir, file)
+                if os.path.exists(file):
+                    logger.info('\t - Not transfering, exists: {}'
+                                .format(file))
                 else:
-                    file = os.path.join(day_dir, file)
+                    logger.info('\t - Transfering from {} to: {}'
+                                .format(src, file))
+                    FS.copy(src, file, anon=True)
+            else:
+                file = os.path.join(day_dir, file)
 
-                if os.path.getsize(file):
-                    hr = int(fname.split('.')[1].strip('tz'))
-                    transfer_files[hr] = file
+            if os.path.getsize(file):
+                hr = int(fname.split('.')[1].strip('tz'))
+                transfer_files[hr] = file
 
         s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
         e = s + pd.Timedelta('1d')
@@ -204,6 +215,9 @@ class HRRRDir(DirToH5):
 
         transfer_pos = np.where(np.in1d(time_index, file_times))[0]
         transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
+
+        msg = 'Too many transfer files: {}'.format(transfer_files)
+        assert len(transfer_files) == 24, msg
 
         return transfer_files, transfer_slice, fill_flag
 
@@ -538,6 +552,8 @@ class HRRRtoH5(BaseToH5):
 
     def __init__(self, h5_path, meta_path, year=None,
                  var_attr_path=None, process_dir=None,
+                 hrrr_root='s3://noaa-hrrr-bdp-pds/',
+                 suffix='.wrfprsf00.grib2',
                  flatten_order='F'):
         """
         Parameters
@@ -558,6 +574,10 @@ class HRRRtoH5(BaseToH5):
         process_dir : str, optional
             Temporary directory to process .h5 file into before moving to
             h5_path, by default None
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
+        suffix : str, optional
+            HRRR HRRR file suffix to look for, by default '.wrfprsf00.grib2'
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -568,18 +588,8 @@ class HRRRtoH5(BaseToH5):
                          process_dir=process_dir,
                          flatten_order=flatten_order)
 
-        # Can be moved to BaseToH5 init when we're ready to do partial progress
-        # feature for other wrf processing code.
-        if os.path.exists(self._progress_path):
-            logger.info('Progress file exists, loading: {}'
-                        .format(self._progress_path))
-            with open(self._progress_path, 'r') as f:
-                self._progress = f.readlines()
-                self._progress = [x.strip('\n') for x in self._progress]
-                logger.info('Progress file has {} entries representing a '
-                            'partially completed job. Starting from last '
-                            'completion entry: {}'
-                            .format(len(self._progress), self._progress[-1]))
+        self._hrrr_root = hrrr_root
+        self._suffix = suffix
 
     @classmethod
     def _init_var(cls, h5_file, var, shape, var_attrs):
@@ -614,6 +624,59 @@ class HRRRtoH5(BaseToH5):
         logger.info('- {} initialized'.format(var))
         logger.debug('\t- shape = {}, dtype={}, chunks={}'
                      .format(var_set.shape, var_set.dtype, chunks))
+
+    def is_day_complete(self, date):
+        """Check the status whether the date has been successfully completed yet.
+
+        Parameters
+        ----------
+        date : str
+            HRRR datestamp in format YYYYMMDD
+
+        Returns
+        -------
+        complete : bool
+            Whether or not the day has been processed based on the status file
+        """
+        complete = False
+        year = int(date[0:4])
+        month = int(date[4:6])
+        day = int(date[6:])
+        mask = ((self.status.index.year == year)
+                & (self.status.index.month == month)
+                & (self.status.index.day == day))
+
+        if self.status.loc[mask, 'filled'].all():
+            complete = True
+
+        return complete
+
+    @property
+    def days(self):
+        """Get an ordered list of day strings in the HRRR format YYYYMMDD
+
+        Returns
+        -------
+        list
+        """
+        unique_dates = np.unique(self._time_index.date)
+        return [d.strftime('%Y%m%d') for d in unique_dates]
+
+    @property
+    def day_dirs(self):
+        """Get an ordered list of daily HRRR directories for this year of
+        processing
+
+        Returns
+        -------
+        list
+        """
+        dirs = []
+        for day in self.days:
+            day_dir = 'hrrr.{}/conus'.format(day)
+            day_dir = os.path.join(self._hrrr_root, day_dir)
+            dirs.append(day_dir)
+        return dirs
 
     def create_h5(self, version=None, clobber=False):
         """
@@ -721,23 +784,20 @@ class HRRRtoH5(BaseToH5):
                              suffix=suffix, tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
                              coords_atol=coords_atol,
+                             all_dirs=self.day_dirs,
                              max_workers=max_workers)
 
         tt = (time.time() - ts) / 3600
         logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
-        self.status = status
+        self.status = status  # this also writes the status to disk
 
-    def to_h5(self, hrrr_root, suffix='.wrfprsf00.grib2', tmp_dir=None,
-              coords_atol=1e-3, max_workers=None, clobber=False):
+    def to_h5(self, tmp_dir=None, coords_atol=1e-3, max_workers=None,
+              clobber=False):
         """
         Process ERA5 .nc files into annual .h5
 
         Parameters
         ----------
-        hrrr_root : str
-            Path to HRRR root directory containing daily sub-directories
-        suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
@@ -752,31 +812,27 @@ class HRRRtoH5(BaseToH5):
         """
         self.create_h5(version=None, clobber=clobber)
         # pylint: disable=no-member
-        for day in np.unique(self._time_index.date):
-            day = day.strftime('%Y%m%d')
-            day_dir = 'hrrr.{}/conus'.format(day)
-            day_dir = os.path.join(hrrr_root, day_dir)
-            if day_dir in self._progress:
-                logger.info('\t - Skipping, progress file says we already '
+        for date, day_dir in zip(self.days, self.day_dirs):
+            if self.is_day_complete(date):
+                logger.info('\t - Skipping, status file says we already '
                             'processed this: {}'.format(day_dir))
             else:
                 try:
-                    self.process_dir(day_dir, suffix=suffix, tmp_dir=tmp_dir,
+                    self.process_dir(day_dir, suffix=self._suffix,
+                                     tmp_dir=tmp_dir,
                                      coords_atol=coords_atol,
                                      max_workers=max_workers)
                 except Exception as e:
-                    msg = '- Error processing {}'.format(day)
+                    msg = '- Error processing {}'.format(day_dir)
                     logger.exception(msg)
                     raise RuntimeError(msg) from e
-                else:
-                    with open(self._progress_path, 'a') as f:
-                        f.write('\n' + day_dir)
 
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path, hrrr_root,
+    def run(cls, h5_path, meta_path,
             year=None, var_attr_path=None, process_dir=None,
+            hrrr_root='s3://noaa-hrrr-bdp-pds/',
             flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
             coords_atol=1e-3, max_workers=None, clobber=False):
         """
@@ -788,8 +844,6 @@ class HRRRtoH5(BaseToH5):
             Path to .h5 file
         meta_path : str
             Path to ERA5 meta data/mask
-        hrrr_root : str
-            Path to HRRR root directory containing daily sub-directories
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -802,6 +856,8 @@ class HRRRtoH5(BaseToH5):
         process_dir : str, optional
             Temporary directory to process .h5 file into before moving to
             h5_path, by default None
+        hrrr_root : str
+            Path to HRRR root directory containing daily sub-directories
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -823,10 +879,11 @@ class HRRRtoH5(BaseToH5):
                     .format(hrrr_root, h5_path))
         yeartoH5 = cls(h5_path, meta_path, year=year,
                        var_attr_path=var_attr_path, process_dir=process_dir,
-                       flatten_order=flatten_order)
+                       flatten_order=flatten_order, hrrr_root=hrrr_root,
+                       suffix=suffix)
 
         ts = time.time()
-        yeartoH5.to_h5(hrrr_root, suffix=suffix, tmp_dir=tmp_dir,
+        yeartoH5.to_h5(tmp_dir=tmp_dir,
                        coords_atol=coords_atol, max_workers=max_workers,
                        clobber=clobber)
         tt = (time.time() - ts) / 3600
