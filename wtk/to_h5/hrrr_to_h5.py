@@ -29,8 +29,9 @@ class HRRRDir(DirToH5):
     """
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
-                 suffix='.wrfprsf00.grib2', tmp_dir=None, tmp_cleanup=True,
-                 all_dirs=None, flatten_order='F', coords_atol=1e-3):
+                 source_files=None, fill_flag=None, suffix='.wrfprsf00.grib2',
+                 tmp_dir=None, tmp_cleanup=True,
+                 flatten_order='F', coords_atol=1e-3):
         """
         Parameters
         ----------
@@ -46,6 +47,14 @@ class HRRRDir(DirToH5):
             Boolean mask
         status : pandas.DateFrame
             Timeseries status
+        source_files : list
+            List of strings that are full source s3 hrrr filepaths for the
+            input date. This is optional but becomes required when there are
+            missing files in hrrr_dir.
+        fill_flag : np.ndarray
+            1D array with same length as source_files indicating whether a
+            file was filled (1) or not (0). Can be None if source_files is not
+            input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfprsf00.grib2'
         tmp_dir : str, optional
@@ -55,9 +64,6 @@ class HRRRDir(DirToH5):
             Flag to cleanup source hrrr files in tmp_dir. Setting this to False
             is useful for debugging (tmp_cleanup=False saves the files in
             tmp_dir so you dont have to redownload them)
-        all_dirs : list
-            Ordered list of hrrr directories. Optional but becomes necessary if
-            the hrrr_dir day is missing all files.
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -66,37 +72,38 @@ class HRRRDir(DirToH5):
             by default 1e-3
         """
         self._h5_path = h5_path
+        self._hrrr_dir = hrrr_dir
         self._mask = mask
         self._tmp_cleanup = tmp_cleanup
-        if hrrr_dir.startswith('s3:') and tmp_dir is None:
+        self._var_attrs = var_attrs
+        self._status = status
+        self._flatten_order = flatten_order
+        self._suffix = suffix
+        self._source_files = source_files
+        self._fill_flag = fill_flag
+
+        if self._hrrr_dir.startswith('s3:') and tmp_dir is None:
             msg = "A 'tmp_dir' is needed to process files stored on S3!"
             logger.error(msg)
             raise ValueError(msg)
 
         if tmp_dir:
             # append the s3 path so the tmp dir is specific to the date stamp
-            self._tmp_dir = tmp_dir + '/' + hrrr_dir.lower().replace('s3:', '')
+            base_dir = self._hrrr_dir.lower().replace('s3:', '')
+            self._tmp_dir = tmp_dir + '/' + base_dir
             if not os.path.exists(self._tmp_dir):
                 os.makedirs(self._tmp_dir)
         else:
             self._tmp_dir = None
 
-        if hrrr_dir.startswith('s3:'):
+        if self._hrrr_dir.startswith('s3:'):
             msg = 'tmp_dir is needed to process files on S3!'
             assert tmp_dir, msg
 
-        self._hrrr_files, self._h5_slice, self._fill_flag = \
-            self._files_to_process(hrrr_dir, status,
-                                   suffix=suffix,
-                                   tmp_dir=self._tmp_dir)
-
-        self._var_attrs = var_attrs
-        self._status = status
-        self._flatten_order = flatten_order
+        self._hrrr_files = self.copy_files()
         self._check_meta_coords(meta_coords, coords_atol=coords_atol)
-        self._all_dirs = all_dirs
 
-        logger.debug('\t - Processing {}'.format(hrrr_dir))
+        logger.debug('\t - Processing {}'.format(self._hrrr_dir))
 
     def __enter__(self):
         """
@@ -113,113 +120,83 @@ class HRRRDir(DirToH5):
             for fn in os.listdir(self._tmp_dir):
                 os.remove(os.path.join(self._tmp_dir, fn))
 
-    @classmethod
-    def _get_fill_hr(cls, hr, missing_hrs):
-        """
-        Get fill_hr by depricating hr by 1, ensure fill_hr isn't missing_hrs
-
-        Parameters
-        ----------
-        hr : int
-            missing hr value
-        missing_hrs : ndarray
-            Vector of missing hours
+    @property
+    def source_files(self):
+        """An ordered list of 24 source files for the 24 hours in the current
+        day. Missing source files will be filled from the previous valid
+        timestep. That means that if the current day has no source HRRR files,
+        all data will be taken from the last timestep of the previous day.
 
         Returns
         -------
-        fill_hr : int
-            Hour to fill data with. -1 indicates that no good fill hours
-            were available
+        list
         """
 
-        fill_hr = hr - 1
+        if self._source_files is None:
+            self._source_files = [f for f in FS(self._hrrr_dir, anon=True).ls()
+                                  if f.endswith(self._suffix)]
+        assert len(self._source_files) == 24
+        return self._source_files
 
-        if fill_hr < 0:
-            return fill_hr
-        elif fill_hr in missing_hrs:
-            fill_hr = cls._get_fill_hr(fill_hr, missing_hrs)
+    @property
+    def fill_flag(self):
+        """1D array with same length as source_files indicating whether a file
+        was filled (1) or not (0). Can be None if source_files is not input and
+        hrrr_dir is complete.
 
-        return fill_hr
+        Returns
+        -------
+        np.ndarray
+        """
+        if self._fill_flag is None:
+            self._fill_flag = np.zeros(len(self.source_files), dtype=np.uint8)
+        assert len(self._source_files) == 24
+        return self._fill_flag
 
-    @classmethod
-    def _files_to_process(cls, day_dir, status, suffix='.wrfprsf00.grib2',
-                          tmp_dir=None):
+    def copy_files(self):
         """
         Find HRRR .grib files in day_dir and copy to temp dir
 
-        Parameters
-        ----------
-        day_dir : str
-            Path to HRRR file directory for a single day
-        status : pandas.DataFrame
-            DataFrame with timeseries status
-        suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
-        tmp_dir : str, optional
-            Temporarly directory root to save S3 files into, required if
-            hrrr_dir is a s3 path, by default None
-
         Returns
         -------
-        transfer_files : list
-            Ordered list of file paths to transfer to .h5 timeseries.
-            HRRR data is assumed hourly so this list should have 24 values.
-        transfer_slice : slice
-            List slice in .h5 timeseries that correspond to transfer_files
+        local_files : list
+            Ordered list of local file paths that have been transfered from s3
+            and are ready to be processed.  HRRR data is assumed hourly so this
+            list should have 24 values.
         fill_flag : ndarray
             Vector of fill_flag values to update
         """
-        transfer_files = {}
-        for file in FS(day_dir, anon=True).ls():
-            if file.endswith(suffix):
-                fname = file
-                src = os.path.join(day_dir, file)
-                file = os.path.join(tmp_dir, file)
-                if os.path.exists(file):
-                    logger.info('\t - Not transfering, exists: {}'
-                                .format(file))
-                else:
-                    logger.info('\t - Transfering from {} to: {}'
-                                .format(src, file))
-                    FS.copy(src, file, anon=True)
+        local_files = []
+        for src in self.source_files:
+            f_destination = os.path.join(self._tmp_dir, os.path.basename(src))
+            local_files.append(f_destination)
+            if os.path.exists(f_destination):
+                logger.info('\t - Not transfering, exists: {}'
+                            .format(f_destination))
             else:
-                file = os.path.join(day_dir, file)
+                logger.info('\t - Transfering from {} to: {}'
+                            .format(src, f_destination))
+                FS.copy(src, f_destination, anon=True)
 
-            if os.path.getsize(file):
-                hr = int(fname.split('.')[1].strip('tz'))
-                transfer_files[hr] = file
+        assert len(local_files) == 24
 
-        s = pd.to_datetime(parse_timestamp(day_dir, time_format='%Y%m%d'))
+        return local_files
+
+    @property
+    def transfer_slice(self):
+        """Get the slice of hourly data from the 8760 being processed. For
+        example, processing jan1 would return slice(0, 24).
+
+        Returns
+        -------
+        slice
+        """
+        s = parse_timestamp(self._hrrr_dir, time_format='%Y%m%d')
+        s = pd.to_datetime(s)
         e = s + pd.Timedelta('1d')
         file_times = pd.date_range(s, e, freq='h', closed='left')
-
-        if len(transfer_files) < len(file_times):
-            hrs = np.arange(len(file_times))
-            missing = ~np.isin(hrs, list(transfer_files.keys()))
-            missing_hrs = hrs[missing]
-            fill_flag = missing.astype('uint8')
-            msg = ('The following hours were missing from {} and will be '
-                   'filled in: {}'.format(day_dir, missing_hrs))
-            logger.warning(msg)
-            for hr in missing_hrs:
-                fill_hr = cls._get_fill_hr(hr, missing_hrs)
-                src = transfer_files[fill_hr]
-                dst = src.replace(f't{fill_hr:02d}z', f't{hr:02d}z')
-                FS.copy(src, dst)
-                transfer_files[hr] = dst
-        else:
-            fill_flag = np.zeros(len(file_times), dtype='uint8')
-
-        transfer_files = [transfer_files[hr] for hr in sorted(transfer_files)]
-        time_index = status.index
-
-        transfer_pos = np.where(np.in1d(time_index, file_times))[0]
-        transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
-
-        msg = 'Too many transfer files: {}'.format(transfer_files)
-        assert len(transfer_files) == 24, msg
-
-        return transfer_files, transfer_slice, fill_flag
+        transfer_pos = np.where(np.in1d(self._status.index, file_times))[0]
+        return slice(transfer_pos[0], transfer_pos[-1] + 1)
 
     @staticmethod
     def extract_lat_lon(lat_lon_path, flatten_order='F'):
@@ -425,7 +402,7 @@ class HRRRDir(DirToH5):
         var_data : ndarray
             Variable data to upload
         """
-        transfer_size = self._h5_slice.stop - self._h5_slice.start
+        transfer_size = self.transfer_slice.stop - self.transfer_slice.start
         if len(var_data) != transfer_size:
             msg = ('{} data length {} does not match number of timesteps to be'
                    ' transfered {}!'.format(var_name, len(var_data),
@@ -434,7 +411,7 @@ class HRRRDir(DirToH5):
             raise RuntimeError(msg)
 
         with h5py.File(self._h5_path, 'a') as f:
-            f[var_name][self._h5_slice] = var_data
+            f[var_name][self.transfer_slice] = var_data
 
     def _transfer_var(self, var_attr, max_workers=None):
         """
@@ -484,14 +461,17 @@ class HRRRDir(DirToH5):
                          .format(var_name, tt))
             log_mem(logger)
 
-        self._status.iloc[self._h5_slice] = True
         with h5py.File(self._h5_path, 'a') as f:
             logger.debug('\t- fill_flag updated')
-            f['fill_flag'][self._h5_slice] = self._fill_flag
+            f['fill_flag'][self.transfer_slice] = self.fill_flag
+
+        locs = self._status.index[self.transfer_slice]
+        self._status.loc[locs, 'filled'] = True
 
     @classmethod
     def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
-            suffix='.wrfprsf00.grib2', tmp_dir=None, flatten_order='F',
+            source_files=None, fill_flag=None, suffix='.wrfprsf00.grib2',
+            tmp_dir=None, tmp_cleanup=True, flatten_order='F',
             coords_atol=1e-3, max_workers=None):
         """
         Process .nc files in ERA5 directory and add to .h5
@@ -510,11 +490,23 @@ class HRRRDir(DirToH5):
             Boolean mask
         status : pandas.DateFrame
             Timeseries status
+        source_files : list
+            List of strings that are full source s3 hrrr filepaths for the
+            input date. This is optional but becomes required when there are
+            missing files in hrrr_dir.
+        fill_flag : np.ndarray
+            1D array with same length as source_files indicating whether a
+            file was filled (1) or not (0). Can be None if source_files is not
+            input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfprsf00.grib2'
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
+        tmp_cleanup : bool
+            Flag to cleanup source hrrr files in tmp_dir. Setting this to False
+            is useful for debugging (tmp_cleanup=False saves the files in
+            tmp_dir so you dont have to redownload them)
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -530,8 +522,11 @@ class HRRRDir(DirToH5):
         status : pandas.DataFrame
             Updated Timeseries status dataframe
         """
-        kwargs = {'suffix': suffix,
+        kwargs = {'source_files': source_files,
+                  'fill_flag': fill_flag,
+                  'suffix': suffix,
                   'tmp_dir': tmp_dir,
+                  'tmp_cleanup': tmp_cleanup,
                   'flatten_order': flatten_order,
                   'coords_atol': coords_atol}
         with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
@@ -591,6 +586,56 @@ class HRRRtoH5(BaseToH5):
         self._hrrr_root = hrrr_root
         self._suffix = suffix
 
+        if 'source' in self.status and 'fill_flag' in self.status:
+            self._file_map = self._status.copy()
+        else:
+            self._file_map = self.parse_file_map()
+            self._status['source'] = self._file_map['source']
+            self._status['fill_flag'] = self._file_map['fill_flag']
+            self.status = self._status  # write to disk
+
+    def parse_file_map(self):
+        """Parse a timestep-to-source-file mapping  from the HRRR root dir.
+
+        Returns
+        -------
+        file_map : pd.DataFrame
+            DataFrame with hourly time index and 'source' column with full s3
+            filepath to source file and 'fill_flag' column with missing (1)
+            file indication. Hours with missing files will be gap filled from
+            nearest.
+        """
+
+        file_map = pd.DataFrame(index=self._time_index)
+        unique_dates = np.unique(self._time_index.date)
+        logger.info('Parsing file map for {}'.format(self._year))
+        for date, day_dir in zip(unique_dates, self.day_dirs):
+            logger.info('Parsing file map for {}'.format(day_dir))
+            flist = FS(day_dir, anon=True).ls()
+            flist = [fn for fn in flist if fn.endswith(self._suffix)]
+            hrs = [int(fn.split('.')[1].strip('tz')) for fn in flist]
+            fplist = [os.path.join(day_dir, fn) for fn in flist]
+            for hr, fp in zip(hrs, fplist):
+                mask = ((self._time_index.hour == hr)
+                        & (self._time_index.day == date.day)
+                        & (self._time_index.month == date.month))
+                file_map.loc[mask, 'source'] = fp
+
+        file_map['fill_flag'] = pd.isna(file_map['source']).astype(np.uint8)
+
+        # funky method for nn interpolating non-numeric column
+        temp = np.arange(len(file_map)).astype(float)
+        temp[pd.isna(file_map['source'])] = np.nan
+        temp = pd.Series(temp).interpolate('nearest').ffill().bfill().values
+        temp = temp.astype(int)
+        file_map['source'] = file_map['source'].values[temp]
+
+        logger.info('Finished parsing file map. {} out of {} files were '
+                    'missing and will be filled via nearest neighbor.'
+                    .format(file_map['fill_flag'].sum(), len(file_map)))
+
+        return file_map
+
     @classmethod
     def _init_var(cls, h5_file, var, shape, var_attrs):
         """
@@ -626,7 +671,8 @@ class HRRRtoH5(BaseToH5):
                      .format(var_set.shape, var_set.dtype, chunks))
 
     def is_day_complete(self, date):
-        """Check the status whether the date has been successfully completed yet.
+        """Check the status whether the date has been successfully completed
+        yet.
 
         Parameters
         ----------
@@ -650,6 +696,34 @@ class HRRRtoH5(BaseToH5):
             complete = True
 
         return complete
+
+    def get_file_list(self, date):
+        """Get an ordered list of source s3 filepaths for a given date.
+
+        Parameters
+        ----------
+        date : str
+            HRRR datestamp in format YYYYMMDD
+
+        Returns
+        -------
+        files : list
+            List of strings that are full source s3 hrrr filepaths for the
+            input date.
+        fill_flag : np.ndarray
+            1D array with same length as source_files indicating whether a
+            file was filled (1) or not (0). Can be None if source_files is not
+            input and hrrr_dir is complete.
+        """
+        year = int(date[0:4])
+        month = int(date[4:6])
+        day = int(date[6:])
+        mask = ((self._file_map.index.year == year)
+                & (self._file_map.index.month == month)
+                & (self._file_map.index.day == day))
+        files = self._file_map.loc[mask, 'source'].values.tolist()
+        fill_flag = self._file_map.loc[mask, 'fill_flag'].values
+        return files, fill_flag
 
     @property
     def days(self):
@@ -689,10 +763,10 @@ class HRRRtoH5(BaseToH5):
         """
         if os.path.exists(self._h5_path):
             if not clobber:
-                msg = ('{} already exists! To re-create set "clobber=True"'
+                msg = ('Going to use pre existing file: {}'
                        .format(self._h5_path))
-                logger.error(msg)
-                raise FileExistsError(msg)
+                logger.info(msg)
+                return
             else:
                 self._clobber(self._h5_path)
 
@@ -755,7 +829,8 @@ class HRRRtoH5(BaseToH5):
                         self._init_var(h5_file, h_name, self.var_shape,
                                        var_attrs)
 
-    def process_dir(self, hrrr_dir, suffix='.wrfprsf00.grib2', tmp_dir=None,
+    def process_dir(self, hrrr_dir, source_files, fill_flag,
+                    suffix='.wrfprsf00.grib2', tmp_dir=None,
                     coords_atol=1e-3, max_workers=None):
         """
         Extract HRRR .grib2 files from directory and load into .h5 file
@@ -764,6 +839,12 @@ class HRRRtoH5(BaseToH5):
         ----------
         hrrr_dir : str
             Path to .grib directory to process
+        source_files : list
+            List of ordered strings that are source filepaths.
+        fill_flag : np.ndarray
+            1D array with same length as source_files indicating whether a
+            file was filled (1) or not (0). Can be None if source_files is not
+            input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfprsf00.grib2'
         tmp_dir : str, optional
@@ -781,10 +862,12 @@ class HRRRtoH5(BaseToH5):
 
         status = HRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
                              self.coordinates, self.mask, self.status,
-                             suffix=suffix, tmp_dir=tmp_dir,
+                             source_files=source_files,
+                             fill_flag=fill_flag,
+                             suffix=suffix,
+                             tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
                              coords_atol=coords_atol,
-                             all_dirs=self.day_dirs,
                              max_workers=max_workers)
 
         tt = (time.time() - ts) / 3600
@@ -818,7 +901,9 @@ class HRRRtoH5(BaseToH5):
                             'processed this: {}'.format(day_dir))
             else:
                 try:
-                    self.process_dir(day_dir, suffix=self._suffix,
+                    flist, fill_flag = self.get_file_list(date)
+                    self.process_dir(day_dir, flist, fill_flag,
+                                     suffix=self._suffix,
                                      tmp_dir=tmp_dir,
                                      coords_atol=coords_atol,
                                      max_workers=max_workers)

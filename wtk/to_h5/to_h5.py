@@ -69,6 +69,7 @@ class BaseToH5(ABC):
             self._final_path = None
             self._h5_path = h5_path
 
+        self._status = None
         self._process_dir = process_dir
         self._year = self._parse_year(os.path.basename(h5_path), year=year)
         self._time_index = self._create_time_index(self._year, dt=dt)
@@ -155,15 +156,18 @@ class BaseToH5(ABC):
             Status DataFrame with index = time_index and
             boolean 'filled' column with current processing status
         """
-        status_path = self._h5_path.replace('.h5', '_status.csv')
-        if os.path.exists(status_path):
-            logger.info('Found previous jobs status: {}'.format(status_path))
-            status = pd.read_csv(status_path, index_col=0, parse_dates=True)
-        else:
-            status = pd.DataFrame(index=self._time_index)
-            status['filled'] = False
+        if self._status is None:
+            status_path = self._h5_path.replace('.h5', '_status.csv')
+            if os.path.exists(status_path):
+                logger.info('Found previous jobs status: {}'
+                            .format(status_path))
+                self._status = pd.read_csv(status_path, index_col=0,
+                                           parse_dates=True)
+            else:
+                self._status = pd.DataFrame(index=self._time_index)
+                self._status['filled'] = False
 
-        return status
+        return self._status
 
     @status.setter
     def status(self, status):
@@ -175,6 +179,7 @@ class BaseToH5(ABC):
         status : pandas.DataFrame
             Updated status DataFrame
         """
+        self._status = status
         status_path = self._h5_path.replace('.h5', '_status.csv')
         status.to_csv(status_path)
 
@@ -833,7 +838,8 @@ class DirToH5:
                 var_ts = f[var]
                 var_ts[transfer_slice] = nc_data
 
-            self._status.iloc[transfer_slice] = True
+            locs = self._status.index[transfer_slice]
+            self._status.loc[locs, 'filled'] = True
 
     def _run(self, merge_months=False, max_workers=None):
         """
