@@ -675,6 +675,7 @@ def era5_to_h5(ctx, era5_root, year, time_format):
 
 @convert_to_h5.command()
 @click.option('--hrrr_root', '-hrrr', type=click.Path(),
+              default='s3://noaa-hrrr-bdp-pds/', show_default=True,
               required=True, help="Path to HRRR root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
@@ -689,11 +690,13 @@ def hrrr_to_h5(ctx, hrrr_root, year, suffix, tmp_dir):
     Create annual HRRR .h5 time-series file from HRRR .GRIB files
     """
     try:
-        HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'], hrrr_root,
+        HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
+                     hrrr_root=hrrr_root,
                      year=year,
                      var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                      process_dir=ctx.obj['PROCESS_DIR'],
-                     suffix=suffix, tmp_dir=tmp_dir,
+                     suffix=suffix,
+                     tmp_dir=tmp_dir,
                      flatten_order=ctx.obj['FLATTEN_ORDER'],
                      max_workers=ctx.obj['MAX_WORKERS'],
                      clobber=ctx.obj['CLOBBER'])

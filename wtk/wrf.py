@@ -992,23 +992,31 @@ class WRFHeights(WRF):
         var_array : ndarray
             Array of variable values
         h_array : ndarray
-            Array of heigh values
+            Array of heigh values corresponding to the wrf source data
         heights : float | list
-            level or levels at which to interpolate
+            level or levels to interpolate to (e.g. final desired hub heights)
 
         Returns
         -------
         out_array : ndarray
             Array of interpolated values.
         """
+
         msg = ('Input arrays must be the same shape.'
                '\nvar_array: {}\nh_array: {}'
                .format(var_array.shape, h_array.shape))
         assert var_array.shape == h_array.shape, msg
 
-        h_min = h_array.min()
-        h_max = h_array.max()
+        heights = [heights] if isinstance(heights, (int, float)) else heights
+        h_min = np.nanmin(h_array)
+        h_max = np.nanmax(h_array)
         height_check = (h_min < min(heights) and max(heights) < h_max)
+
+        if np.isnan(h_min):
+            msg = 'All pressure level height data is NaN!'
+            logger.error(msg)
+            raise RuntimeError(msg)
+
         if not height_check:
             msg = ('Heights {} exceed the bounds of the pressure levels: '
                    '({}, {})'.format(heights, h_min, h_max))
