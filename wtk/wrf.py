@@ -697,11 +697,17 @@ class WRFLatLons(WRF):
         for v in self._dataset.variables:
             dims = False
             v_name = v.lower()
+
+            suffix = ''
+
+            if '_' in v:
+                suffix = '_' + v.split('_')[-1]
+
             if 'lat' in v_name and v_name.startswith(('x', 'l')):
-                variables[v] = 'XLAT'
+                variables[v] = 'XLAT' + suffix
                 dims = True
             elif 'lon' in v_name and v_name.startswith(('x', 'l')):
-                variables[v] = 'XLONG'
+                variables[v] = 'XLONG' + suffix
                 dims = True
             elif v in ['Z0', 'HGT']:
                 variables[v] = v
