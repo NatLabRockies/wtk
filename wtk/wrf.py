@@ -703,6 +703,7 @@ class WRFLatLons(WRF):
 
             upper_v = v.upper()
 
+            idx = None
             for idx, p in enumerate(out_names):
                 if p == upper_v[:len(p)]:
                     variables[v] = p
