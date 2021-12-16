@@ -694,29 +694,33 @@ class WRFLatLons(WRF):
         """
         variables = {}
         dimensions = []
-        for v in self._dataset.variables:
+
+        wrf_names = [v for v in self._dataset.variables]
+        wrf_names = sorted(wrf_names)
+
+        out_names = ['XLAT', 'XLONG', 'Z0', 'HGT']
+
+        for v in wrf_names:
+            found_match = False
             dims = False
-            v_name = v.lower()
 
-            suffix = ''
+            upper_v = v.upper()
 
-            if '_' in v:
-                suffix = '_' + v.split('_')[-1]
+            for idx, p in enumerate(out_names):
+                if p == upper_v[:len(p)]:
+                    variables[v] = p
+                    found_match = True
 
-            if 'lat' in v_name and v_name.startswith(('x', 'l')):
-                variables[v] = 'XLAT' + suffix
-                dims = True
-            elif 'lon' in v_name and v_name.startswith(('x', 'l')):
-                variables[v] = 'XLONG' + suffix
-                dims = True
-            elif v in ['Z0', 'HGT']:
-                variables[v] = v
-                dims = True
-            elif v == 'HGT_M':
-                variables[v] = 'HGT'
+                    if upper_v != 'HGT_M':
+                        dims = True
 
-            if dims:
-                dimensions.extend(self._dataset.variables[v].dimensions)
+                    break
+
+            if found_match:
+                out_names.pop(idx)
+
+                if dims:
+                    dimensions.extend(self._dataset.variables[v].dimensions)
 
         return variables, list(set(dimensions))
 
