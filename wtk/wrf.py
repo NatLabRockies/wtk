@@ -695,17 +695,15 @@ class WRFLatLons(WRF):
         variables = {}
         dimensions = []
 
-        wrf_names = [v for v in self._dataset.variables]
-        wrf_names = sorted(wrf_names)
-
         out_names = ['XLAT', 'XLONG', 'Z0', 'HGT']
 
-        for v in wrf_names:
+        for v in sorted(self._dataset.variables):
             found_match = False
             dims = False
 
             upper_v = v.upper()
 
+            idx = None
             for idx, p in enumerate(out_names):
                 if p == upper_v[:len(p)]:
                     variables[v] = p
