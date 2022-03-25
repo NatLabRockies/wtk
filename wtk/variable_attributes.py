@@ -467,7 +467,8 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
         msg = ('H5 variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')
         assert json_path.endswith('.json'), msg
-        h5_attrs = pd.read_json(json_path)
+        h5_attrs = pd.read_json(json_path).T
+        #h5_attrs = pd.read_json(json_path)
         if 'dtype' not in h5_attrs:
             h5_attrs = generator(safe_json_load(json_path))
 
