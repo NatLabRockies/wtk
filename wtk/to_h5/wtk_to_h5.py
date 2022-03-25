@@ -257,6 +257,7 @@ class NCtoH5(WTKtoH5):
         self._time_format = time_format
         self._var_attrs = load_h5_attrs(json_path=var_attr_path)
         self._flatten_order = flatten_order
+        self._status = None
 
     @staticmethod
     def create_time_index(nc_dir, t_extent=None, month=None, spinup_time=24,
