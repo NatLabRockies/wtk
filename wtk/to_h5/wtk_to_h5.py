@@ -312,6 +312,9 @@ class NCtoH5(WTKtoH5):
         elif t_extent is not None:
             time_index = pd.date_range(t_extent[0], t_extent[1], freq=dt)
         else:
+            if dt is None:
+                print('Failed to infer dt, calculating as difference between first two time_step outputs')
+                dt = time_steps[1] - time_steps[0]
             time_index = pd.date_range(time_steps[0], time_steps[-1], freq=dt)
 
         check = time_index.isin(time_steps)
@@ -321,7 +324,6 @@ class NCtoH5(WTKtoH5):
                    .format(time_index[~check]))
             logger.error(msg)
             raise RuntimeError(msg)
-
         return time_index
 
     def to_h5(self, max_workers=None, clobber=False, version='v1.0.0',

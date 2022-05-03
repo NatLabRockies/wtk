@@ -424,7 +424,7 @@ class BaseToH5(ABC):
                     chunks = TimeseriesChunkSize.compute(self.var_shape,
                                                          var_attrs['dtype'])
 
-                if isinstance(var_attrs['force_name'], str):
+                if 'force_name' in var_attrs and isinstance(var_attrs['force_name'], str):
                     # Use the forced name in the h5 file if one is provided by the user
                     var = var_attrs['force_name']
 
@@ -824,7 +824,7 @@ class DirToH5:
         """
         var = self._var_attrs.name
 
-        if isinstance(self._var_attrs.force_name, str):
+        if hasattr(self._var_attrs, 'force_name') and isinstance(self._var_attrs.force_name, str):
             # Use the forced name in the h5 file if one is provided by the user
             h5_var_name = self._var_attrs.force_name
         else:
