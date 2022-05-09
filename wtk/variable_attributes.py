@@ -467,9 +467,19 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
         msg = ('H5 variable attributes must be provided as a .json file, '
                f'you provided: {json_path}')
         assert json_path.endswith('.json'), msg
-        h5_attrs = pd.read_json(json_path).T # uncomment for solar variables with force_name
-        #h5_attrs = pd.read_json(json_path)
+
+        test_df = pd.read_json(json_path)
+        index_names = list(test_df.index)
+
+        if 'force_name' in index_names:
+            print('Found "force_name" key, overriding h5 names')
+            h5_attrs = pd.read_json(json_path).T
+        else:
+            print('Using legacy read_json orientation')
+            h5_attrs = pd.read_json(json_path)
+
         if 'dtype' not in h5_attrs:
+            print('Using safe_json_load')
             h5_attrs = generator(safe_json_load(json_path))
 
     return h5_attrs
