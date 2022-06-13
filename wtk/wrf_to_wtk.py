@@ -365,7 +365,9 @@ class WRFtoWTK:
         if self._timestep is not None:
             file_time = filename_timestamp(file_name,
                                            time_format=self._time_format)
-            file_time = file_time.strftime(self._time_format)
+
+            #file_time = file_time.strftime(self._time_format)
+            #file_time = datetime.strptime(file_time, self._time_format)
 
             times = self._wrf_nc['Times']
             timestamp = times.astype(str)[0]

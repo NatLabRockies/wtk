@@ -42,7 +42,7 @@ def get_wrf_files(wrf_dir, file_prefix, wrf_file_size=None):
     wrf_dir = os.path.abspath(wrf_dir)
     wrf_files = [os.path.join(wrf_dir, file) for file in os.listdir(wrf_dir)
                  if (file.startswith(file_prefix)
-                     and os.path.splitext(file)[-1] in ['', '.nc'])]
+                     and os.path.splitext(file)[-1] in ['', '.nc', '.nc4'])]
 
     if wrf_file_size is not None:
         # Check WRF files by size
