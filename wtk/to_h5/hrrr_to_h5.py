@@ -56,7 +56,11 @@ class HRRRDir(DirToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
+            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
+            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
+            means the model runtime was 08 hours with forecast hour f00 with 3D
+            pressure levels (prs)
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
@@ -499,7 +503,11 @@ class HRRRDir(DirToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
+            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
+            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
+            means the model runtime was 08 hours with forecast hour f00 with 3D
+            pressure levels (prs)
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
@@ -572,7 +580,11 @@ class HRRRtoH5(BaseToH5):
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
         suffix : str, optional
-            HRRR HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
+            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
+            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
+            means the model runtime was 08 hours with forecast hour f00 with 3D
+            pressure levels (prs)
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -846,7 +858,11 @@ class HRRRtoH5(BaseToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
+            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
+            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
+            means the model runtime was 08 hours with forecast hour f00 with 3D
+            pressure levels (prs)
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
@@ -947,7 +963,11 @@ class HRRRtoH5(BaseToH5):
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
         suffix : str, optional
-            HRRR HRRR file suffix to look for, by default '.wrfprsf00.grib2'
+            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
+            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
+            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
+            means the model runtime was 08 hours with forecast hour f00 with 3D
+            pressure levels (prs)
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
             hrrr_dir is a s3 path, by default None
