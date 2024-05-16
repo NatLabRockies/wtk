@@ -409,7 +409,13 @@ class WRF:
                 hgt = np.expand_dims(hgt, axis=0)
 
         # Gravity (m/s^2)
-        return (ph + phb) / 9.81 - hgt
+        if ph is None:
+            # ph is None, which means we've stored the variable Z
+            # (which is equivalent to the value (ph+phb)/9.81) in
+            # the field phb, and thus only need to return phb-hgt
+            return phb - hgt
+        else:
+            return (ph + phb) / 9.81 - hgt
 
     def unstagger_var(self, var):
         """
@@ -454,10 +460,18 @@ class WRF:
         height_arr : ndarray
             4D array of heights above ground
         """
-        # Base-state Geopotential(m^2/s^2)
-        phb = self.unstagger_var('PHB')
-        # Perturbation Geopotential (m^2/s^2)
-        ph = self.unstagger_var('PH')
+        try:
+            # Base-state Geopotential(m^2/s^2)
+            phb = self.unstagger_var('PHB')
+            # Perturbation Geopotential (m^2/s^2)
+            ph = self.unstagger_var('PH')
+
+        except:
+            print(f'Missing either PHB or PH, attempting to extract Z,')
+            print(f'where Z is assumed to be (PH+PHB)/9.81')
+            phb = self.unstagger_var('Z')
+            ph = None
+
         # Terrain Height (m)
         if 'HGT' in self:
             hgt = self['HGT']
@@ -553,6 +567,11 @@ class WRF:
         else:
             missing_vars = [var for var in check_vars
                             if var not in available_vars]
+            if len(missing_vars) == 2 and 'PH' in missing_vars and 'PHB' in missing_vars:
+                # If PH and PHB are the only missing variables but we have
+                # access to the variable 'Z', proceed without error
+                if 'Z' in available_vars:
+                    missing_vars = None
 
         return missing_vars
 

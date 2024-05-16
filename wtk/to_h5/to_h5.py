@@ -238,8 +238,15 @@ class BaseToH5(ABC):
             meta.index.name = 'gid'
             meta = meta.reset_index()
 
-        mask = meta['mask'].values
-        meta = meta[mask].drop(['gid', 'mask'], axis=1)
+        if 'mask' in meta.columns:
+            mask = meta['mask'].values
+            meta = meta[mask].drop(['gid', 'mask'], axis=1)
+        elif 'include_mask' in meta.columns:
+            mask = meta['include_mask'].values
+            meta = meta[mask].drop(['gid', 'include_mask'], axis=1)
+        else:
+            raise ValueError('Could not find mask data in meta file')
+
 
         return to_records_array(meta), mask
 
