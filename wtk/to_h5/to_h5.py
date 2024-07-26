@@ -296,7 +296,7 @@ class BaseToH5(ABC):
         start = '{:}'.format(year)
         end = '{:}'.format(year + 1)
 
-        return pd.date_range(start, end, freq=dt, closed='left')
+        return pd.date_range(start, end, freq=dt, inclusive='left')
 
     @staticmethod
     def _get_fillvalue(dtype):

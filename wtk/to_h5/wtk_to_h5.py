@@ -307,7 +307,7 @@ class NCtoH5(WTKtoH5):
             else:
                 e = '{}-{:02d}'.format(year, month + 1)
 
-            time_index = pd.date_range(s, e, freq=dt, closed='left')
+            time_index = pd.date_range(s, e, freq=dt, inclusive='left')
         elif t_extent is not None:
             time_index = pd.date_range(t_extent[0], t_extent[1], freq=dt)
         else:

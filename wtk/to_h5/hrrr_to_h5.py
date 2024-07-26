@@ -198,7 +198,7 @@ class HRRRDir(DirToH5):
         s = parse_timestamp(self._hrrr_dir, time_format='%Y%m%d')
         s = pd.to_datetime(s)
         e = s + pd.Timedelta('1d')
-        file_times = pd.date_range(s, e, freq='h', closed='left')
+        file_times = pd.date_range(s, e, freq='h', inclusive='left')
         transfer_pos = np.where(np.isin(self._status.index, file_times))[0]
         return slice(transfer_pos[0], transfer_pos[-1] + 1)
 
