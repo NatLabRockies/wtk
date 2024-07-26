@@ -547,7 +547,7 @@ class WRF:
             with WRF(hgt_in) as f:
                 available_vars.extend(f.variables)
 
-        vars_bool = np.in1d(check_vars, available_vars)
+        vars_bool = np.isin(check_vars, available_vars)
         if np.all(vars_bool):
             missing_vars = None
         else:

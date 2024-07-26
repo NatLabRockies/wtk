@@ -549,13 +549,13 @@ class DirToH5:
         time_index = status.index
         filled = time_index[status['filled']]
 
-        overlap = np.in1d(file_times, time_index)
+        overlap = np.isin(file_times, time_index)
         file_times = file_times[overlap]
         files = files[overlap]
-        overlap = np.in1d(file_times, filled)
+        overlap = np.isin(file_times, filled)
 
         merge_files = files[overlap]
-        merge_pos = np.where(np.in1d(time_index, file_times[overlap]))[0]
+        merge_pos = np.where(np.isin(time_index, file_times[overlap]))[0]
         if merge_pos.size:
             merge_slice = slice(merge_pos[0], merge_pos[-1] + 1)
             merge_size = merge_slice.stop - merge_slice.start
@@ -572,7 +572,7 @@ class DirToH5:
             merge_slice = None
 
         transfer_files = files[~overlap]
-        transfer_pos = np.where(np.in1d(time_index, file_times[~overlap]))[0]
+        transfer_pos = np.where(np.isin(time_index, file_times[~overlap]))[0]
         if transfer_pos.size:
             transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
             transfer_size = transfer_slice.stop - transfer_slice.start

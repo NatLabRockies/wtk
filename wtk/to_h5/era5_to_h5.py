@@ -92,7 +92,7 @@ class ERA5Dir(DirToH5):
 
         time_index = status.index
 
-        transfer_pos = np.where(np.in1d(time_index, file_times))[0]
+        transfer_pos = np.where(np.isin(time_index, file_times))[0]
         transfer_slice = slice(transfer_pos[0], transfer_pos[-1] + 1)
 
         return transfer_files, transfer_slice
