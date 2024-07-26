@@ -1032,9 +1032,9 @@ class WRFHeights(WRF):
 
         # Flatten h_array and var_array along lat, long axis
         h_array = h_array.reshape((array_shape[-3],
-                                   np.product(array_shape[-2:]))).T
+                                   np.prod(array_shape[-2:]))).T
         var_array = var_array.reshape((array_shape[-3],
-                                       np.product(array_shape[-2:]))).T
+                                       np.prod(array_shape[-2:]))).T
 
         # Interpolate each column of height and var to specified levels
         out_array = np.array([np.interp(heights, h, var)
