@@ -477,7 +477,7 @@ class HRRRDir(DirToH5):
     def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
             source_files=None, fill_flag=None, suffix='.wrfprsf00.grib2',
             tmp_dir=None, tmp_cleanup=True, flatten_order='F',
-            coords_atol=1e-3, max_workers=None):
+            coords_atol=1e-3, max_workers=None, **kwargs):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -525,6 +525,9 @@ class HRRRDir(DirToH5):
         max_workers : int, optional
             Number of workers to run in parallel, if None use number of
             available cores, if one run in serial, by default None
+        **kwargs
+            Any other keyword-argument pairs needed to initalize class
+            instance.
 
         Returns
         -------
@@ -537,7 +540,8 @@ class HRRRDir(DirToH5):
                   'tmp_dir': tmp_dir,
                   'tmp_cleanup': tmp_cleanup,
                   'flatten_order': flatten_order,
-                  'coords_atol': coords_atol}
+                  'coords_atol': coords_atol,
+                  **kwargs}
         with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  **kwargs) as day_to_h5:
             day_to_h5.transfer(max_workers=max_workers)
