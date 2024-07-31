@@ -11,6 +11,7 @@ import os
 import pandas as pd
 import shutil
 import time
+from warnings import warn
 
 from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
 from rex.utilities.execution import SpawnProcessPool
@@ -237,6 +238,12 @@ class BaseToH5(ABC):
         else:
             meta.index.name = 'gid'
             meta = meta.reset_index()
+
+        if "mask" not in meta:
+            msg = "Did not find 'mask' in meta. Using all coordinates!"
+            logger.warn(msg)
+            warn(msg)
+            meta['mask'] = True
 
         mask = meta['mask'].values
         meta = meta[mask].drop(['gid', 'mask'], axis=1)
