@@ -106,6 +106,7 @@ class HRRRDir(DirToH5):
 
         self._hrrr_files = self.copy_files()
         self._check_meta_coords(meta_coords, coords_atol=coords_atol)
+        self._compute_var_kwargs = {"flatten_order": flatten_order}
 
         logger.debug('\t - Processing {}'.format(self._hrrr_dir))
 
@@ -369,7 +370,7 @@ class HRRRDir(DirToH5):
                 with SpawnProcessPool(max_workers=max_workers) as exe:
                     futures = [exe.submit(self._compute_var, hrrr_file,
                                           var_attr, self._mask,
-                                          flatten_order=self._flatten_order)
+                                          **self._compute_var_kwargs,)
                                for hrrr_file in self._hrrr_files]
 
                     for i, future in enumerate(futures):
@@ -382,7 +383,7 @@ class HRRRDir(DirToH5):
             else:
                 for hrrr_file in self._hrrr_files:
                     data = self._compute_var(hrrr_file, var_attr, self._mask,
-                                             flatten_order=self._flatten_order)
+                                             **self._compute_var_kwargs)
                     var_data = self._update_var_data(var_data, data)
 
             tt = (time.time() - ts) / 60
