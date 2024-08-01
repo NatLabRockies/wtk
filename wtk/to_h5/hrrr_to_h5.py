@@ -18,7 +18,7 @@ from rex.utilities.utilities import parse_timestamp
 from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.utilities import change_dtype, temp_K_to_C
-from wtk.variable_attributes import HRRR_VARS, HRRR_WTK_GRID_VARS
+from wtk.variable_attributes import HRRR_VARS
 
 logger = logging.getLogger(__name__)
 
@@ -999,11 +999,3 @@ class HRRRtoH5(BaseToH5):
                        clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
-
-
-class HRRRWTKGRIDtoH5(HRRRtoH5):
-    """
-    Class to handle the extraction of HRRR data into time-series .h5 format
-    for a single year, gridded onto the WTK grid
-    """
-    DEFAULT_ATTRS = HRRR_WTK_GRID_VARS
