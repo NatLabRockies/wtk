@@ -941,7 +941,7 @@ class HRRRtoH5(BaseToH5):
             year=None, var_attr_path=None, process_dir=None,
             hrrr_root='s3://noaa-hrrr-bdp-pds/',
             flatten_order='F', suffix='.wrfprsf00.grib2', tmp_dir=None,
-            coords_atol=1e-3, max_workers=None, clobber=False):
+            coords_atol=1e-3, max_workers=None, clobber=False, **kwargs):
         """
         Create annual ERA5 .h5 file
 
@@ -985,13 +985,16 @@ class HRRRtoH5(BaseToH5):
             available cores, if one run in serial, by default None
         clobber : bool, optional
             Delete .h5 file if it exists and re-create, by default False
+        **kwargs
+            Other keyword-value argument pairs to intialize class
+            instance.
         """
         logger.info('Processing {} to {}:'
                     .format(hrrr_root, h5_path))
         yeartoH5 = cls(h5_path, meta_path, year=year,
                        var_attr_path=var_attr_path, process_dir=process_dir,
                        flatten_order=flatten_order, hrrr_root=hrrr_root,
-                       suffix=suffix)
+                       suffix=suffix, **kwargs)
 
         ts = time.time()
         yeartoH5.to_h5(tmp_dir=tmp_dir,
