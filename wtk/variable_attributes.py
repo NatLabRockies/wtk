@@ -348,7 +348,17 @@ HRRR_VARS = {'specifichumidity_2m': {'heights': None,
                            'units': 'm s-1'}}
 
 # Note that source hrrr temp is in K but wtk code converts to C
-HRRR_WTK_GRID_VARS = {'specifichumidity_2m': {'heights': None,
+HRRR_WTK_GRID_VARS = {'relativehumidity_2m': {'heights': None,
+                                              'source_name': 'r2',
+                                              'dtype': 'uint16',
+                                              'scale': 100.0,
+                                              'units': 'percent'},
+                      'dewpointtemperature_2m': {'heights': None,
+                                                 'source_name': 'd2m',
+                                                 'dtype': 'int16',
+                                                 'scale': 100.0,
+                                                 'units': 'C'},
+                      'specifichumidity_2m': {'heights': None,
                                               'source_name': 'sh2',
                                               'dtype': 'uint16',
                                               'scale': 100.0,
