@@ -182,6 +182,9 @@ class RegriddedHRRRDir(HRRRDir):
 
         self._compute_var_kwargs["cache_pattern"] = cache_pattern
 
+    def _check_meta_coords(self, *__, **___):
+        """Don't validate meta coords since we are regridding. """
+
     @staticmethod
     def _compute_var(hrrr_file, var_attr, mask, cache_pattern,
                      flatten_order='F'):
