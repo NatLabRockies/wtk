@@ -6,6 +6,7 @@ import os
 import time
 import logging
 
+import numpy as np
 import pandas as pd
 import xarray as xr
 
@@ -58,9 +59,7 @@ class RegriddedHRRR(HRRR):
             2D array (lat, lon) regridded onto new meta grid.
 
         """
-        starting_shape = arr.shape
-        out = self.crg(arr.flatten(order=self.flatten_order)[:, None])
-        return out[:, 0].reshape(starting_shape, order=self.flatten_order)
+        return self.crg(arr.flatten(order=self.flatten_order)[:, None])[:, 0]
 
     def interp_var(self, var_name, heights):
         """
@@ -79,12 +78,8 @@ class RegriddedHRRR(HRRR):
         var_array : ndarray
             3D array (height, lat, lon) of desired variable
         """
-
-        # TODO: test regrid before height interp
         var_array = super().interp_var(var_name, heights)
-        for x_ind in var_array.shape[0]:
-            var_array[x_ind] = self._regrid_array(var_array[x_ind])
-        return var_array
+        return np.array([self.regrid_array(arr) for arr in var_array])
 
     def calc_wspd_dir(self, heights):
         """
@@ -107,11 +102,8 @@ class RegriddedHRRR(HRRR):
         u = WRFHeights.interp3D(u, self.height_arr, heights)
         v = WRFHeights.interp3D(v, self.height_arr, heights)
 
-        for x_ind in u.shape[0]:
-            u[x_ind] = self._regrid_array(u[x_ind])
-
-        for x_ind in v.shape[0]:
-            v[x_ind] = self._regrid_array(v[x_ind])
+        u = np.array([self.regrid_array(arr) for arr in u])
+        v = np.array([self.regrid_array(arr) for arr in v])
 
         return calc_wind_spd_dir(u, v)
 
@@ -236,11 +228,9 @@ class RegriddedHRRRDir(HRRRDir):
 
                 var_data *= scale
                 var_data = change_dtype(var_data, dtype)
-                var_data = {h: l.flatten(order=flatten_order)[mask]
-                            for h, l in zip(heights, var_data)}
+                var_data = {h: l[mask] for h, l in zip(heights, var_data)}
             else:
-                var_data = f.regrid_array(f[var_name])
-                var_data = var_data.flatten(order=flatten_order)[mask]
+                var_data = f.regrid_array(f[var_name])[mask]
                 if 'temperature' in ds_name:
                     var_data = temp_K_to_C(var_data)
 
@@ -311,7 +301,7 @@ class RegriddedHRRRtoH5(HRRRtoH5):
             return
 
         logger.info("Building regridding cache...")
-        day_dir = os.path.join(self._hrrr_root, f'hrrr.{self.year}0101/conus')
+        day_dir = os.path.join(self._hrrr_root, f'hrrr.{self._year}0101/conus')
 
         src = next(f for f in FS(day_dir, anon=True).ls()
                    if f.endswith(self._suffix))
@@ -377,17 +367,17 @@ class RegriddedHRRRtoH5(HRRRtoH5):
         """
         logger.info('- Processing {}'.format(hrrr_dir))
         ts = time.time()
-        self._build_cache()  # only builds if cache does not exist
+        self._build_cache(tmp_dir=tmp_dir)  # only builds if cache DNE
 
-        status = RegriddedHRRR.run(self._h5_path, hrrr_dir, self._var_attrs,
-                                   self.coordinates, self.mask, self.status,
-                                   source_files=source_files,
-                                   fill_flag=fill_flag,
-                                   suffix=suffix, tmp_dir=tmp_dir,
-                                   flatten_order=self._flatten_order,
-                                   coords_atol=coords_atol,
-                                   max_workers=max_workers,
-                                   cache_pattern=self.cache_pattern)
+        status = RegriddedHRRRDir.run(self._h5_path, hrrr_dir, self._var_attrs,
+                                      self.coordinates, self.mask, self.status,
+                                      source_files=source_files,
+                                      fill_flag=fill_flag,
+                                      suffix=suffix, tmp_dir=tmp_dir,
+                                      flatten_order=self._flatten_order,
+                                      coords_atol=coords_atol,
+                                      max_workers=max_workers,
+                                      cache_pattern=self._cache_pattern)
 
         tt = (time.time() - ts) / 3600
         logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
