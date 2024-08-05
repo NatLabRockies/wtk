@@ -652,15 +652,7 @@ class HRRRtoH5(BaseToH5):
                 file_map.loc[mask, 'source'] = fp
 
         file_map['fill_flag'] = pd.isna(file_map['source']).astype(np.uint8)
-
-        # funky method for nn interpolating non-numeric column
-        temp = np.arange(len(file_map)).astype(float)
-        temp[pd.isna(file_map['source'])] = np.nan
-        temp = pd.Series(temp).interpolate('nearest').ffill().bfill().values
-        temp = temp.astype(int)
-        file_map['source'] = file_map['source'].values[temp].apply(
-            lambda s: json.dumps({s: {"weight": 1,
-                                      "dest_fn": os.path.basename(s)}}))
+        file_map['source'] = _linear_interp_weights_for_source_files(file_map)
 
         logger.info('Finished parsing file map. {} out of {} files were '
                     'missing and will be filled via nearest neighbor.'
@@ -1029,6 +1021,50 @@ class HRRRtoH5(BaseToH5):
                        clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
+
+
+def _desitnation_fn(fp, hour_index):
+    """Compute unique file name to store s3 hrrr file locally."""
+    fp = Path(fp)
+    return f"{fp.stem}.{hour_index}{fp.suffix}"
+
+
+def _weighted_source_files(row, source_files):
+    """Assign linear interpolation weights to source files. """
+
+    src_fs = source_files[row["start_hour"]]
+    src_fe = source_files[row["end_hour"]]
+
+    if row["start_hour"] == row["end_hour"]:
+        return {src_fs: {"weight": 1,
+                         "dest_fn": _desitnation_fn(src_fs, row["hour"])}}
+
+    weight = ((row["hour"] - row["start_hour"])
+              / (row["end_hour"] - row["start_hour"]))
+    return {src_fs: {"weight": weight,
+                     "dest_fn": _desitnation_fn(src_fs, row["hour"])},
+            src_fe: {"weight": 1 - weight,
+                     "dest_fn": _desitnation_fn(src_fe, row["hour"])}}
+
+
+def _weighted_source_files_as_str(row, source_files):
+    """Assign linear interpolation weights to source files; return as str. """
+    out = _weighted_source_files(row, source_files)
+    return json.dumps(out)
+
+
+def _linear_interp_weights_for_source_files(file_map):
+    """Find missing files and compute linear interpolation weight for them. """
+    file_map = file_map.copy()
+    file_map["hour"] = np.arange(len(file_map))
+    temp = file_map["hour"].astype(float)
+    temp[pd.isna(file_map['source'])] = np.nan
+
+    file_map["start_hour"] = temp.ffill().bfill().astype(int)
+    file_map["end_hour"] = temp.bfill().ffill().astype(int)
+    weight_func = partial(_weighted_source_files_as_str,
+                          source_files=file_map["source"].values)
+    return file_map.apply(weight_func, axis=1)
 
 
 def _compute_var_single_file(
