@@ -9,6 +9,9 @@ import numpy as np
 import os
 import pandas as pd
 import time
+import json
+from pathlib import Path
+from functools import partial
 
 from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
 from rex.utilities.loggers import log_mem
@@ -127,10 +130,13 @@ class HRRRDir(DirToH5):
 
     @property
     def source_files(self):
-        """An ordered list of 24 source files for the 24 hours in the current
-        day. Missing source files will be filled from the previous valid
-        timestep. That means that if the current day has no source HRRR files,
-        all data will be taken from the last timestep of the previous day.
+        """An ordered list of 24 dictionaries. Each dictionary contains
+        source s3 hrrr filepaths for the input date as keys. The values
+        are dictionaries containing a "weight" key and a "dest_fn" key
+        that give the weight value and the destination filename for
+        each source file for the current day. Missing source files are
+        linearly interpolateed using the "weight" value from the
+        dictionary.
 
         Returns
         -------
@@ -138,7 +144,9 @@ class HRRRDir(DirToH5):
         """
 
         if self._source_files is None:
-            self._source_files = [f for f in FS(self._hrrr_dir, anon=True).ls()
+            self._source_files = [{f: {"weight": 1,
+                                       "dest_fn": os.path.basename(f)}}
+                                  for f in FS(self._hrrr_dir, anon=True).ls()
                                   if f.endswith(self._suffix)]
         assert len(self._source_files) == 24
         return self._source_files
@@ -165,25 +173,37 @@ class HRRRDir(DirToH5):
         Returns
         -------
         local_files : list
-            Ordered list of local file paths that have been transfered from s3
-            and are ready to be processed.  HRRR data is assumed hourly so this
-            list should have 24 values.
+            Ordered list of 24 lists. Each sub-list contains
+            dictionaries containing a "weight" key that gives the weight
+            value and a "dest_fn" key that gives the destination
+            filename containing the hrrr file which has been transfered
+            from s3 and is ready to be processed for the input date.
+            Missing source files are linearly interpolateed using
+            the "weight" value from the dictionary.
         fill_flag : ndarray
             Vector of fill_flag values to update
         """
         local_files = []
         for src in self.source_files:
-            f_destination = os.path.join(self._tmp_dir, os.path.basename(src))
-            local_files.append(f_destination)
-            if os.path.exists(f_destination):
-                logger.info('\t - Not transfering, exists: {}'
-                            .format(f_destination))
-            else:
-                logger.info('\t - Transfering from {} to: {}'
-                            .format(src, f_destination))
-                FS.copy(src, f_destination, anon=True)
+            hour_files_info = []
+            for src_fp, info in src.items():
 
-        assert len(local_files) == 24
+                f_destination = os.path.join(self._tmp_dir, info["dest_fn"])
+                fp_inf = info.copy()
+                fp_inf["dest_fn"] = f_destination
+                hour_files_info.append(fp_inf)
+
+                if os.path.exists(f_destination):
+                    logger.info('\t - Not transfering, exists: {}'
+                                .format(f_destination))
+                else:
+                    logger.info('\t - Transfering from {} to: {}'
+                                .format(src_fp, f_destination))
+                    FS.copy(src_fp, f_destination, anon=True)
+
+            local_files.append(hour_files_info)
+
+        assert len(local_files) >= 24
 
         return local_files
 
@@ -242,7 +262,7 @@ class HRRRDir(DirToH5):
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
             by default 1e-3
         """
-        lat_lon = self.extract_lat_lon(self._hrrr_files[0],
+        lat_lon = self.extract_lat_lon(self._hrrr_files[0][0]["dest_fn"],
                                        flatten_order=self._flatten_order)
 
         self.check_coords(meta_coords, lat_lon[self._mask], atol=coords_atol)
@@ -254,8 +274,12 @@ class HRRRDir(DirToH5):
 
         Parameters
         ----------
-        hrrr_file : str
-            Path to HRRR .GRIB file to compute variables for
+        hrrr_file : list of dicts
+            List that contains dictionaries with a "weight" key that
+            gives the linear interpolation weight for this data and a
+            "dest_fn" key that gives the destination filename containing
+            the hrrr file which has been transfered from s3 and is ready
+            to be processed.
         var_attr : pandas.Series
             Attributes for variable to compute: e.g. dtype, scale, heights,
             name
@@ -275,34 +299,23 @@ class HRRRDir(DirToH5):
         heights = var_attr['heights']
         scale = var_attr['scale']
         dtype = var_attr['dtype']
+        fo = flatten_order
 
-        with HRRR(hrrr_file) as f:
-            if heights is not None:
-                if 'wind' in ds_name:
-                    wspd, wdir = f.calc_wspd_dir(heights)
-                    if ds_name.startswith('windspeed'):
-                        var_data = wspd
-                    else:
-                        var_data = wdir
-                else:
-                    var_data = f.interp_var(var_name, heights)
+        var_data = None
+        for file_info in hrrr_file:
+            hrrr_file = file_info["dest_fn"]
+            weight = file_info["weight"]
+            extracted_data = _compute_var_single_file(hrrr_file=hrrr_file,
+                                                      var_name=var_name,
+                                                      ds_name=ds_name,
+                                                      weight=weight,
+                                                      mask=mask,
+                                                      heights=heights,
+                                                      flatten_order=fo)
 
-                if 'temperature' in ds_name:
-                    var_data = temp_K_to_C(var_data)
+            var_data = _update_var_data_from_file(var_data, extracted_data)
 
-                var_data *= scale
-                var_data = change_dtype(var_data, dtype)
-                var_data = {h: l.flatten(order=flatten_order)[mask]
-                            for h, l in zip(heights, var_data)}
-            else:
-                var_data = f[var_name].flatten(order=flatten_order)[mask]
-                if 'temperature' in ds_name:
-                    var_data = temp_K_to_C(var_data)
-
-                var_data *= scale
-                var_data = change_dtype(var_data, dtype)
-
-        return var_data
+        return _finalized_results(var_data, scale, dtype)
 
     @staticmethod
     def _update_var_data(var_data, data):
@@ -645,7 +658,9 @@ class HRRRtoH5(BaseToH5):
         temp[pd.isna(file_map['source'])] = np.nan
         temp = pd.Series(temp).interpolate('nearest').ffill().bfill().values
         temp = temp.astype(int)
-        file_map['source'] = file_map['source'].values[temp]
+        file_map['source'] = file_map['source'].values[temp].apply(
+            lambda s: json.dumps({s: {"weight": 1,
+                                      "dest_fn": os.path.basename(s)}}))
 
         logger.info('Finished parsing file map. {} out of {} files were '
                     'missing and will be filled via nearest neighbor.'
@@ -726,8 +741,19 @@ class HRRRtoH5(BaseToH5):
         Returns
         -------
         files : list
-            List of strings that are full source s3 hrrr filepaths for the
-            input date.
+            List of dictionaries. Each dictionary contains source s3
+            hrrr filepaths for the input date as keys. The values are
+            dictionaries containing a "weight" key and a "dest_fn" key
+            that give the weight value and the destination filename for
+            each source file. For example, the first dictionary for
+            Jan 1, 2015 (i.e. the first hour), might look something
+            like:
+
+                {
+                "s3://noaa-hrrr-bdp-pds/hrrr.20150101/conus/hrrr.t00z.wrfprsf00.grib2":
+                    {"weight": 1, "dest_fn": "hrrr.t00z.wrfprsf00.0.grib2"}
+                }
+
         fill_flag : np.ndarray
             1D array with same length as source_files indicating whether a
             file was filled (1) or not (0). Can be None if source_files is not
@@ -739,7 +765,8 @@ class HRRRtoH5(BaseToH5):
         mask = ((self._file_map.index.year == year)
                 & (self._file_map.index.month == month)
                 & (self._file_map.index.day == day))
-        files = self._file_map.loc[mask, 'source'].values.tolist()
+        files = [json.loads(src)
+                 for src in self._file_map.loc[mask, 'source'].values]
         fill_flag = self._file_map.loc[mask, 'fill_flag'].values
         return files, fill_flag
 
@@ -1002,3 +1029,77 @@ class HRRRtoH5(BaseToH5):
                        clobber=clobber)
         tt = (time.time() - ts) / 3600
         logger.info('- {} processed in {:.4f} hours'.format(h5_path, tt))
+
+
+def _compute_var_single_file(
+    hrrr_file, var_name, ds_name, weight, mask, heights=None, flatten_order='F'
+):
+    """
+    Compute variable from HRRR file
+
+    Parameters
+    ----------
+    hrrr_file : str
+        Path to HRRR .GRIB file to compute variables for
+    var_name : str
+        Name of variable being extracted (as given in the HRRR file).
+    ds_name : str
+        Name of dataset being saved to H5. Only used to determine if
+        wind speed/direction are being extracted.
+    weight : float
+        Weight value (0-1) to apply to this data. This is useful for
+        missing time steps that are linearly interpolated.
+    mask: ndarray
+        Boolean mask
+    heights : iterable of int
+        Iterable of heights to extrapolate the data to. Useful for
+        extracting wind speed and directions at different hub-heights,
+        for example.
+    flatten_order : str, optional
+        Order to flatten arrays too, by default 'F'
+
+    Returns
+    -------
+    var_data : ndarray | dict
+        computed variable data, if heights is None var_data is a vector,
+        else a dict with vectors for each height
+    """
+    with HRRR(hrrr_file) as f:
+        if heights is not None:
+            if 'wind' in ds_name:
+                wspd, wdir = f.calc_wspd_dir(heights)
+                var_data = wspd if ds_name.startswith('windspeed') else wdir
+            else:
+                var_data = f.interp_var(var_name, heights)
+
+            var_data = {h: l.flatten(order=flatten_order)[mask] * weight
+                        for h, l in zip(heights, var_data)}
+        else:
+            var_data = f[var_name].flatten(order=flatten_order)[mask] * weight
+
+    return var_data
+
+
+def _update_var_data_from_file(var_data, file_data):
+    """Update var_data by adding results obtained from file. """
+    if var_data is None:
+        return file_data
+
+    if isinstance(file_data, dict):
+        for h, d in file_data.items():
+            var_data[h] += d
+    else:
+        var_data += file_data
+    return var_data
+
+
+def _finalized_results(results, scale, dtype):
+    """Finalize var_data results by scaling them and changing dtype. """
+    if isinstance(results, dict):
+        for h, d in results.items():
+            d *= scale
+            results[h] = change_dtype(d, dtype)
+    else:
+        results *= scale
+        results = change_dtype(results, dtype)
+    return results
