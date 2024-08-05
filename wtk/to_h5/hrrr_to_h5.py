@@ -1039,7 +1039,7 @@ def _weighted_source_files(row, source_files):
         return {src_fs: {"weight": 1,
                          "dest_fn": _desitnation_fn(src_fs, row["hour"])}}
 
-    weight = ((row["hour"] - row["start_hour"])
+    weight = ((row["end_hour"] - row["hour"])
               / (row["end_hour"] - row["start_hour"]))
     return {src_fs: {"weight": weight,
                      "dest_fn": _desitnation_fn(src_fs, row["hour"])},
