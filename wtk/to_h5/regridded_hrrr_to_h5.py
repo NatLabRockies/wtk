@@ -15,9 +15,10 @@ from rex.utilities.regridder import CachedRegridder
 
 from wtk.hrrr import HRRR
 from wtk.wrf import WRFHeights
-from wtk.to_h5.hrrr_to_h5 import HRRRtoH5, HRRRDir
+from wtk.to_h5.hrrr_to_h5 import (HRRRtoH5, HRRRDir, _finalized_results,
+                                  _update_var_data_from_file)
 from wtk.variable_attributes import HRRR_WTK_GRID_VARS
-from wtk.utilities import change_dtype, temp_K_to_C, calc_wind_spd_dir
+from wtk.utilities import calc_wind_spd_dir
 
 
 logger = logging.getLogger(__name__)
@@ -211,33 +212,25 @@ class RegriddedHRRRDir(HRRRDir):
         heights = var_attr['heights']
         scale = var_attr['scale']
         dtype = var_attr['dtype']
+        fo = flatten_order
+        cp = cache_pattern
 
-        with RegriddedHRRR(hrrr_file, cache_pattern, flatten_order) as f:
-            if heights is not None:
-                if 'wind' in ds_name:
-                    wspd, wdir = f.calc_wspd_dir(heights)
-                    if ds_name.startswith('windspeed'):
-                        var_data = wspd
-                    else:
-                        var_data = wdir
-                else:
-                    var_data = f.interp_var(var_name, heights)
+        var_data = None
+        for file_info in hrrr_file:
+            hrrr_file = file_info["dest_fn"]
+            weight = file_info["weight"]
+            extracted_data = _compute_var_single_file(hrrr_file=hrrr_file,
+                                                      var_name=var_name,
+                                                      ds_name=ds_name,
+                                                      weight=weight,
+                                                      mask=mask,
+                                                      cache_pattern=cp,
+                                                      heights=heights,
+                                                      flatten_order=fo)
 
-                if 'temperature' in ds_name:
-                    var_data = temp_K_to_C(var_data)
+            var_data = _update_var_data_from_file(var_data, extracted_data)
 
-                var_data *= scale
-                var_data = change_dtype(var_data, dtype)
-                var_data = {h: l[mask] for h, l in zip(heights, var_data)}
-            else:
-                var_data = f.regrid_array(f[var_name])[mask]
-                if 'temperature' in ds_name:
-                    var_data = temp_K_to_C(var_data)
-
-                var_data *= scale
-                var_data = change_dtype(var_data, dtype)
-
-        return var_data
+        return _finalized_results(var_data, scale, dtype)
 
 
 class RegriddedHRRRtoH5(HRRRtoH5):
@@ -382,3 +375,54 @@ class RegriddedHRRRtoH5(HRRRtoH5):
         tt = (time.time() - ts) / 3600
         logger.info('- {}, processed in {:.4f} hours'.format(hrrr_dir, tt))
         self.status = status  # this also writes the status to disk
+
+
+def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
+                             cache_pattern, heights=None, flatten_order='F'):
+    """Compute variable from HRRR file.
+
+    Parameters
+    ----------
+    hrrr_file : str
+        Path to HRRR .GRIB file to compute variables for
+    var_name : str
+        Name of variable being extracted (as given in the HRRR file).
+    ds_name : str
+        Name of dataset being saved to H5. Only used to determine if
+        wind speed/direction are being extracted.
+    weight : float
+        Weight value (0-1) to apply to this data. This is useful for
+        missing time steps that are linearly interpolated.
+    mask: ndarray
+        Boolean mask
+    cache_pattern : str
+        Filepath pattern for cached distances and indices to load.
+        Should be of the form ``'./{array_name}.pkl'`` where
+        `array_name` will be replaced with either ``'distances'``
+        or ``'indices'``.
+    heights : iterable of int
+        Iterable of heights to extrapolate the data to. Useful for
+        extracting wind speed and directions at different hub-heights,
+        for example.
+    flatten_order : str, optional
+        Order to flatten arrays too, by default 'F'
+
+    Returns
+    -------
+    var_data : ndarray | dict
+        computed variable data, if heights is None var_data is a vector,
+        else a dict with vectors for each height
+    """
+    with RegriddedHRRR(hrrr_file, cache_pattern, flatten_order) as f:
+        if heights is not None:
+            if 'wind' in ds_name:
+                wspd, wdir = f.calc_wspd_dir(heights)
+                var_data = wspd if ds_name.startswith('windspeed') else wdir
+            else:
+                var_data = f.interp_var(var_name, heights)
+
+            var_data = {h: l[mask] * weight for h, l in zip(heights, var_data)}
+        else:
+            var_data = f.regrid_array(f[var_name])[mask] * weight
+
+    return var_data
