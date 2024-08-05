@@ -1067,9 +1067,8 @@ def _linear_interp_weights_for_source_files(file_map):
     return file_map.apply(weight_func, axis=1)
 
 
-def _compute_var_single_file(
-    hrrr_file, var_name, ds_name, weight, mask, heights=None, flatten_order='F'
-):
+def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
+                             heights=None, flatten_order='F'):
     """
     Compute variable from HRRR file
 
