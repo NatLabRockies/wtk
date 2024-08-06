@@ -230,7 +230,7 @@ class RegriddedHRRRDir(HRRRDir):
 
             var_data = _update_var_data_from_file(var_data, extracted_data)
 
-        return _finalized_results(var_data, scale, dtype)
+        return _finalized_results(var_data, scale, dtype, ds_name)
 
 
 class RegriddedHRRRtoH5(HRRRtoH5):

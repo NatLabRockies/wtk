@@ -20,8 +20,9 @@ from rex.utilities.utilities import parse_timestamp
 
 from wtk.hrrr import HRRR
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
-from wtk.utilities import change_dtype, temp_K_to_C
+from wtk.utilities import change_dtype, temp_K_to_C, convert_precip_units
 from wtk.variable_attributes import HRRR_VARS
+
 
 logger = logging.getLogger(__name__)
 
@@ -315,7 +316,7 @@ class HRRRDir(DirToH5):
 
             var_data = _update_var_data_from_file(var_data, extracted_data)
 
-        return _finalized_results(var_data, scale, dtype)
+        return _finalized_results(var_data, scale, dtype, ds_name)
 
     @staticmethod
     def _update_var_data(var_data, data):
@@ -1128,13 +1129,21 @@ def _update_var_data_from_file(var_data, file_data):
     return var_data
 
 
-def _finalized_results(results, scale, dtype):
+def _finalized_results(results, scale, dtype, ds_name):
     """Finalize var_data results by scaling them and changing dtype. """
     if isinstance(results, dict):
         for h, d in results.items():
-            d *= scale
-            results[h] = change_dtype(d, dtype)
+            results[h] = _finalize_result_array(d, scale, dtype, ds_name)
     else:
-        results *= scale
-        results = change_dtype(results, dtype)
+        results = _finalize_result_array(results, scale, dtype, ds_name)
     return results
+
+
+def _finalize_result_array(results, scale, dtype, ds_name):
+    """Convert units, apply scale, and chage result array dtype."""
+    if 'temperature' in ds_name:
+        results = temp_K_to_C(results)
+    if 'precipitation' in ds_name:
+        results = convert_precip_units(results)
+    results *= scale
+    return change_dtype(results, dtype)
