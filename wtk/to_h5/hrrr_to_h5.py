@@ -204,7 +204,8 @@ class HRRRDir(DirToH5):
 
             local_files.append(hour_files_info)
 
-        assert len(local_files) >= 24
+        logger.debug("List of 24 local files:\n%r", local_files)
+        assert len(local_files) == 24
 
         return local_files
 
@@ -384,7 +385,7 @@ class HRRRDir(DirToH5):
                 with SpawnProcessPool(max_workers=max_workers) as exe:
                     futures = [exe.submit(self._compute_var, hrrr_file,
                                           var_attr, self._mask,
-                                          **self._compute_var_kwargs,)
+                                          **self._compute_var_kwargs)
                                for hrrr_file in self._hrrr_files]
 
                     for i, future in enumerate(futures):
