@@ -126,7 +126,6 @@ class HRRR:
             has_rh = "r2" in self.variables
             has_dew_point_and_ambient_temp = ("t2m" in self.variables
                                               and "d2m" in self.variables)
-            print(f"{has_rh=}, {has_dew_point_and_ambient_temp=}")
             return has_rh or has_dew_point_and_ambient_temp
         return var_name in self.variables
 
