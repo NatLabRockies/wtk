@@ -643,7 +643,10 @@ class HRRRtoH5(BaseToH5):
         logger.info('Parsing file map for {}'.format(self._year))
         for date, day_dir in zip(unique_dates, self.day_dirs):
             logger.info('Parsing file map for {}'.format(day_dir))
-            flist = FS(day_dir, anon=True).ls()
+            try:
+                flist = FS(day_dir, anon=True).ls()
+            except FileNotFoundError:
+                continue
             flist = [fn for fn in flist if fn.endswith(self._suffix)]
             hrs = [int(fn.split('.')[1].strip('tz')) for fn in flist]
             fplist = [os.path.join(day_dir, fn) for fn in flist]
