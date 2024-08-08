@@ -646,6 +646,10 @@ class HRRRtoH5(BaseToH5):
             try:
                 flist = FS(day_dir, anon=True).ls()
             except FileNotFoundError:
+                msg = (f"Directory {day_dir!r} not found! Corresponding day "
+                       "will be linearly interpolated instead!")
+                logger.warning(msg)
+                warn(msg)
                 continue
             flist = [fn for fn in flist if fn.endswith(self._suffix)]
             hrs = [int(fn.split('.')[1].strip('tz')) for fn in flist]
