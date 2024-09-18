@@ -547,7 +547,7 @@ class WRF:
             with WRF(hgt_in) as f:
                 available_vars.extend(f.variables)
 
-        vars_bool = np.in1d(check_vars, available_vars)
+        vars_bool = np.isin(check_vars, available_vars)
         if np.all(vars_bool):
             missing_vars = None
         else:
@@ -987,6 +987,16 @@ class WRFHeights(WRF):
         Interpolate var_array to given level(s) based on h_array.
         Interpolation is linear and done for every 'z' column of [var, h] data.
 
+        Note that using linear interpolation here does not match the
+        text in section 2.3.1 of the
+        [WTK report](https://www.nrel.gov/docs/fy15osti/61740.pdf).
+        This is intentional. While wind follows a log profile
+        macroscopically, using power law interpolation doesn't allow for
+        negative wind shear, which we see often at the taller hub
+        heights we care about. In other words, power law interpolation
+        is a bad assumption for near surface wind, and linear
+        interpolation is a much better approach.
+
         Parameters
         ----------
         var_array : ndarray
@@ -1032,9 +1042,9 @@ class WRFHeights(WRF):
 
         # Flatten h_array and var_array along lat, long axis
         h_array = h_array.reshape((array_shape[-3],
-                                   np.product(array_shape[-2:]))).T
+                                   np.prod(array_shape[-2:]))).T
         var_array = var_array.reshape((array_shape[-3],
-                                       np.product(array_shape[-2:]))).T
+                                       np.prod(array_shape[-2:]))).T
 
         # Interpolate each column of height and var to specified levels
         out_array = np.array([np.interp(heights, h, var)

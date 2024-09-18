@@ -10,9 +10,13 @@ import logging
 from warnings import warn
 
 from wtk.wrf import WRFHeights
-from wtk.utilities import calc_wind_spd_dir
+from wtk.utilities import calc_wind_spd_dir, temp_K_to_C
 
 logger = logging.getLogger(__name__)
+
+
+class MissingHRRRDatasetError(KeyError):
+    """Error thrown if a HRRR dataset is missing form the GRIB file. """
 
 
 class HRRR:
@@ -41,6 +45,7 @@ class HRRR:
             filter_by_keys={'typeOfLevel': 'surface',
                             'stepType': 'instant'})
 
+        self._path_in = path_in
         self._elev = None
         self._variables = None
         self._file_name = os.path.basename(path_in)
@@ -82,7 +87,25 @@ class HRRR:
         out : ndarray
             3D array of variables values for a single time-step
         """
+        try:
+            return self.__get_from_file(var_name)
+        except MissingHRRRDatasetError as err:
+            if var_name != "r2":
+                raise err
 
+        assert var_name == "r2", f"{var_name} not found in data!"
+        msg = ("'r2' (relative humidity at 2m) not found in data file "
+               f"({self._path_in}!r)! Extracting relative humidity from "
+               "dew point and ambient temperature instead.")
+        logger.warning(msg)
+        warn(msg)
+
+        dew_point_temp = self.__get_from_file("d2m")
+        ambient_temp = self.__get_from_file("t2m")
+        return _compute_relative_humidity(dew_point_temp, ambient_temp)
+
+    def __get_from_file(self, var_name):
+        """Extract data directly from the file. """
         # prioritize isobaric 3D data
         if var_name in self.variables_iso:
             return self._dataset_iso[var_name].values
@@ -94,10 +117,16 @@ class HRRR:
             return self._dataset_surf[var_name].values
 
         else:
-            raise KeyError('{:} is not a valid variable, but be one of:\n{}'
-                           .format(var_name, self.variables))
+            raise MissingHRRRDatasetError('{:} is not a valid variable, '
+                                          'but be one of:\n{}'
+                                          .format(var_name, self.variables))
 
     def __contains__(self, var_name):
+        if var_name == "r2":
+            has_rh = "r2" in self.variables
+            has_dew_point_and_ambient_temp = ("t2m" in self.variables
+                                              and "d2m" in self.variables)
+            return has_rh or has_dew_point_and_ambient_temp
         return var_name in self.variables
 
     @property
@@ -299,3 +328,22 @@ class HRRR:
         wspd, wdir = calc_wind_spd_dir(u, v)
 
         return wspd, wdir
+
+
+def _compute_relative_humidity(dew_point_temp, ambient_temp):
+    """Compute relative humidity from dew point + ambient temperatures (K).
+
+    Formula derived using approximation for water vapour saturation
+    pressure over water. Valid for temperature range -20...+50°C.
+
+    Main source: https://www.hatchability.com/Vaisala.pdf (Eqation 12).
+
+    See this SE answer for a lot more resources:
+        https://earthscience.stackexchange.com/a/16575
+    """
+    m, Tn = 7.591386, 240.7263
+    dew_point_temp = temp_K_to_C(dew_point_temp)
+    ambient_temp = temp_K_to_C(ambient_temp)
+    exponent = m * ((dew_point_temp / (dew_point_temp + Tn))
+                    - (ambient_temp / (ambient_temp + Tn)))
+    return np.clip(100 * 10 ** exponent, 0, 100)
