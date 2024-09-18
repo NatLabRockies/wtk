@@ -903,13 +903,13 @@ class WRFtoWTK:
             'QVAPOR': self._process_QVAPOR
         }
         vars_to_process = list(self.wtk_vars)
-        if np.any(np.in1d(['wind_dir', 'wind_speed'], self.wtk_vars)):
+        if np.any(np.isin(['wind_dir', 'wind_speed'], self.wtk_vars)):
             self._process_wind()
             for v in ['wind_dir', 'wind_speed']:
                 if v in vars_to_process:
                     vars_to_process.remove(v)
 
-        if np.any(np.in1d(['U', 'V'], self.wtk_vars)):
+        if np.any(np.isin(['U', 'V'], self.wtk_vars)):
             self._process_UV()
             for v in ['U', 'V']:
                 if v in vars_to_process:
@@ -978,7 +978,7 @@ class WRFtoWTK:
                 if var == 'precip' and 'precip_rate' in vars_to_process:
                     vars_to_process.remove('precip_rate')
 
-        if np.any(np.in1d(['DNI', 'DIF', 'GHI'], self.wtk_vars)):
+        if np.any(np.isin(['DNI', 'DIF', 'GHI'], self.wtk_vars)):
             self._process_irradiance()
             for v in ['DNI', 'DIF', 'GHI']:
                 if v in vars_to_process:

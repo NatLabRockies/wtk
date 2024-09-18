@@ -622,6 +622,24 @@ def temp_K_to_C(temp):
     return temp - 273.15
 
 
+def convert_precip_units(precip):
+    """Convert precipitation rate of kg m^-2 s^-2 to mm/s.
+
+    More info here: https://earthscience.stackexchange.com/a/26076
+
+    Parameters
+    ----------
+    precip : ndarray
+        Array of precipitation data in kg m^-2 s^-2
+
+    Returns
+    -------
+    ndarray
+        Precipitation array converted to C
+    """
+    return precip * 3600
+
+
 def change_dtype(data, dtype):
     """
     Safely convert data to integer dtype by:
