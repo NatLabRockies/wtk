@@ -2,10 +2,12 @@
 """
 Module to convert WTK .nc files to timeseries .h5 files
 """
-import logging
 import os
-import pandas as pd
 import time
+import logging
+from warnings import warn
+
+import pandas as pd
 
 from wtk.to_h5.to_h5 import BaseToH5, DirToH5
 from wtk.variable_attributes import load_h5_attrs
@@ -313,7 +315,10 @@ class NCtoH5(WTKtoH5):
             time_index = pd.date_range(t_extent[0], t_extent[1], freq=dt)
         else:
             if dt is None:
-                print('Failed to infer dt, calculating as difference between first two time_step outputs')
+                msg = ('Failed to infer dt; calculating it as difference '
+                       'between first two time_step outputs')
+                logger.warning(msg)
+                warn(msg)
                 dt = time_steps[1] - time_steps[0]
             time_index = pd.date_range(time_steps[0], time_steps[-1], freq=dt)
 

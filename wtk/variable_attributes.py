@@ -2,11 +2,17 @@
 """
 WTK and H5 default Variables and Attributes
 """
+import logging
 from copy import deepcopy
+from warnings import warn
+
 import numpy as np
 import pandas as pd
+
 from rex import safe_json_load
-from warnings import warn
+
+
+logger = logging.getLogger(__name__)
 
 
 WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
@@ -516,14 +522,14 @@ def load_h5_attrs(json_path=None, default_attrs=H5_VARS,
         index_names = list(test_df.index)
 
         if 'force_name' in index_names:
-            print('Found "force_name" key, overriding h5 names')
+            logger.debug('Found "force_name" key, overriding h5 names')
             h5_attrs = pd.read_json(json_path).T
         else:
-            print('Using legacy read_json orientation')
+            logger.debug('Using legacy read_json orientation')
             h5_attrs = pd.read_json(json_path)
 
         if 'dtype' not in h5_attrs:
-            print('Using safe_json_load')
+            logger.debug('Using safe_json_load')
             h5_attrs = generator(safe_json_load(json_path))
 
     return h5_attrs
