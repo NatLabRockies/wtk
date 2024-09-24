@@ -431,6 +431,10 @@ class BaseToH5(ABC):
                     chunks = TimeseriesChunkSize.compute(self.var_shape,
                                                          var_attrs['dtype'])
 
+                if 'force_name' in var_attrs and isinstance(var_attrs['force_name'], str):
+                    # Use the forced name in the h5 file if one is provided by the user
+                    var = var_attrs['force_name']
+
                 var_set = h5_file.create_dataset(var, shape=self.var_shape,
                                                  dtype=var_attrs['dtype'],
                                                  fillvalue=fill_value,
@@ -439,6 +443,8 @@ class BaseToH5(ABC):
                 var_set.attrs['scale_factor'] = var_attrs['scale']
                 var_set.attrs['units'] = var_attrs['units']
                 var_set.attrs['fill_value'] = fill_value
+                if 'force_name' in var_attrs:
+                    var_set.attrs['force_name'] = var_attrs['force_name']
 
                 logger.info('- {} initialized'.format(var))
                 logger.debug('\t- shape = {}, dtype={}, chunks={}'
@@ -824,6 +830,13 @@ class DirToH5:
             available cores, if one run in serial
         """
         var = self._var_attrs.name
+
+        if hasattr(self._var_attrs, 'force_name') and isinstance(self._var_attrs.force_name, str):
+            # Use the forced name in the h5 file if one is provided by the user
+            h5_var_name = self._var_attrs.force_name
+        else:
+            h5_var_name = var
+
         dtype = self._var_attrs['dtype']
         transfer_files, transfer_slice = self._to_process[2:]
         if transfer_files.size:
@@ -842,7 +855,7 @@ class DirToH5:
                 raise RuntimeError(msg)
 
             with h5py.File(self._h5_path, 'a') as f:
-                var_ts = f[var]
+                var_ts = f[h5_var_name]
                 var_ts[transfer_slice] = nc_data
 
             locs = self._status.index[transfer_slice]
