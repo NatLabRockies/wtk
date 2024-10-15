@@ -577,7 +577,7 @@ class HRRRtoH5(BaseToH5):
     def __init__(self, h5_path, meta_path, year=None,
                  var_attr_path=None, process_dir=None,
                  hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfprsf00.grib2',
+                 suffix='.wrfprsf02.grib2',
                  flatten_order='F'):
         """
         Parameters
@@ -601,11 +601,12 @@ class HRRRtoH5(BaseToH5):
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf00.grib2' which
-            is 3D pressure levels (prs) at forecast hour 00 (f00). The full
-            filename will be something like hrrr.t08z.wrfprsf00.grib2 which
-            means the model runtime was 08 hours with forecast hour f00 with 3D
-            pressure levels (prs)
+            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            means the model runtime was 08 hours with forecast hour f02 with 3D
+            pressure levels (prs). Note that f02 was recommended by NOAA and
+            PNNL because f00 has artifacts from the data assimilation process.
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -618,6 +619,9 @@ class HRRRtoH5(BaseToH5):
 
         self._hrrr_root = hrrr_root
         self._suffix = suffix
+
+        self._foffset = self._suffix.replace('.wrfprsf', '')
+        self._foffset = int(self._foffset.replace('.grib2', ''))
 
         if 'source' in self.status and 'fill_flag' in self.status:
             self._file_map = self._status.copy()
@@ -640,26 +644,37 @@ class HRRRtoH5(BaseToH5):
         """
 
         file_map = pd.DataFrame(index=self._time_index)
-        unique_dates = np.unique(self._time_index.date)
         logger.info('Parsing file map for {}'.format(self._year))
-        for date, day_dir in zip(unique_dates, self.day_dirs):
-            logger.info('Parsing file map for {}'.format(day_dir))
-            try:
-                flist = FS(day_dir, anon=True).ls()
-            except FileNotFoundError:
-                msg = (f"Directory {day_dir!r} not found! Corresponding day "
-                       "will be linearly interpolated instead!")
-                logger.warning(msg)
-                warn(msg)
-                continue
-            flist = [fn for fn in flist if fn.endswith(self._suffix)]
-            hrs = [int(fn.split('.')[1].strip('tz')) for fn in flist]
-            fplist = [os.path.join(day_dir, fn) for fn in flist]
-            for hr, fp in zip(hrs, fplist):
-                mask = ((self._time_index.hour == hr)
-                        & (self._time_index.day == date.day)
-                        & (self._time_index.month == date.month))
-                file_map.loc[mask, 'source'] = fp
+
+        target = self._time_index - pd.Timedelta(hours=self._foffset)
+        file_map['hrrr_ti'] = target
+        file_map['source'] = np.nan
+
+        for target_timestamp, row in file_map.iterrows():
+            hr_year = str(row['hrrr_ti'].year)
+            hr_month = str(row['hrrr_ti'].month).zfill(2)
+            hr_day = str(row['hrrr_ti'].day).zfill(2)
+            hr_hour = str(row['hrrr_ti'].hour).zfill(2)
+
+            hr_dir = f'hrrr.{hr_year}{hr_month}{hr_day}/conus/'
+            hr_dir = os.path.join(self._hrrr_root, hr_dir)
+            hr_fn = f'hrrr.t{hr_hour}z{self._suffix}'
+            hr_fp = os.path.join(hr_dir, hr_fn)
+
+            if FS(hr_fp, anon=True).isfile():
+                logger.debug('Found file for timestamp {}: {}'
+                             .format(row['hrrr_ti'], hr_fp))
+                file_map.at[target_timestamp, 'source'] = hr_fp
+            else:
+                logger.debug('Could not find target file for timestamp {}: {}'
+                             .format(row['hrrr_ti'], hr_fp))
+
+        if pd.isna(file_map['source']).all():
+            msg = (f'Could not find any files in {self._hrrr_root} with '
+                   f'suffix {self._suffix}, '
+                   'for example looked for fp: {hr_fp}')
+            logger.error(msg)
+            raise FileNotFoundError(msg)
 
         file_map['fill_flag'] = pd.isna(file_map['source']).astype(np.uint8)
         file_map['source'] = _linear_interp_weights_for_source_files(file_map)
