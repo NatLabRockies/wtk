@@ -238,6 +238,8 @@ class CheckWTK:
         except Exception:
             # Return exception traceback
             warnings = traceback.format_exc()
+
+        # pylint: disable=return-in-finally
         finally:
             return warnings
 

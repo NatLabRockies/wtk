@@ -59,7 +59,8 @@ WTK_VARS = {'RMOL': {'name': 'inversemoninobukhovlength_2m',
                    'units': 'percent',
                    'range_after_scale_and_offset': [0.0, 100.0]}}
 
-LEGACY_WTK_VARS = WTK_VARS.copy().update(
+LEGACY_WTK_VARS = WTK_VARS.copy()
+LEGACY_WTK_VARS.update(
     {'DIF': {'name': 'DIF',
              'dimensions': ['time', 'south_north', 'west_east'],
              'dtype': 'int16',
@@ -119,7 +120,8 @@ H5_VARS = {'inversemoninobukhovlength': {'heights': [2],
                          'scale': 100.0,
                          'units': 'm s-1'}}
 
-LEGACY_H5_VARS = H5_VARS.copy().update(
+LEGACY_H5_VARS = H5_VARS.copy()
+LEGACY_H5_VARS.update(
     {'precipitationrate': {'heights': [0],
                            'dtype': 'uint16',
                            'scale': 10.0,
@@ -375,10 +377,10 @@ HRRR_WTK_GRID_VARS = {'relativehumidity_2m': {'heights': None,
                                       'scale': 0.1,
                                       'units': 'Pa'},
                       'temperature_2m': {'heights': None,
-                                          'source_name': 't2m',
-                                          'dtype': 'int16',
-                                          'scale': 100.0,
-                                          'units': 'C'},
+                                         'source_name': 't2m',
+                                         'dtype': 'int16',
+                                         'scale': 100.0,
+                                         'units': 'C'},
                       'temperature': {'heights': [10, 20, 40, 60, 80, 100,
                                                   120, 140, 160, 180, 200],
                                       'source_name': 't',
@@ -388,14 +390,14 @@ HRRR_WTK_GRID_VARS = {'relativehumidity_2m': {'heights': None,
                       'winddirection': {'heights': [2, 10, 20, 40, 60, 80,
                                                     100, 120, 140, 160, 180,
                                                     200],
-                                      'dtype': 'uint16',
-                                      'scale': 100.0,
-                                      'units': 'degree from N'},
+                                        'dtype': 'uint16',
+                                        'scale': 100.0,
+                                        'units': 'degree from N'},
                       'windspeed': {'heights': [2, 10, 20, 40, 60, 80, 100,
                                                 120, 140, 160, 180, 200],
-                                  'dtype': 'uint16',
-                                  'scale': 100.0,
-                                  'units': 'm s-1'}}
+                                    'dtype': 'uint16',
+                                    'scale': 100.0,
+                                    'units': 'm s-1'}}
 
 
 def generate_grib_attrs(var_attrs):

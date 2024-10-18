@@ -1496,8 +1496,8 @@ class WindSpeedDir(WRFHeights):
         cone : float
             Projection constant for rotation of U and V
         """
-        bool_1 = (np.abs(true_lat1 - true_lat2) > 0.1)
-        bool_2 = (np.abs(true_lat2 - 90) > 0.1)
+        bool_1 = np.abs(true_lat1 - true_lat2) > 0.1
+        bool_2 = np.abs(true_lat2 - 90) > 0.1
         if bool_1 and bool_2:
             lat1 = np.log(np.cos(np.radians(true_lat1)))
             lat2 = np.log(np.cos(np.radians(true_lat2)))

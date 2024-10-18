@@ -614,7 +614,7 @@ def year_to_h5(ctx, wtk_root, year, dt, merge, hub_height):
               help="Path to directory containing WTK .nc files")
 @click.option('--t_extent', '-te', default=None, nargs=2, type=STR,
               show_default=True,
-              help=('time extent (s, e) to process into .h5 file'))
+              help='time extent (s, e) to process into .h5 file')
 @click.option('--month', '-m', default=None, type=INT, show_default=True,
               help='Month to process in .h5 file')
 @click.pass_context
@@ -741,7 +741,7 @@ def combine(ctx, combined_h5, chunks_to_process, process_dir):
               help="Path to .h5 file for lower part of domain")
 @click.option('--meta_paths', '-mp', default=None, nargs=2,
               type=click.Path(exists=True), show_default=True,
-              help=('Paths to .csv meta files for domains to be combined'))
+              help='Paths to .csv meta files for domains to be combined')
 @click.option('--sources', '-s', default=None, nargs=2, type=STR,
               show_default=True,
               help='Sources of the upper and lower .h5 data')
@@ -766,7 +766,7 @@ def country(ctx, upper_h5, lower_h5, meta_paths, sources):
 @main.command()
 @click.option('--wtk_h5', '-h5', required=True,
               type=click.Path(),
-              help=('Path to wtk .h5 file(s) to QA/QC'))
+              help='Path to wtk .h5 file(s) to QA/QC')
 @click.option('--out_dir', '-o', required=True, type=click.Path(),
               help='Directory to dump output file into')
 @click.option('--datasets', '-dsets', default=None, type=STRLIST,

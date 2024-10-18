@@ -766,7 +766,7 @@ class WRFtoWTK:
             del W
             gc.collect()
         except Exception:
-            msg = ('Error processing W variables')
+            msg = 'Error processing W variables'
             self.logger.exception(msg)
             raise
 
@@ -1026,7 +1026,7 @@ class WRFtoWTK:
                         self.logger.info('-{} transfered'
                                          .format(var_name))
                 except Exception:
-                    msg = ('Error processing variable: {}'.format(var_name))
+                    msg = 'Error processing variable: {}'.format(var_name)
                     self.logger.exception(msg)
                     raise
         except Exception:
@@ -1271,7 +1271,7 @@ class ProcessWRFtoWTK:
                                         **kwargs)
 
                 logger.info('{f} processed in {t:.2f} min'
-                            .format(f=file_name, t=((time.time() - ts) / 60)))
+                            .format(f=file_name, t=(time.time() - ts) / 60))
             else:
                 for t in timesteps:
                     ts = time.time()
@@ -1281,7 +1281,7 @@ class ProcessWRFtoWTK:
 
                     logger.info('{f}, timestep {s} processed in {t:.2f} min'
                                 .format(f=file_name, s=t,
-                                        t=((time.time() - ts) / 60)))
+                                        t=(time.time() - ts) / 60))
 
             # Delete progress file to indicate process is complete
             os.remove(progress_file)

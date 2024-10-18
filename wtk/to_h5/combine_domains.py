@@ -246,7 +246,7 @@ class CombineDomains:
         chunks_map : dict
             Ordered Dictionary with {chunk_numb: (chunk_slice, domain_slice)}
         """
-        chunks_map = dict()
+        chunks_map = {}
         for chunk, chunk_df in chunk_groups:
             chunk_slice = slice(chunk_df['chunk_id'].min(),
                                 chunk_df['chunk_id'].max() + 1, None)
