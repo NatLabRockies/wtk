@@ -11,7 +11,6 @@ import pandas as pd
 import time
 import json
 from pathlib import Path
-from warnings import warn
 from functools import partial
 
 from rex.rechunk_h5.chunk_size import TimeseriesChunkSize, ArrayChunkSize
