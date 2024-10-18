@@ -417,7 +417,7 @@ class FillWTK:
                                              time_format=time_format,
                                              year_month_day=ymd)
                 if file not in nc_files:
-                    msg = ('Fill file {} does not exist!'.format(file))
+                    msg = 'Fill file {} does not exist!'.format(file)
                     logger.error(msg)
                     raise RuntimeError(msg)
 

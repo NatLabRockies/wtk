@@ -748,6 +748,7 @@ class HRRRtoH5(BaseToH5):
 
         return complete
 
+    # pylint: disable=line-too-long
     def get_file_list(self, date):
         """Get an ordered list of source s3 filepaths for a given date.
 
@@ -838,37 +839,9 @@ class HRRRtoH5(BaseToH5):
             if version:
                 h5_file.attrs['version'] = version
 
-            time_index = self.time_index
-            chunks = ArrayChunkSize.compute(time_index)
-            h5_file.create_dataset('time_index',
-                                   shape=time_index.shape,
-                                   dtype=time_index.dtype,
-                                   chunks=chunks,
-                                   data=time_index)
-            logger.info('- time_index created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(time_index.shape, time_index.dtype, chunks))
-
-            chunks = ArrayChunkSize.compute(self.meta)
-            h5_file.create_dataset('meta',
-                                   shape=self.meta.shape,
-                                   dtype=self.meta.dtype,
-                                   chunks=chunks,
-                                   data=self.meta)
-            logger.info('- meta created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(self.meta.shape, self.meta.dtype, chunks))
-
-            coords = self.coordinates
-            chunks = ArrayChunkSize.compute(coords)
-            h5_file.create_dataset('coordinates',
-                                   shape=coords.shape,
-                                   dtype=coords.dtype,
-                                   chunks=chunks,
-                                   data=coords)
-            logger.info('- coordinates created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(coords.shape, coords.dtype, chunks))
+            self.create_h5_ti(h5_file)
+            self.create_h5_meta(h5_file)
+            self.create_h5_coords(h5_file)
 
             fill_flag = np.zeros(len(self.time_index), dtype='uint8')
             chunks = ArrayChunkSize.compute(fill_flag)

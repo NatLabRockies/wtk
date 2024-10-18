@@ -241,7 +241,7 @@ class BaseToH5(ABC):
 
         if "mask" not in meta:
             msg = "Did not find 'mask' in meta. Using all coordinates!"
-            logger.warn(msg)
+            logger.warning(msg)
             warn(msg)
             meta['mask'] = True
 
@@ -365,6 +365,62 @@ class BaseToH5(ABC):
         """
         return self._var_attrs.loc[var]
 
+    def create_h5_ti(self, h5_file):
+        """Initialize the time_index dataset in the output h5 file
+
+        Parameters
+        ----------
+        h5_file : h5py.File
+            An open h5py File handler with write privlidges
+        """
+        time_index = self.time_index
+        chunks = ArrayChunkSize.compute(time_index)
+        h5_file.create_dataset('time_index',
+                               shape=time_index.shape,
+                               dtype=time_index.dtype,
+                               chunks=chunks,
+                               data=time_index)
+        logger.info('- time_index created')
+        logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                     .format(time_index.shape, time_index.dtype, chunks))
+
+    def create_h5_meta(self, h5_file):
+        """Initialize the meta dataset in the output h5 file
+
+        Parameters
+        ----------
+        h5_file : h5py.File
+            An open h5py File handler with write privlidges
+        """
+        chunks = ArrayChunkSize.compute(self.meta)
+        h5_file.create_dataset('meta',
+                               shape=self.meta.shape,
+                               dtype=self.meta.dtype,
+                               chunks=chunks,
+                               data=self.meta)
+        logger.info('- meta created')
+        logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                     .format(self.meta.shape, self.meta.dtype, chunks))
+
+    def create_h5_coords(self, h5_file):
+        """Initialize the coordinates dataset in the output h5 file
+
+        Parameters
+        ----------
+        h5_file : h5py.File
+            An open h5py File handler with write privlidges
+        """
+        coords = self.coordinates
+        chunks = ArrayChunkSize.compute(coords)
+        h5_file.create_dataset('coordinates',
+                               shape=coords.shape,
+                               dtype=coords.dtype,
+                               chunks=chunks,
+                               data=coords)
+        logger.info('- coordinates created')
+        logger.debug('\t- shape = {}, dtype={}, chunks={}'
+                     .format(coords.shape, coords.dtype, chunks))
+
     def create_h5(self, version=None, clobber=False):
         """
         Initialize .h5 file
@@ -388,40 +444,9 @@ class BaseToH5(ABC):
             if version:
                 h5_file.attrs['version'] = version
 
-            # Initialize time_index
-            time_index = self.time_index
-            chunks = ArrayChunkSize.compute(time_index)
-            h5_file.create_dataset('time_index',
-                                   shape=time_index.shape,
-                                   dtype=time_index.dtype,
-                                   chunks=chunks,
-                                   data=time_index)
-            logger.info('- time_index created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(time_index.shape, time_index.dtype, chunks))
-
-            # Initialize meta
-            chunks = ArrayChunkSize.compute(self.meta)
-            h5_file.create_dataset('meta',
-                                   shape=self.meta.shape,
-                                   dtype=self.meta.dtype,
-                                   chunks=chunks,
-                                   data=self.meta)
-            logger.info('- meta created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(self.meta.shape, self.meta.dtype, chunks))
-
-            # Initialize coordinates
-            coords = self.coordinates
-            chunks = ArrayChunkSize.compute(coords)
-            h5_file.create_dataset('coordinates',
-                                   shape=coords.shape,
-                                   dtype=coords.dtype,
-                                   chunks=chunks,
-                                   data=coords)
-            logger.info('- coordinates created')
-            logger.debug('\t- shape = {}, dtype={}, chunks={}'
-                         .format(coords.shape, coords.dtype, chunks))
+            self.create_h5_ti(h5_file)
+            self.create_h5_meta(h5_file)
+            self.create_h5_coords(h5_file)
 
             for var, var_attrs in self._var_attrs.iterrows():
                 fill_value = self._get_fillvalue(var_attrs['dtype'])
@@ -431,8 +456,10 @@ class BaseToH5(ABC):
                     chunks = TimeseriesChunkSize.compute(self.var_shape,
                                                          var_attrs['dtype'])
 
-                if 'force_name' in var_attrs and isinstance(var_attrs['force_name'], str):
-                    # Use the forced name in the h5 file if one is provided by the user
+                if ('force_name' in var_attrs
+                        and isinstance(var_attrs['force_name'], str)):
+                    # Use the forced name in the h5 file
+                    # if one is provided by the user
                     var = var_attrs['force_name']
 
                 var_set = h5_file.create_dataset(var, shape=self.var_shape,
@@ -831,7 +858,8 @@ class DirToH5:
         """
         var = self._var_attrs.name
 
-        if hasattr(self._var_attrs, 'force_name') and isinstance(self._var_attrs.force_name, str):
+        if (hasattr(self._var_attrs, 'force_name')
+                and isinstance(self._var_attrs.force_name, str)):
             # Use the forced name in the h5 file if one is provided by the user
             h5_var_name = self._var_attrs.force_name
         else:
