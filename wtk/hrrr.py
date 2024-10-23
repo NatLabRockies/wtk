@@ -95,7 +95,7 @@ class HRRR:
 
         assert var_name == "r2", f"{var_name} not found in data!"
         msg = ("'r2' (relative humidity at 2m) not found in data file "
-               f"({self._path_in}!r)! Extracting relative humidity from "
+               f"({self._path_in!r})! Extracting relative humidity from "
                "dew point and ambient temperature instead.")
         logger.warning(msg)
         warn(msg)
