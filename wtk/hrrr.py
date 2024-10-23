@@ -23,26 +23,34 @@ class HRRR:
     """
     HRRR data extration and interpolate class
     """
-    def __init__(self, path_in):
+    def __init__(self, path_in, level_uv='hybrid',
+                 level_2m='heightAboveGround', level_surf='surface'):
         """
         Parameters
         ----------
         path_in : str
             Path to HRRR .GRIB file
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         """
-
         self._dataset_uv = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'isobaricInhPa'})
+            filter_by_keys={'typeOfLevel': level_uv})
 
         self._dataset_2m = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'heightAboveGround',
+            filter_by_keys={'typeOfLevel': level_2m,
                             'level': 2})
 
         self._dataset_surf = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'surface',
+            filter_by_keys={'typeOfLevel': level_surf,
                             'stepType': 'instant'})
 
         self._path_in = path_in

@@ -27,7 +27,9 @@ logger = logging.getLogger(__name__)
 class RegriddedHRRR(HRRR):
     """Regridded HRRR data extration and interpolation class"""
 
-    def __init__(self, path_in, cache_pattern, flatten_order):
+    def __init__(self, path_in, cache_pattern, flatten_order,
+                 level_uv='hybrid', level_2m='heightAboveGround',
+                 level_surf='surface'):
         """
         Parameters
         ----------
@@ -38,11 +40,20 @@ class RegriddedHRRR(HRRR):
             Should be of the form ``'./{array_name}.pkl'`` where
             `array_name` will be replaced with either ``'distances'``
             or ``'indices'``.
-        flatten_order : str, optional
+        flatten_order : str
             Flatten order, default = 'F' (column major), 'C' is row
-            major, by default 'F'.
+            major.
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         """
-        super().__init__(path_in)
+        super().__init__(path_in, level_uv=level_uv, level_2m=level_2m,
+                         level_surf=level_surf)
         self.crg = CachedRegridder(cache_pattern)
         self.flatten_order = flatten_order
 
@@ -117,7 +128,9 @@ class RegriddedHRRRDir(HRRRDir):
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  source_files=None, fill_flag=None, suffix='.wrfprsf02.grib2',
                  tmp_dir=None, tmp_cleanup=True, flatten_order='F',
-                 coords_atol=1e-3, cache_pattern="./{array_name}.pkl"):
+                 level_uv='hybrid', level_2m='heightAboveGround',
+                 level_surf='surface', coords_atol=1e-3,
+                 cache_pattern="./{array_name}.pkl"):
         """
         Parameters
         ----------
@@ -158,6 +171,14 @@ class RegriddedHRRRDir(HRRRDir):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
             by default 1e-3
@@ -172,7 +193,8 @@ class RegriddedHRRRDir(HRRRDir):
                          mask=mask, status=status, source_files=source_files,
                          fill_flag=fill_flag, suffix=suffix, tmp_dir=tmp_dir,
                          tmp_cleanup=tmp_cleanup, flatten_order=flatten_order,
-                         coords_atol=coords_atol)
+                         level_uv=level_uv, level_2m=level_2m,
+                         level_surf=level_surf, coords_atol=coords_atol)
 
         self._compute_var_kwargs["cache_pattern"] = cache_pattern
 
@@ -181,7 +203,8 @@ class RegriddedHRRRDir(HRRRDir):
 
     @staticmethod
     def _compute_var(hrrr_file, var_attr, mask, cache_pattern,
-                     flatten_order='F'):
+                     flatten_order='F', level_uv='hybrid',
+                     level_2m='heightAboveGround', level_surf='surface'):
         """
         Compute variable from HRRR file
 
@@ -201,6 +224,14 @@ class RegriddedHRRRDir(HRRRDir):
             or ``'indices'``.
         flatten_order : str, optional
             Order to flatten arrays too, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
 
         Returns
         -------
@@ -227,7 +258,10 @@ class RegriddedHRRRDir(HRRRDir):
                                                       mask=mask,
                                                       cache_pattern=cp,
                                                       heights=heights,
-                                                      flatten_order=fo)
+                                                      flatten_order=fo,
+                                                      level_uv=level_uv,
+                                                      level_2m=level_2m,
+                                                      level_surf=level_surf)
 
             var_data = _update_var_data_from_file(var_data, extracted_data)
 
@@ -241,11 +275,11 @@ class RegriddedHRRRtoH5(HRRRtoH5):
     """
     DEFAULT_ATTRS = HRRR_WTK_GRID_VARS
 
-    def __init__(self, h5_path, meta_path, year=None,
-                 var_attr_path=None, process_dir=None,
-                 hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfprsf02.grib2',
-                 flatten_order='F', cache_pattern="./{array_name}.pkl"):
+    def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
+                 process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
+                 suffix='.wrfprsf02.grib2', flatten_order='F',
+                 level_uv='hybrid', level_2m='heightAboveGround',
+                 level_surf='surface', cache_pattern="./{array_name}.pkl"):
         """
         Parameters
         ----------
@@ -277,6 +311,14 @@ class RegriddedHRRRtoH5(HRRRtoH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         cache_pattern : str
             Filepath pattern for cached distances and indices to load.
             Should be of the form ``'./{array_name}.pkl'`` where
@@ -286,7 +328,8 @@ class RegriddedHRRRtoH5(HRRRtoH5):
         super().__init__(h5_path, meta_path, year=year,
                          var_attr_path=var_attr_path, process_dir=process_dir,
                          hrrr_root=hrrr_root, suffix=suffix,
-                         flatten_order=flatten_order)
+                         flatten_order=flatten_order, level_uv=level_uv,
+                         level_2m=level_2m, level_surf=level_surf)
         self._cache_pattern = cache_pattern
 
     def _build_cache(self, tmp_dir):
@@ -371,6 +414,9 @@ class RegriddedHRRRtoH5(HRRRtoH5):
                                       fill_flag=fill_flag,
                                       suffix=suffix, tmp_dir=tmp_dir,
                                       flatten_order=self._flatten_order,
+                                      level_uv=self._level_uv,
+                                      level_2m=self._level_2m,
+                                      level_surf=self._level_surf,
                                       coords_atol=coords_atol,
                                       max_workers=max_workers,
                                       cache_pattern=self._cache_pattern)
@@ -381,7 +427,9 @@ class RegriddedHRRRtoH5(HRRRtoH5):
 
 
 def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
-                             cache_pattern, heights=None, flatten_order='F'):
+                             cache_pattern, heights=None, flatten_order='F',
+                             level_uv='hybrid', level_2m='heightAboveGround',
+                             level_surf='surface'):
     """Compute variable from HRRR file.
 
     Parameters
@@ -409,6 +457,14 @@ def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
         for example.
     flatten_order : str, optional
         Order to flatten arrays too, by default 'F'
+    level_uv : str, default='hybrid'
+        Name of level type in GRIB2 file that contains U/V data.
+        If you are using equal pressure grib files, this should be
+        'isobaricInhPa'.
+    level_2m : str, default='heightAboveGround'
+        Name of level type in GRIB2 file that 2m data.
+    level_surf : str, default='surface'
+        Name of level type in GRIB2 file that surface-level data.
 
     Returns
     -------
@@ -416,7 +472,10 @@ def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
         computed variable data, if heights is None var_data is a vector,
         else a dict with vectors for each height
     """
-    with RegriddedHRRR(hrrr_file, cache_pattern, flatten_order) as f:
+    kwargs = {'cache_pattern': cache_pattern, 'flatten_order': flatten_order,
+              'level_uv': level_uv, 'level_2m': level_2m,
+              'level_surf': level_surf}
+    with RegriddedHRRR(hrrr_file, **kwargs) as f:
         if heights is not None:
             if 'wind' in ds_name:
                 wspd, wdir = f.calc_wspd_dir(heights)

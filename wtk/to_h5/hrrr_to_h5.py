@@ -34,8 +34,9 @@ class HRRRDir(DirToH5):
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  source_files=None, fill_flag=None, suffix='.wrfprsf02.grib2',
-                 tmp_dir=None, tmp_cleanup=True,
-                 flatten_order='F', coords_atol=1e-3):
+                 tmp_dir=None, tmp_cleanup=True, flatten_order='F',
+                 level_uv='hybrid', level_2m='heightAboveGround',
+                 level_surf='surface', coords_atol=1e-3):
         """
         Parameters
         ----------
@@ -76,6 +77,14 @@ class HRRRDir(DirToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
             by default 1e-3
@@ -86,7 +95,6 @@ class HRRRDir(DirToH5):
         self._tmp_cleanup = tmp_cleanup
         self._var_attrs = var_attrs
         self._status = status
-        self._flatten_order = flatten_order
         self._suffix = suffix
         self._source_files = source_files
         self._fill_flag = fill_flag
@@ -111,7 +119,9 @@ class HRRRDir(DirToH5):
 
         self._hrrr_files = self.copy_files()
         self._check_meta_coords(meta_coords, coords_atol=coords_atol)
-        self._compute_var_kwargs = {"flatten_order": flatten_order}
+        self._compute_var_kwargs = {"flatten_order": flatten_order,
+                                    'level_uv': level_uv, 'level_2m': level_2m,
+                                    'level_surf': level_surf}
 
         logger.debug('\t - Processing {}'.format(self._hrrr_dir))
 
@@ -227,7 +237,8 @@ class HRRRDir(DirToH5):
         return slice(transfer_pos[0], transfer_pos[-1] + 1)
 
     @staticmethod
-    def extract_lat_lon(lat_lon_path, flatten_order='F'):
+    def extract_lat_lon(lat_lon_path, flatten_order='F', level_uv='hybrid',
+                        level_2m='heightAboveGround', level_surf='surface'):
         """
         Extract, flatten, and combine lat lon coordinates
 
@@ -237,6 +248,14 @@ class HRRRDir(DirToH5):
             Path to HRRR .grib file containing lat and lon arrays
         flatten_order : str
             flatten order kwarg, default = 'F' (column major), 'C' is row major
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
 
         Returns
         -------
@@ -244,7 +263,9 @@ class HRRRDir(DirToH5):
             2d array of lat lon coordinates
         """
         # Extract lat, lon from .GRIB file
-        with HRRR(lat_lon_path) as f:
+        kwargs = {'level_uv': level_uv, 'level_2m': level_2m,
+                  'level_surf': level_surf}
+        with HRRR(lat_lon_path, **kwargs) as f:
             lat, lon = f.get_lat_lon
 
         lat = lat.flatten(flatten_order)
@@ -265,13 +286,19 @@ class HRRRDir(DirToH5):
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
             by default 1e-3
         """
+        fo = self._compute_var_kwargs["flatten_order"]
+        uv = self._compute_var_kwargs["level_uv"]
+        m2 = self._compute_var_kwargs["level_2m"]
+        surf = self._compute_var_kwargs["level_surf"]
         lat_lon = self.extract_lat_lon(self._hrrr_files[0][0]["dest_fn"],
-                                       flatten_order=self._flatten_order)
+                                       fo, uv, m2, surf)
 
         self.check_coords(meta_coords, lat_lon[self._mask], atol=coords_atol)
 
     @staticmethod
-    def _compute_var(hrrr_file, var_attr, mask, flatten_order='F'):
+    def _compute_var(hrrr_file, var_attr, mask, flatten_order='F',
+                     level_uv='hybrid', level_2m='heightAboveGround',
+                     level_surf='surface'):
         """
         Compute variable from HRRR file
 
@@ -290,6 +317,14 @@ class HRRRDir(DirToH5):
             Boolean mask
         flatten_order : str, optional
             Order to flatten arrays too, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
 
         Returns
         -------
@@ -314,7 +349,10 @@ class HRRRDir(DirToH5):
                                                       weight=weight,
                                                       mask=mask,
                                                       heights=heights,
-                                                      flatten_order=fo)
+                                                      flatten_order=fo,
+                                                      level_uv=level_uv,
+                                                      level_2m=level_2m,
+                                                      level_surf=level_surf)
 
             var_data = _update_var_data_from_file(var_data, extracted_data)
 
@@ -493,7 +531,9 @@ class HRRRDir(DirToH5):
     def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
             source_files=None, fill_flag=None, suffix='.wrfprsf02.grib2',
             tmp_dir=None, tmp_cleanup=True, flatten_order='F',
-            coords_atol=1e-3, max_workers=None, **kwargs):
+            level_uv='hybrid', level_2m='heightAboveGround',
+            level_surf='surface', coords_atol=1e-3, max_workers=None,
+            **kwargs):
         """
         Process .nc files in ERA5 directory and add to .h5
 
@@ -536,6 +576,14 @@ class HRRRDir(DirToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         coords_atol : float, optional
             Absolute threshold for comparing meta lat, lons and .nc lat, lons,
             by default 1e-3
@@ -558,6 +606,9 @@ class HRRRDir(DirToH5):
                   'tmp_cleanup': tmp_cleanup,
                   'flatten_order': flatten_order,
                   'coords_atol': coords_atol,
+                  'level_uv': level_uv,
+                  'level_2m': level_2m,
+                  'level_surf': level_surf
                   **kwargs}
         with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  **kwargs) as day_to_h5:
@@ -575,11 +626,11 @@ class HRRRtoH5(BaseToH5):
     DEFAULT_ATTRS = HRRR_VARS
     DEFAULT_GENERATOR = "GRIB"
 
-    def __init__(self, h5_path, meta_path, year=None,
-                 var_attr_path=None, process_dir=None,
-                 hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfprsf02.grib2',
-                 flatten_order='F'):
+    def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
+                 process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
+                 suffix='.wrfprsf02.grib2', flatten_order='F',
+                 level_uv='hybrid', level_2m='heightAboveGround',
+                 level_surf='surface'):
         """
         Parameters
         ----------
@@ -611,6 +662,14 @@ class HRRRtoH5(BaseToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         """
         super().__init__(h5_path, meta_path,
                          year=year, dt='h',
@@ -620,6 +679,9 @@ class HRRRtoH5(BaseToH5):
 
         self._hrrr_root = hrrr_root
         self._suffix = suffix
+        self._level_uv = level_uv
+        self._level_2m = level_2m
+        self._level_surf = level_surf
 
         self._foffset = self._suffix.replace('.wrfprsf', '')
         self._foffset = int(self._foffset.replace('.grib2', ''))
@@ -908,6 +970,9 @@ class HRRRtoH5(BaseToH5):
                              suffix=suffix,
                              tmp_dir=tmp_dir,
                              flatten_order=self._flatten_order,
+                             level_uv=self._level_uv,
+                             level_2m=self._level_2m,
+                             level_surf=self._level_surf,
                              coords_atol=coords_atol,
                              max_workers=max_workers)
 
@@ -956,10 +1021,10 @@ class HRRRtoH5(BaseToH5):
         self._clean_up()
 
     @classmethod
-    def run(cls, h5_path, meta_path,
-            year=None, var_attr_path=None, process_dir=None,
-            hrrr_root='s3://noaa-hrrr-bdp-pds/',
-            flatten_order='F', suffix='.wrfprsf02.grib2', tmp_dir=None,
+    def run(cls, h5_path, meta_path, year=None, var_attr_path=None,
+            process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
+            flatten_order='F', level_uv='hybrid', level_2m='heightAboveGround',
+            level_surf='surface', suffix='.wrfprsf02.grib2', tmp_dir=None,
             coords_atol=1e-3, max_workers=None, clobber=False, **kwargs):
         """
         Create annual ERA5 .h5 file
@@ -987,6 +1052,14 @@ class HRRRtoH5(BaseToH5):
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
@@ -1013,8 +1086,9 @@ class HRRRtoH5(BaseToH5):
                     .format(hrrr_root, h5_path))
         yeartoH5 = cls(h5_path, meta_path, year=year,
                        var_attr_path=var_attr_path, process_dir=process_dir,
-                       flatten_order=flatten_order, hrrr_root=hrrr_root,
-                       suffix=suffix, **kwargs)
+                       flatten_order=flatten_order, level_uv=level_uv,
+                       level_2m=level_2m, level_surf=level_surf,
+                       hrrr_root=hrrr_root, suffix=suffix, **kwargs)
 
         ts = time.time()
         yeartoH5.to_h5(tmp_dir=tmp_dir,
@@ -1069,7 +1143,9 @@ def _linear_interp_weights_for_source_files(file_map):
 
 
 def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
-                             heights=None, flatten_order='F'):
+                             heights=None, flatten_order='F',
+                             level_uv='hybrid', level_2m='heightAboveGround',
+                             level_surf='surface'):
     """
     Compute variable from HRRR file
 
@@ -1093,6 +1169,14 @@ def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
         for example.
     flatten_order : str, optional
         Order to flatten arrays too, by default 'F'
+    level_uv : str, default='hybrid'
+        Name of level type in GRIB2 file that contains U/V data.
+        If you are using equal pressure grib files, this should be
+        'isobaricInhPa'.
+    level_2m : str, default='heightAboveGround'
+        Name of level type in GRIB2 file that 2m data.
+    level_surf : str, default='surface'
+        Name of level type in GRIB2 file that surface-level data.
 
     Returns
     -------
@@ -1100,7 +1184,9 @@ def _compute_var_single_file(hrrr_file, var_name, ds_name, weight, mask,
         computed variable data, if heights is None var_data is a vector,
         else a dict with vectors for each height
     """
-    with HRRR(hrrr_file) as f:
+    kwargs = {'level_uv': level_uv, 'level_2m': level_2m,
+              'level_surf': level_surf}
+    with HRRR(hrrr_file, **kwargs) as f:
         if heights is not None:
             if 'wind' in ds_name:
                 wspd, wdir = f.calc_wspd_dir(heights)
