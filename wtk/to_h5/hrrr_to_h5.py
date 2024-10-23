@@ -33,7 +33,7 @@ class HRRRDir(DirToH5):
     """
 
     def __init__(self, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
-                 source_files=None, fill_flag=None, suffix='.wrfprsf02.grib2',
+                 source_files=None, fill_flag=None, suffix='.wrfnatf02.grib2',
                  tmp_dir=None, tmp_cleanup=True, flatten_order='F',
                  level_uv='hybrid', level_2m='heightAboveGround',
                  level_surf='surface', coords_atol=1e-3):
@@ -61,9 +61,9 @@ class HRRRDir(DirToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
-            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            filename will be something like hrrr.t08z.wrfnatf02.grib2 which
             means the model runtime was 08 hours with forecast hour f02 with 3D
             pressure levels (prs). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
@@ -529,7 +529,7 @@ class HRRRDir(DirToH5):
 
     @classmethod
     def run(cls, h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
-            source_files=None, fill_flag=None, suffix='.wrfprsf02.grib2',
+            source_files=None, fill_flag=None, suffix='.wrfnatf02.grib2',
             tmp_dir=None, tmp_cleanup=True, flatten_order='F',
             level_uv='hybrid', level_2m='heightAboveGround',
             level_surf='surface', coords_atol=1e-3, max_workers=None,
@@ -560,9 +560,9 @@ class HRRRDir(DirToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
-            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            filename will be something like hrrr.t08z.wrfnatf02.grib2 which
             means the model runtime was 08 hours with forecast hour f02 with 3D
             pressure levels (prs). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
@@ -608,7 +608,7 @@ class HRRRDir(DirToH5):
                   'coords_atol': coords_atol,
                   'level_uv': level_uv,
                   'level_2m': level_2m,
-                  'level_surf': level_surf
+                  'level_surf': level_surf,
                   **kwargs}
         with cls(h5_path, hrrr_dir, var_attrs, meta_coords, mask, status,
                  **kwargs) as day_to_h5:
@@ -628,7 +628,7 @@ class HRRRtoH5(BaseToH5):
 
     def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
                  process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfprsf02.grib2', flatten_order='F',
+                 suffix='.wrfnatf02.grib2', flatten_order='F',
                  level_uv='hybrid', level_2m='heightAboveGround',
                  level_surf='surface'):
         """
@@ -653,9 +653,9 @@ class HRRRtoH5(BaseToH5):
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
-            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            filename will be something like hrrr.t08z.wrfnatf02.grib2 which
             means the model runtime was 08 hours with forecast hour f02 with 3D
             pressure levels (prs). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
@@ -683,7 +683,7 @@ class HRRRtoH5(BaseToH5):
         self._level_2m = level_2m
         self._level_surf = level_surf
 
-        self._foffset = self._suffix.replace('.wrfprsf', '')
+        self._foffset = self._suffix.replace('.wrfnatf', '')
         self._foffset = int(self._foffset.replace('.grib2', ''))
 
         if 'source' in self.status and 'fill_flag' in self.status:
@@ -831,8 +831,8 @@ class HRRRtoH5(BaseToH5):
             like:
 
                 {
-                "s3://noaa-hrrr-bdp-pds/hrrr.20150101/conus/hrrr.t00z.wrfprsf02.grib2":
-                    {"weight": 1, "dest_fn": "hrrr.t00z.wrfprsf02.0.grib2"}
+                "s3://noaa-hrrr-bdp-pds/hrrr.20150101/conus/hrrr.t00z.wrfnatf02.grib2":
+                    {"weight": 1, "dest_fn": "hrrr.t00z.wrfnatf02.0.grib2"}
                 }
 
         fill_flag : np.ndarray
@@ -928,7 +928,7 @@ class HRRRtoH5(BaseToH5):
                                        var_attrs)
 
     def process_dir(self, hrrr_dir, source_files, fill_flag,
-                    suffix='.wrfprsf02.grib2', tmp_dir=None,
+                    suffix='.wrfnatf02.grib2', tmp_dir=None,
                     coords_atol=1e-3, max_workers=None):
         """
         Extract HRRR .grib2 files from directory and load into .h5 file
@@ -944,9 +944,9 @@ class HRRRtoH5(BaseToH5):
             file was filled (1) or not (0). Can be None if source_files is not
             input and hrrr_dir is complete.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
-            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            filename will be something like hrrr.t08z.wrfnatf02.grib2 which
             means the model runtime was 08 hours with forecast hour f02 with 3D
             pressure levels (prs). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
@@ -1024,7 +1024,7 @@ class HRRRtoH5(BaseToH5):
     def run(cls, h5_path, meta_path, year=None, var_attr_path=None,
             process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
             flatten_order='F', level_uv='hybrid', level_2m='heightAboveGround',
-            level_surf='surface', suffix='.wrfprsf02.grib2', tmp_dir=None,
+            level_surf='surface', suffix='.wrfnatf02.grib2', tmp_dir=None,
             coords_atol=1e-3, max_workers=None, clobber=False, **kwargs):
         """
         Create annual ERA5 .h5 file
@@ -1061,9 +1061,9 @@ class HRRRtoH5(BaseToH5):
         level_surf : str, default='surface'
             Name of level type in GRIB2 file that surface-level data.
         suffix : str, optional
-            HRRR file suffix to look for, by default '.wrfprsf02.grib2' which
+            HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is 3D pressure levels (prs) at forecast hour 02 (f02). The full
-            filename will be something like hrrr.t08z.wrfprsf02.grib2 which
+            filename will be something like hrrr.t08z.wrfnatf02.grib2 which
             means the model runtime was 08 hours with forecast hour f02 with 3D
             pressure levels (prs). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
