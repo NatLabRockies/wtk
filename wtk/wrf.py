@@ -473,8 +473,8 @@ class WRF:
             else:
                 hgt = hgt_in
         else:
-            msg = ('"HGT" is needed to map pressure levels to height above'
-                   'ground level!')
+            msg = ('"HGT" is needed to map original data levels to height '
+                   'aboveground level!')
             logger.error(msg)
             raise RuntimeError(msg)
 
@@ -879,7 +879,7 @@ class WRFHeights(WRF):
         """
         sub_heights = [h for h in self.interp_heights if h < self._min_h]
         if all(h in sub_heights for h in self.heights):
-            msg = ('The height above ground level at the lowest pressure '
+            msg = ('The height above ground level at the lowest '
                    'level ({}) is > all requested heights: {}!'
                    .format(self._min_h, self.heights))
             logger.error(msg)
@@ -1031,12 +1031,12 @@ class WRFHeights(WRF):
         height_check = (h_min < min(heights) and max(heights) < h_max)
 
         if np.isnan(h_min):
-            msg = 'All pressure level height data is NaN!'
+            msg = 'All level height data is NaN!'
             logger.error(msg)
             raise RuntimeError(msg)
 
         if not height_check:
-            msg = ('Heights {} exceed the bounds of the pressure levels: '
+            msg = ('Heights {} exceed the bounds of the original data levels: '
                    '({}, {})'.format(heights, h_min, h_max))
             logger.error(msg)
             raise RuntimeError(msg)
@@ -1125,7 +1125,7 @@ class WRFHeights(WRF):
                 base_arr = self.min_height_arr
             except Exception as ex:
                 msg = ('{} is required to interpolate'
-                       'below minumum pressure level with height {}'
+                       'below minumum level with height {}'
                        .format(self.MIN_HEIGHT_VAR, self._min_h))
                 logger.error(msg)
                 raise ValueError(msg) from ex
