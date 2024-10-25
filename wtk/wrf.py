@@ -1025,19 +1025,8 @@ class WRFHeights(WRF):
                .format(var_array.shape, h_array.shape))
         assert var_array.shape == h_array.shape, msg
 
-        heights = [heights] if isinstance(heights, (int, float)) else heights
-        h_min = np.nanmin(h_array)
-        h_max = np.nanmax(h_array)
-        height_check = (h_min < min(heights) and max(heights) < h_max)
-
-        if np.isnan(h_min):
+        if np.isnan(np.nanmin(h_array)):
             msg = 'All level height data is NaN!'
-            logger.error(msg)
-            raise RuntimeError(msg)
-
-        if not height_check:
-            msg = ('Heights {} exceed the bounds of the original data levels: '
-                   '({}, {})'.format(heights, h_min, h_max))
             logger.error(msg)
             raise RuntimeError(msg)
 
@@ -1053,6 +1042,31 @@ class WRFHeights(WRF):
                                    np.prod(array_shape[-2:]))).T
         var_array = var_array.reshape((array_shape[-3],
                                        np.prod(array_shape[-2:]))).T
+
+        heights = [heights] if isinstance(heights, (int, float)) else heights
+        mins = np.nanmin(h_array, axis=1)
+        oob_mins = mins[mins > min(heights)]
+        if len(oob_mins) > 0:
+            msg = ('Heights to interpolate to {} are below the minimum '
+                   'original data level hieghts at {:,} sites.\n'
+                   'Max out-of-bounds min height at sites: {}\n'
+                   'Out-of-bounds min heights at sites: {}'
+                   .format(heights, len(oob_mins), max(oob_mins),
+                           oob_mins))
+            logger.warning(msg)
+            warn(msg)
+
+        maxs = np.nanmax(h_array, axis=1)
+        oob_maxs = maxs[maxs < max(heights)]
+        if len(oob_maxs) > 0:
+            msg = ('Heights to interpolate to {} exceed the max of the '
+                   'original data level heights at {:,} sites.\n'
+                   'Min out-of-bounds min height at sites: {}\n'
+                   'Out-of-bounds max heights at sites: {}'
+                   .format(heights, len(oob_maxs), min(oob_maxs),
+                           oob_maxs))
+            logger.warning(msg)
+            warn(msg)
 
         # Interpolate each column of height and var to specified levels
         out_array = np.array([np.interp(heights, h, var)
