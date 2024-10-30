@@ -740,8 +740,7 @@ class HRRRtoH5(BaseToH5):
 
         if pd.isna(file_map['source']).all():
             msg = (f'Could not find any files in {self._hrrr_root} with '
-                   f'suffix {self._suffix}, '
-                   'for example looked for fp: {hr_fp}')
+                   f'suffix {self._suffix}')
             logger.error(msg)
             raise FileNotFoundError(msg)
 
