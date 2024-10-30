@@ -25,6 +25,12 @@ from wtk.variable_attributes import HRRR_VARS
 
 
 logger = logging.getLogger(__name__)
+KNOWN_EMPTY_FILES = {
+    # These files exist on S3 but don't actually contain data
+    # They should be interpolated just like missing files
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t10z.wrfnatf02.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf02.grib2",
+}
 
 
 class HRRRDir(DirToH5):
@@ -739,6 +745,8 @@ class HRRRtoH5(BaseToH5):
             logger.error(msg)
             raise FileNotFoundError(msg)
 
+        known_missing_files_mask = file_map["source"].isin(KNOWN_EMPTY_FILES)
+        file_map.loc[known_missing_files_mask, 'source'] = np.nan
         file_map['fill_flag'] = pd.isna(file_map['source']).astype(np.uint8)
         file_map['source'] = _linear_interp_weights_for_source_files(file_map)
 
