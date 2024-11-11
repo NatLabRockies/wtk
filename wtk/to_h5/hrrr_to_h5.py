@@ -720,23 +720,18 @@ class HRRRtoH5(BaseToH5):
         file_map['source'] = np.nan
 
         for target_timestamp, row in file_map.iterrows():
-            hr_year = str(row['hrrr_ti'].year)
-            hr_month = str(row['hrrr_ti'].month).zfill(2)
-            hr_day = str(row['hrrr_ti'].day).zfill(2)
-            hr_hour = str(row['hrrr_ti'].hour).zfill(2)
+            for forecast_offset in range(5):  # f02 - f06
+                source = self._determine_source_file(row['hrrr_ti'],
+                                                     forecast_offset)
+                if source:
+                    logger.debug('Found file for timestamp {}: {}'
+                                 .format(row['hrrr_ti'], source))
+                    file_map.at[target_timestamp, 'source'] = source
+                    break
 
-            hr_dir = f'hrrr.{hr_year}{hr_month}{hr_day}/conus/'
-            hr_dir = os.path.join(self._hrrr_root, hr_dir)
-            hr_fn = f'hrrr.t{hr_hour}z{self._suffix}'
-            hr_fp = os.path.join(hr_dir, hr_fn)
-
-            if FS(hr_fp, anon=True).isfile():
-                logger.debug('Found file for timestamp {}: {}'
-                             .format(row['hrrr_ti'], hr_fp))
-                file_map.at[target_timestamp, 'source'] = hr_fp
             else:
-                logger.debug('Could not find target file for timestamp {}: {}'
-                             .format(row['hrrr_ti'], hr_fp))
+                logger.debug('Could not find target file for timestamp {}'
+                             .format(row['hrrr_ti']))
 
         if pd.isna(file_map['source']).all():
             msg = (f'Could not find any files in {self._hrrr_root} with '
@@ -744,8 +739,6 @@ class HRRRtoH5(BaseToH5):
             logger.error(msg)
             raise FileNotFoundError(msg)
 
-        known_missing_files_mask = file_map["source"].isin(KNOWN_EMPTY_FILES)
-        file_map.loc[known_missing_files_mask, 'source'] = np.nan
         file_map['fill_flag'] = pd.isna(file_map['source']).astype(np.uint8)
         file_map['source'] = _linear_interp_weights_for_source_files(file_map)
 
@@ -754,6 +747,32 @@ class HRRRtoH5(BaseToH5):
                     .format(file_map['fill_flag'].sum(), len(file_map)))
 
         return file_map
+
+    def _determine_source_file(self, hrrr_ti, offset):
+        """Detemine the source file path to pull for a time step"""
+        time_index = hrrr_ti - pd.Timedelta(hours=offset)
+        hr_year = str(time_index.year)
+        hr_month = str(time_index.month).zfill(2)
+        hr_day = str(time_index.day).zfill(2)
+        hr_hour = str(time_index.hour).zfill(2)
+
+        hr_dir = f'hrrr.{hr_year}{hr_month}{hr_day}/conus/'
+        hr_dir = os.path.join(self._hrrr_root, hr_dir)
+
+        old_forecast_tag = f"{self._foffset}".zfill(2)
+        new_forecast_tag = f"{self._foffset + offset}".zfill(2)
+        new_suffix = self._suffix.replace(f"f{old_forecast_tag}",
+                                          f"f{new_forecast_tag}")
+        hr_fn = f'hrrr.t{hr_hour}z{new_suffix}'
+        hr_fp = os.path.join(hr_dir, hr_fn)
+
+        if hr_fp in KNOWN_EMPTY_FILES:
+            return None
+
+        if FS(hr_fp, anon=True).isfile():
+            return hr_fp
+
+        return None
 
     @classmethod
     def _init_var(cls, h5_file, var, shape, var_attrs):
