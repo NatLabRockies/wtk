@@ -28,8 +28,19 @@ logger = logging.getLogger(__name__)
 KNOWN_EMPTY_FILES = {
     # These files exist on S3 but don't actually contain data
     # They should be interpolated just like missing files
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t10z.wrfnatf00.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t10z.wrfnatf01.grib2",
     "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t10z.wrfnatf02.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t10z.wrfnatf03.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t12z.wrfnatf00.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t12z.wrfnatf01.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t12z.wrfnatf03.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t13z.wrfnatf04.grib2",
     "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf02.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf03.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf04.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf05.grib2",
+    "s3://noaa-hrrr-bdp-pds/hrrr.20160805/conus/hrrr.t14z.wrfnatf06.grib2",
 }
 
 
