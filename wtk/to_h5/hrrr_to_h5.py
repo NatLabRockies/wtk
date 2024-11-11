@@ -700,7 +700,8 @@ class HRRRtoH5(BaseToH5):
         self._level_2m = level_2m
         self._level_surf = level_surf
 
-        self._foffset = self._suffix.replace('.wrfnatf', '')
+        self._foffset = (self._suffix.replace('.wrfnatf', '')
+                                     .replace('.wrfprsf', ''))
         self._foffset = int(self._foffset.replace('.grib2', ''))
 
         if 'source' in self.status and 'fill_flag' in self.status:
