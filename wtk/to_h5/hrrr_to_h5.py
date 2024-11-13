@@ -79,10 +79,10 @@ class HRRRDir(DirToH5):
             input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
-            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            is native levels (nat) at forecast hour 02 (f02). The full
             filename will be something like hrrr.t08z.wrfnatf02.grib2 which
-            means the model runtime was 08 hours with forecast hour f02 with 3D
-            pressure levels (prs). Note that f02 was recommended by NOAA and
+            means the model runtime was 08 hours with forecast hour f02 with
+            native levels (nat). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
@@ -578,10 +578,10 @@ class HRRRDir(DirToH5):
             input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
-            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            is native levels (nat) at forecast hour 02 (f02). The full
             filename will be something like hrrr.t08z.wrfnatf02.grib2 which
-            means the model runtime was 08 hours with forecast hour f02 with 3D
-            pressure levels (prs). Note that f02 was recommended by NOAA and
+            means the model runtime was 08 hours with forecast hour f02 with
+            native levels (nat). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
@@ -671,10 +671,10 @@ class HRRRtoH5(BaseToH5):
             Path to HRRR root directory containing daily sub-directories
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
-            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            is native levels (nat) at forecast hour 02 (f02). The full
             filename will be something like hrrr.t08z.wrfnatf02.grib2 which
-            means the model runtime was 08 hours with forecast hour f02 with 3D
-            pressure levels (prs). Note that f02 was recommended by NOAA and
+            means the model runtime was 08 hours with forecast hour f02 with
+            native levels (nat). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
@@ -983,10 +983,10 @@ class HRRRtoH5(BaseToH5):
             input and hrrr_dir is complete.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
-            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            is native levels (nat) at forecast hour 02 (f02). The full
             filename will be something like hrrr.t08z.wrfnatf02.grib2 which
-            means the model runtime was 08 hours with forecast hour f02 with 3D
-            pressure levels (prs). Note that f02 was recommended by NOAA and
+            means the model runtime was 08 hours with forecast hour f02 with
+            native levels (nat). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if
@@ -1100,10 +1100,10 @@ class HRRRtoH5(BaseToH5):
             Name of level type in GRIB2 file that surface-level data.
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
-            is 3D pressure levels (prs) at forecast hour 02 (f02). The full
+            is native levels (nat) at forecast hour 02 (f02). The full
             filename will be something like hrrr.t08z.wrfnatf02.grib2 which
-            means the model runtime was 08 hours with forecast hour f02 with 3D
-            pressure levels (prs). Note that f02 was recommended by NOAA and
+            means the model runtime was 08 hours with forecast hour f02 with
+            native levels (nat). Note that f02 was recommended by NOAA and
             PNNL because f00 has artifacts from the data assimilation process.
         tmp_dir : str, optional
             Temporarly directory root to save S3 files into, required if

@@ -220,7 +220,7 @@ class HRRR:
     @property
     def height_arr(self):
         """
-        Calculate array of height values for each pressure level, relative to
+        Calculate array of height values for each HRRR level, relative to
         the surface elevation.
 
         Returns
@@ -252,7 +252,7 @@ class HRRR:
 
     def interp_var(self, var_name, heights):
         """
-        Interpolate variables from pressure levels to height above ground
+        Interpolate variables from HRRR levels to height above ground
         level (hub-heights)
 
         Parameters
