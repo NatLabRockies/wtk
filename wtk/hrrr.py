@@ -23,26 +23,34 @@ class HRRR:
     """
     HRRR data extration and interpolate class
     """
-    def __init__(self, path_in):
+    def __init__(self, path_in, level_uv='hybrid',
+                 level_2m='heightAboveGround', level_surf='surface'):
         """
         Parameters
         ----------
         path_in : str
             Path to HRRR .GRIB file
+        level_uv : str, default='hybrid'
+            Name of level type in GRIB2 file that contains U/V data.
+            If you are using equal pressure grib files, this should be
+            'isobaricInhPa'.
+        level_2m : str, default='heightAboveGround'
+            Name of level type in GRIB2 file that 2m data.
+        level_surf : str, default='surface'
+            Name of level type in GRIB2 file that surface-level data.
         """
-
-        self._dataset_iso = xr.open_dataset(
+        self._dataset_uv = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'isobaricInhPa'})
+            filter_by_keys={'typeOfLevel': level_uv})
 
         self._dataset_2m = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'heightAboveGround',
+            filter_by_keys={'typeOfLevel': level_2m,
                             'level': 2})
 
         self._dataset_surf = xr.open_dataset(
             path_in, engine="cfgrib", indexpath='',
-            filter_by_keys={'typeOfLevel': 'surface',
+            filter_by_keys={'typeOfLevel': level_surf,
                             'stepType': 'instant'})
 
         self._path_in = path_in
@@ -66,7 +74,7 @@ class HRRR:
         Closes dataset on exiting with
         """
 
-        self._dataset_iso.close()
+        self._dataset_uv.close()
         self._dataset_2m.close()
         self._dataset_surf.close()
 
@@ -95,7 +103,7 @@ class HRRR:
 
         assert var_name == "r2", f"{var_name} not found in data!"
         msg = ("'r2' (relative humidity at 2m) not found in data file "
-               f"({self._path_in}!r)! Extracting relative humidity from "
+               f"({self._path_in!r})! Extracting relative humidity from "
                "dew point and ambient temperature instead.")
         logger.warning(msg)
         warn(msg)
@@ -107,8 +115,8 @@ class HRRR:
     def __get_from_file(self, var_name):
         """Extract data directly from the file. """
         # prioritize isobaric 3D data
-        if var_name in self.variables_iso:
-            return self._dataset_iso[var_name].values
+        if var_name in self.variables_uv:
+            return self._dataset_uv[var_name].values
 
         elif var_name in self.variables_2m:
             return self._dataset_2m[var_name].values
@@ -139,21 +147,21 @@ class HRRR:
         list
         """
         if self._variables is None:
-            self._variables = sorted(list(self._dataset_iso)
+            self._variables = sorted(list(self._dataset_uv)
                                      + list(self._dataset_2m)
                                      + list(self._dataset_surf))
 
         return self._variables
 
     @property
-    def variables_iso(self):
-        """Get a list of variables available at 3D isobaric levels.
+    def variables_uv(self):
+        """Get a list of variables available at U/V levels.
 
         Returns
         -------
         list
         """
-        return sorted(list(self._dataset_iso))
+        return sorted(list(self._dataset_uv))
 
     @property
     def variables_2m(self):
@@ -187,8 +195,8 @@ class HRRR:
         lon : ndarray
             Array of longitudes
         """
-        lat = self._dataset_iso.latitude.values
-        lon = self._dataset_iso.longitude.values
+        lat = self._dataset_uv.latitude.values
+        lon = self._dataset_uv.longitude.values
 
         # make sure lon values are negative for western hemisphere
         if (lon > 180).all():
@@ -212,7 +220,7 @@ class HRRR:
     @property
     def height_arr(self):
         """
-        Calculate array of height values for each pressure level, relative to
+        Calculate array of height values for each HRRR level, relative to
         the surface elevation.
 
         Returns
@@ -244,7 +252,7 @@ class HRRR:
 
     def interp_var(self, var_name, heights):
         """
-        Interpolate variables from pressure levels to height above ground
+        Interpolate variables from HRRR levels to height above ground
         level (hub-heights)
 
         Parameters
