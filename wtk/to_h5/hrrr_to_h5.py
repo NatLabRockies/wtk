@@ -135,10 +135,11 @@ class HRRRDir(DirToH5):
             assert tmp_dir, msg
 
         self._hrrr_files = self.copy_files()
-        self._check_meta_coords(meta_coords, coords_atol=coords_atol)
         self._compute_var_kwargs = {"flatten_order": flatten_order,
-                                    'level_uv': level_uv, 'level_2m': level_2m,
+                                    'level_uv': level_uv,
+                                    'level_2m': level_2m,
                                     'level_surf': level_surf}
+        self._check_meta_coords(meta_coords, coords_atol=coords_atol)
 
         logger.debug('\t - Processing {}'.format(self._hrrr_dir))
 
