@@ -21,7 +21,9 @@ class MissingHRRRDatasetError(KeyError):
 
 class HRRR:
     """
-    HRRR data extration and interpolate class
+    HRRR data extration and interpolate class.
+    This also renames surface-file 't' to 'skt' (skin temperature)
+    to prevent collision with hybrid-file 't'.
     """
     def __init__(self, path_in, level_uv='hybrid',
                  level_2m='heightAboveGround', level_surf='surface'):
@@ -52,6 +54,9 @@ class HRRR:
             path_in, engine="cfgrib", indexpath='',
             filter_by_keys={'typeOfLevel': level_surf,
                             'stepType': 'instant'})
+        
+        if 't' in self._dataset_surf:
+            self._dataset_surf = self._dataset_surf.rename({'t': 'skt'})
 
         self._path_in = path_in
         self._elev = None
@@ -97,20 +102,37 @@ class HRRR:
         """
         try:
             return self.__get_from_file(var_name)
-        except MissingHRRRDatasetError as err:
-            if var_name != "r2":
-                raise err
-
-        assert var_name == "r2", f"{var_name} not found in data!"
-        msg = ("'r2' (relative humidity at 2m) not found in data file "
-               f"({self._path_in!r})! Extracting relative humidity from "
-               "dew point and ambient temperature instead.")
-        logger.warning(msg)
-        warn(msg)
-
-        dew_point_temp = self.__get_from_file("d2m")
-        ambient_temp = self.__get_from_file("t2m")
-        return _compute_relative_humidity(dew_point_temp, ambient_temp)
+        except MissingHRRRDatasetError:
+            # 1. Relative humidity fallback
+            if var_name == "r2":
+                msg = ("'r2' (relative humidity at 2m) not found in data file "
+                       f"({self._path_in!r})! Extracting relative humidity from "
+                       "dew point and ambient temperature instead.")
+                logger.warning(msg)
+                warn(msg)
+                dew_point_temp = self.__get_from_file("d2m")
+                ambient_temp = self.__get_from_file("t2m")
+                return _compute_relative_humidity(dew_point_temp, ambient_temp)
+            # 2. Pressure reconstruction for pressure-level files
+            elif var_name == "pres" and "isobaricInhPa" in self._dataset_uv.coords:
+                msg = ("'pres' variable not found, but isobaricInhPa coordinate exists. "
+                       "Reconstructing 3D pressure array from Z-axis.")
+                logger.debug(msg)
+                p_levels = self._dataset_uv['isobaricInhPa'].values
+                lat, _ = self.get_lat_lon
+                # Broadcast the 1D pressure levels to match the 3D grid (Z, Y, X)
+                # and multiply by 100 to convert from hPa to Pascals (Pa)
+                pres_3d = np.ones((len(p_levels), lat.shape[0], lat.shape[1])) * p_levels[:, None, None]
+                return pres_3d * 100.0
+            # 3. Safe extract (HRRR v1 years do not include some variables that were added in recent years)
+            else:
+                msg = (f"Variable '{var_name}' not found in {self._file_name}. "
+                       "Returning array of NaNs to prevent pipeline crash.")
+                logger.warning(msg)
+                warn(msg)
+                # Create a matrix of NaNs matching the spatial shape of the HRRR grid
+                lat, _ = self.get_lat_lon
+                return np.full(lat.shape, np.nan)
 
     def __get_from_file(self, var_name):
         """Extract data directly from the file. """
