@@ -116,8 +116,8 @@ class HRRR:
                     dew_point_temp, ambient_temp
                 )
             # 2. Pressure reconstruction for pressure-level files
-            elif (var_name == "pres" and
-                  "isobaricInhPa" in self._dataset_uv.coords):
+            elif (var_name == "pres"
+                  and "isobaricInhPa" in self._dataset_uv.coords):
                 msg = ("'pres' variable not found, but isobaricInhPa "
                        "coordinate exists. Reconstructing 3D pressure "
                        "array from Z-axis.")
