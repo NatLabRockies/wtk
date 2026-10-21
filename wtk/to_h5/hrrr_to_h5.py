@@ -646,9 +646,9 @@ class HRRRtoH5(BaseToH5):
 
     def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
                  process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfnatf02.grib2', flatten_order='F',
-                 level_uv='hybrid', level_2m='heightAboveGround',
-                 level_surf='surface'):
+                 region='conus', suffix='.wrfnatf02.grib2',
+                 flatten_order='F', level_uv='hybrid',
+                 level_2m='heightAboveGround', level_surf='surface'):
         """
         Parameters
         ----------
@@ -670,6 +670,12 @@ class HRRRtoH5(BaseToH5):
             h5_path, by default None
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
+        region : str, optional
+            HRRR model domain sub-directory to read from within each daily
+            directory (``hrrr.YYYYMMDD/<region>/``). ``'conus'`` for the
+            3-km CONUS domain (default) or ``'alaska'`` for the 3-km Alaska
+            domain. Alaska files carry an extra ``.ak`` tag in the suffix,
+            e.g. ``suffix='.wrfnatf02.ak.grib2'``, by default 'conus'
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is native levels (nat) at forecast hour 02 (f02). The full
@@ -696,13 +702,15 @@ class HRRRtoH5(BaseToH5):
                          flatten_order=flatten_order)
 
         self._hrrr_root = hrrr_root
+        self._region = region
         self._suffix = suffix
         self._level_uv = level_uv
         self._level_2m = level_2m
         self._level_surf = level_surf
 
         self._foffset = (self._suffix.replace('.wrfnatf', '')
-                                     .replace('.wrfprsf', ''))
+                                     .replace('.wrfprsf', '')
+                                     .replace('.ak', ''))
         self._foffset = int(self._foffset.replace('.grib2', ''))
 
         if 'source' in self.status and 'fill_flag' in self.status:
@@ -769,7 +777,7 @@ class HRRRtoH5(BaseToH5):
         hr_day = str(time_index.day).zfill(2)
         hr_hour = str(time_index.hour).zfill(2)
 
-        hr_dir = f'hrrr.{hr_year}{hr_month}{hr_day}/conus/'
+        hr_dir = f'hrrr.{hr_year}{hr_month}{hr_day}/{self._region}/'
         hr_dir = os.path.join(self._hrrr_root, hr_dir)
 
         old_forecast_tag = f"{self._foffset}".zfill(2)
@@ -912,7 +920,7 @@ class HRRRtoH5(BaseToH5):
         """
         dirs = []
         for day in self.days:
-            day_dir = 'hrrr.{}/conus'.format(day)
+            day_dir = 'hrrr.{}/{}'.format(day, self._region)
             day_dir = os.path.join(self._hrrr_root, day_dir)
             dirs.append(day_dir)
         return dirs
@@ -1062,18 +1070,19 @@ class HRRRtoH5(BaseToH5):
     @classmethod
     def run(cls, h5_path, meta_path, year=None, var_attr_path=None,
             process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
-            flatten_order='F', level_uv='hybrid', level_2m='heightAboveGround',
-            level_surf='surface', suffix='.wrfnatf02.grib2', tmp_dir=None,
-            coords_atol=1e-3, max_workers=None, clobber=False, **kwargs):
+            region='conus', flatten_order='F', level_uv='hybrid',
+            level_2m='heightAboveGround', level_surf='surface',
+            suffix='.wrfnatf02.grib2', tmp_dir=None, coords_atol=1e-3,
+            max_workers=None, clobber=False, **kwargs):
         """
-        Create annual ERA5 .h5 file
+        Create annual HRRR .h5 file
 
         Parameters
         ----------
         h5_path : str
             Path to .h5 file
         meta_path : str
-            Path to ERA5 meta data/mask
+            Path to HRRR meta data/mask
         year : int, optional
             Year to process, needed if the year cannot be parsed from the h5
             file path, by default None
@@ -1088,6 +1097,12 @@ class HRRRtoH5(BaseToH5):
             h5_path, by default None
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
+        region : str, optional
+            HRRR model domain sub-directory to read from within each daily
+            directory (``hrrr.YYYYMMDD/<region>/``). ``'conus'`` for the
+            3-km CONUS domain (default) or ``'alaska'`` for the 3-km Alaska
+            domain. Alaska files carry an extra ``.ak`` tag in the suffix,
+            e.g. ``suffix='.wrfnatf02.ak.grib2'``, by default 'conus'
         flatten_order : str, optional
             flatten order kwarg, default = 'F' (column major), 'C' is row
             major, by default 'F'
@@ -1127,7 +1142,8 @@ class HRRRtoH5(BaseToH5):
                        var_attr_path=var_attr_path, process_dir=process_dir,
                        flatten_order=flatten_order, level_uv=level_uv,
                        level_2m=level_2m, level_surf=level_surf,
-                       hrrr_root=hrrr_root, suffix=suffix, **kwargs)
+                       hrrr_root=hrrr_root, region=region, suffix=suffix,
+                       **kwargs)
 
         ts = time.time()
         yeartoH5.to_h5(tmp_dir=tmp_dir,

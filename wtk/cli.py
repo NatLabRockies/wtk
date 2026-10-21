@@ -679,19 +679,25 @@ def era5_to_h5(ctx, era5_root, year, time_format):
               required=True, help="Path to HRRR root directory")
 @click.option('--year', '-y', default=None, type=INT, show_default=True,
               help='Year to process, if None infer from .h5 file name')
+@click.option('--region', '-r', default='conus', show_default=True,
+              type=click.Choice(['conus', 'alaska']),
+              help=('HRRR model domain sub-directory within each daily '
+                    'directory. Alaska files also need '
+                    "--suffix '.wrfnatf02.ak.grib2'"))
 @click.option('--suffix', '-sf', default='.wrfnatf02.grib2', show_default=True,
               help='HRRR file suffix to look for')
 @click.option('--tmp_dir', '-tmp', default=None, show_default=True,
               help=('Temporarly directory root to save S3 files into, '
                     'required if hrrr_dir is a s3 path'))
 @click.pass_context
-def hrrr_to_h5(ctx, hrrr_root, year, suffix, tmp_dir):
+def hrrr_to_h5(ctx, hrrr_root, year, region, suffix, tmp_dir):
     """
     Create annual HRRR .h5 time-series file from HRRR .GRIB files
     """
     try:
         HRRRtoH5.run(ctx.obj['H5_PATH'], ctx.obj['META_PATH'],
                      hrrr_root=hrrr_root,
+                     region=region,
                      year=year,
                      var_attr_path=ctx.obj['VAR_ATTR_PATH'],
                      process_dir=ctx.obj['PROCESS_DIR'],
