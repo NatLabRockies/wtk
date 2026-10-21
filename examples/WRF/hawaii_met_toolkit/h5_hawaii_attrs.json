@@ -1,0 +1,133 @@
+{
+    "inversemoninobukhovlength": {
+        "heights": [
+            2
+        ],
+        "dtype": "float32",
+        "scale": 1,
+        "units": "m-1"
+    },
+    "relativehumidity": {
+        "heights": [
+            2
+        ],
+        "dtype": "uint16",
+        "scale": 100.0,
+        "units": "percent"
+    },
+    "pressure": {
+        "heights": [
+            0,
+            100,
+            200,
+            300
+        ],
+        "dtype": "uint16",
+        "scale": 0.1,
+        "units": "Pa"
+    },
+    "temperature": {
+        "heights": [
+            2,
+            10,
+            20,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140,
+            160,
+            180,
+            200,
+            220,
+            240,
+            260,
+            280,
+            300,
+            400,
+            500
+        ],
+        "dtype": "int16",
+        "scale": 100.0,
+        "units": "C"
+    },
+    "winddirection": {
+        "heights": [
+            10,
+            20,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140,
+            160,
+            180,
+            200,
+            220,
+            240,
+            260,
+            280,
+            300,
+            400,
+            500
+        ],
+        "dtype": "uint16",
+        "scale": 100.0,
+        "units": "degree from N"
+    },
+    "windspeed": {
+        "heights": [
+            10,
+            20,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140,
+            160,
+            180,
+            200,
+            220,
+            240,
+            260,
+            280,
+            300,
+            400,
+            500
+        ],
+        "dtype": "uint16",
+        "scale": 100.0,
+        "units": "m s-1"
+    },
+    "friction_velocity": {
+        "heights": [
+            2
+        ],
+        "dtype": "uint16",
+        "scale": 10000.0,
+        "units": "m s-1"
+    },
+    "surface_heat_flux": {
+        "dtype": "float32",
+        "scale": 1.0,
+        "units": "W m-2"
+    },
+    "skin_temperature": {
+        "dtype": "int16",
+        "units": "C",
+        "scale": 100.0
+    },
+    "boundary_layer_height": {
+        "dtype": "uint16",
+        "units": "m",
+        "scale": 10.0
+    },
+    "surface_sea_temperature": {
+        "dtype": "int16",
+        "scale": 100.0,
+        "units": "C"
+    }
+}
