@@ -131,28 +131,15 @@ A different variable set can be supplied as a JSON file via
 ``latent_heat_flux`` and ``sensible_heat_flux``. ``wtk.hrrr`` no longer aborts
 when a variable is missing, but because the datasets are integer-packed the
 values written for those hours are *not* valid (zeros or arbitrary numbers)
-and must be set to the fill value afterwards (see "Post-processing steps"
-below).
+and are set to NaN afterwards (see ``conus_postprocessing/``).
 
 
 Post-processing steps used for the HRRR MET Toolkit (CONUS)
 -----------------------------------------------------------
 
-Years 2019–2025 have no gaps beyond what the pipeline above fills. For the
-CONUS dataset two additional steps were run that are **not yet part of this
-repository** (the scripts currently live with the production run on NLR's
-Kestrel system):
-
-1. **2015–2018 pressure-level gap filling.** The same pipeline is run a second
-   time on the pressure-level files (``suffix='.wrfprsf02.grib2'``,
-   ``level_uv='isobaricInhPa'``; ``wtk.hrrr`` reconstructs the missing
-   ``pres`` variable from the level coordinate), and a separate script then
-   overwrites the ``fill_flag = 1`` hours of the native-level ``.h5`` with the
-   pressure-level data where available.
-2. **HRRR v1 missing-variable cleaning.** Sets the five variables listed above
-   to the fill value for all HRRR v1 time steps.
-
-These will be added to this directory in a follow-up.
+Years 2019–2025 need nothing beyond the pipeline above. For CONUS 2015–2018
+two additional steps were run — pressure-level gap filling and HRRR v1
+missing-variable cleaning — see ``conus_postprocessing/README.rst``.
 
 
 Files in this directory
