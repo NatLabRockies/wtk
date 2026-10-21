@@ -147,8 +147,9 @@ Files in this directory
 
 ``extract_wtk_meta.py``
     Builds ``extra_data/wtk_meta.csv`` (the target grid) from an existing
-    WTK-style ``.h5`` file. Any reV-style meta table works; for Alaska the
-    WTK-LED grid was extended with a custom table to cover the whole EEZ.
+    WTK-style ``.h5`` file. Any meta table with at least ``latitude`` and
+    ``longitude`` columns works; for Alaska a custom table (``gid, longitude,
+    latitude``) extending the WTK-LED grid to the whole EEZ was used.
 ``process_single_year_hrrr.py``
     Driver for one year; ``WTK_REGION=conus|alaska`` and ``WTK_OUT_DIR``
     select the dataset and output location.
