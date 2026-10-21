@@ -5,6 +5,8 @@
 
 export WTK_REGION=${WTK_REGION:-conus}
 
+# CONUS: 2015-2025 (2015-2018 need the pressure-level gap filling, see README)
+# Alaska: 2019-2025
 for YEAR in 2019 2020 2021 2022 2023 2024 2025; do
     sbatch -J process_hrrr_${WTK_REGION}_${YEAR} \
            --export=ALL,HRRR_YEAR=${YEAR} launch_hrrr_processing.slurm
