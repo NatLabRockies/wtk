@@ -1,5 +1,5 @@
 package:
-    name: nrel-wtk
+    name: nlr-wtk
     version: {{ environ.get('GIT_DESCRIBE_TAG','').replace('v', '', 1) }}
 
 source:
@@ -17,13 +17,13 @@ requirements:
     - setuptools
     - filelock
     - netCDF4
-    - NREL-rex>=0.2.51
+    - NLR-rex>=0.6.0
   run:
     - python
     - pip
     - filelock
     - netCDF4
-    - NREL-rex>=0.2.51
+    - NLR-rex>=0.6.0
 
 about:
   home: "https://github.com/NatLabRockies/wtk"
