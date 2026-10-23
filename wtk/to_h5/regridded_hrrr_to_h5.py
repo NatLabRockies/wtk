@@ -277,7 +277,7 @@ class RegriddedHRRRtoH5(HRRRtoH5):
 
     def __init__(self, h5_path, meta_path, year=None, var_attr_path=None,
                  process_dir=None, hrrr_root='s3://noaa-hrrr-bdp-pds/',
-                 suffix='.wrfnatf02.grib2', flatten_order='F',
+                 region='conus', suffix='.wrfnatf02.grib2', flatten_order='F',
                  level_uv='hybrid', level_2m='heightAboveGround',
                  level_surf='surface', cache_pattern="./{array_name}.pkl"):
         """
@@ -301,6 +301,12 @@ class RegriddedHRRRtoH5(HRRRtoH5):
             h5_path, by default None
         hrrr_root : str
             Path to HRRR root directory containing daily sub-directories
+        region : str, optional
+            HRRR model domain sub-directory to read from within each daily
+            directory (``hrrr.YYYYMMDD/<region>/``). ``'conus'`` for the
+            3-km CONUS domain (default) or ``'alaska'`` for the 3-km Alaska
+            domain. Alaska files carry an extra ``.ak`` tag in the suffix,
+            e.g. ``suffix='.wrfnatf02.ak.grib2'``, by default 'conus'
         suffix : str, optional
             HRRR file suffix to look for, by default '.wrfnatf02.grib2' which
             is native levels (nat) at forecast hour 02 (f02). The full
@@ -327,7 +333,7 @@ class RegriddedHRRRtoH5(HRRRtoH5):
         """
         super().__init__(h5_path, meta_path, year=year,
                          var_attr_path=var_attr_path, process_dir=process_dir,
-                         hrrr_root=hrrr_root, suffix=suffix,
+                         hrrr_root=hrrr_root, region=region, suffix=suffix,
                          flatten_order=flatten_order, level_uv=level_uv,
                          level_2m=level_2m, level_surf=level_surf)
         self._cache_pattern = cache_pattern
@@ -339,7 +345,8 @@ class RegriddedHRRRtoH5(HRRRtoH5):
             return
 
         logger.info("Building regridding cache...")
-        day_dir = os.path.join(self._hrrr_root, f'hrrr.{self._year}0101/conus')
+        day_dir = os.path.join(self._hrrr_root,
+                               f'hrrr.{self._year}0101/{self._region}')
 
         src = next(f for f in FS(day_dir, anon=True).ls()
                    if f.endswith(self._suffix))
