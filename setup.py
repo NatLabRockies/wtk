@@ -47,9 +47,9 @@ test_requires = ["pytest>=5.2", ]
 
 
 setup(
-    name="NREL-wtk",
+    name="NLR-wtk",
     version=version,
-    description="WIND Toolkit post-processing tools",
+    description="Wind and weather resource data post-processing (WRF/HRRR/ERA5 to reV-compliant HDF5)",
     long_description=readme,
     author="Michael Rossol, Grant Buster, Paul Pinchuk, Ethan Young, Nicola Bodini",
     author_email="nicola.bodini@nlr.gov",
