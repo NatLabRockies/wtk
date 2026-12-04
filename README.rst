@@ -10,6 +10,9 @@ wtk: wind and weather resource data post-processing tool
 
 .. inclusion-intro
 
+NLR Software Record SWR-27-022. Released under the BSD 3-Clause license
+(see ``LICENSE``); see also ``DISCLAIMER.md``.
+
 ``wtk`` is the post-processing toolset the National Laboratory of the Rockies
 (NLR) uses to turn numerical weather prediction output into the standard NLR
 wind/weather resource data format: `rex <https://github.com/NatLabRockies/rex>`_
@@ -147,8 +150,21 @@ Post-processing ERA5
 
 ``wtk convert-to-h5 <options> era5_to_h5``
 
+Conventions
+===========
+
+``winddirection_*`` in all output files is earth-relative: degrees clockwise
+from true (geographic) north at each grid point, meteorological convention
+(direction the wind blows *from*; 0 = from N, 90 = from E). It is computed
+from the U/V components after rotating them from the model's grid-relative
+frame to true east/north, never from lon/lat degree differences. Line or
+site azimuths compared against it should therefore be geodesic bearings
+(e.g. ``pyproj.Geod.inv``), not angles taken in a projected CRS.
+
 Citing wtk
 ==========
+
+NLR Software Record SWR-27-022 (a DOI will be issued through DOE CODE).
 
 Please cite this repository together with the paper or report describing the
 dataset you build on (table above).
